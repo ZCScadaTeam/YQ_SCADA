@@ -1,0 +1,19 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<Design.PreviewWith>
+		<Border Padding="20">
+			<Button Classes="Secondary"></Button>
+		</Border>
+	</Design.PreviewWith>
+	<!-- Button Styles Hint -->
+	<Style Selector="Button.Primary" />
+	<Style Selector="Button.Secondary" />
+	<Style Selector="Button.Tertiary" />
+	<Style Selector="Button.Success" />
+	<Style Selector="Button.Warning" />
+	<Style Selector="Button.Danger" />
+
+	<Style Selector="Button.Small" />
+	<Style Selector="Button.Large" />
+
+</Styles>

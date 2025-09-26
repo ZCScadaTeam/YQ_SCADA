@@ -1,0 +1,76 @@
+
+
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        Width="320" Height="240"
+        Background="White"
+        WindowStartupLocation="CenterOwner"
+        x:Class="DiskSortMachine.APP.Views.Dialogs.ConfirmDialog"
+        xmlns:dialog ="clr-namespace:DiskSortMachine.APP.Views.Dialogs"
+        xmlns:iconPacks="clr-namespace:IconPacks.Avalonia.Material;assembly=IconPacks.Avalonia.Material"
+        x:DataType="dialog:ConfirmDialogViewModel"
+        CanResize="False"
+        Effect="{DynamicResource DialogShadow}"
+        SystemDecorations="None"
+        CornerRadius="8"
+        Title="{Binding Title}">
+	
+	<Window.DataContext>
+		<dialog:ConfirmDialogViewModel></dialog:ConfirmDialogViewModel>
+	</Window.DataContext>
+	
+
+	<Window.Resources>
+		<DropShadowEffect x:Key="DialogShadow"
+		                  Color="#000"
+		                  Opacity="0.15"
+		                  BlurRadius="10"/>
+	</Window.Resources>
+		
+	<Border Background="#FFF"
+	        CornerRadius="12"
+	        Padding="20"
+	        Effect="{DynamicResource DialogShadow}"
+	        Width="300">
+
+		<StackPanel Spacing="18">
+			<!-- 顶部图标与标题 -->
+			<StackPanel Orientation="Horizontal" Spacing="10">
+				<iconPacks:PackIconMaterial Kind="InformationOutline"
+				                            Width="28"
+				                            Height="28"
+				                            Foreground="#0078D4" />
+
+				<TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+				           FontSize="18" Foreground="#333" />
+			</StackPanel>
+
+			<!-- 提示消息正文 -->
+			<TextBlock Text="{Binding Message}" FontSize="15"
+			           Foreground="#444" TextWrapping="Wrap" />
+
+			<!-- 按钮区域 -->
+			<StackPanel Orientation="Horizontal"
+			            HorizontalAlignment="Right"
+			            Spacing="10" Margin="0,10,0,0">
+				<Button Content="取消"
+				        Command="{Binding CancelCommand}"
+				        Background="#E0E0E0"
+				        Foreground="#333"
+				        Width="80"
+				        CornerRadius="6" />
+
+				<Button Content="确定"
+				        Command="{Binding ConfirmCommand}"
+				        Background="#0078D4"
+				        Foreground="White"
+				        Width="80"
+				        CornerRadius="6" />
+			</StackPanel>
+		</StackPanel>
+	</Border>
+
+</Window>

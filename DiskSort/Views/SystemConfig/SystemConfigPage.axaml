@@ -1,0 +1,213 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:config="clr-namespace:DiskSortMachine.APP.Views.SystemConfig"
+             xmlns:customUi="clr-namespace:DocumentFormat.OpenXml.Office2010.CustomUI;assembly=DocumentFormat.OpenXml"
+             xmlns:converter="clr-namespace:DiskSortMachine.APP.Converter"
+             x:CompileBindings="True"
+             x:DataType="config:SystemConfigViewModel"
+             x:Class="DiskSortMachine.APP.Views.SystemConfig.SystemConfigPage">
+
+	<UserControl.Resources>
+		<converter:SelectedBackgroundConverter x:Key="SelectedBackgroundConverter" />
+	</UserControl.Resources>
+	<UserControl.DataContext>
+		<config:SystemConfigViewModel></config:SystemConfigViewModel>
+	</UserControl.DataContext>
+		<UserControl.Styles>
+			<Style Selector="ScrollBar">
+				<Setter Property="Background" Value="CornflowerBlue"/>
+				<Setter Property="Width" Value="20"/>
+			</Style>
+			<!--<Style Selector="ScrollBar">
+				<Setter Property="Background" Value="Red"/>
+			</Style>-->
+		</UserControl.Styles>
+
+	<Grid>
+		<TabControl>
+			<!-- 通讯配置 -->
+			<TabItem Header="通讯配置">
+				<ScrollViewer VerticalScrollBarVisibility="Visible" >
+					<StackPanel Margin="20,5" Spacing="10">
+						<!-- 通讯配置 -->
+						<!-- Header区域 -->
+						<TextBlock Text="通讯配置"
+						           FontSize="16"
+						           FontWeight="Bold"
+						           Foreground="#444"
+						           Margin="0,0,0,0" />
+						<!-- 内容区域 -->
+						<Border Background="#F8F8F8"
+						        BorderBrush="#CCC"
+						        BorderThickness="1"
+						        CornerRadius="6"
+						        Padding="12">
+							<Grid ColumnSpacing="16" RowSpacing="12">
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="*" />
+								</Grid.ColumnDefinitions>
+								<Grid.RowDefinitions>
+									<RowDefinition Height="Auto" />
+									<RowDefinition Height="Auto" />
+								</Grid.RowDefinitions>
+
+								<!-- 第1行 -->
+								<TextBlock Text="PLC IP地址"
+								           VerticalAlignment="Center"
+								           FontWeight="SemiBold"
+								           Margin="0,0,8,0"
+								           Grid.Row="0" Grid.Column="0" />
+								<TextBox Text="{Binding PlcIp}"
+								         Width="200"
+								         Grid.Row="0" Grid.Column="1"
+								         HorizontalAlignment="Left" />
+
+								<!-- 第2行 -->
+								<TextBlock Text="端口号"
+								           VerticalAlignment="Center"
+								           FontWeight="SemiBold"
+								           Margin="0,0,8,0"
+								           Grid.Row="1" Grid.Column="0" />
+								<TextBox Text="{Binding PlcPort}"
+								         Width="100"
+								         Grid.Row="1" Grid.Column="1"
+								         HorizontalAlignment="Left" />
+							</Grid>
+						</Border>
+
+
+						<!-- 扫码配置 -->
+						<TextBlock Text="扫码配置"
+						           FontSize="16"
+						           FontWeight="Bold"
+						           Foreground="#444"
+						           Margin="0,0,0,0" />
+
+						<!-- 内容区域 -->
+						<Border Background="#F8F8F8"
+						        BorderBrush="#CCC"
+						        BorderThickness="1"
+						        CornerRadius="6"
+						        Padding="10">
+							<StackPanel Spacing="16">
+
+								<!-- 启用扫码功能 + 扫码类型 -->
+								<StackPanel>
+									<CheckBox Content="启用扫码功能"
+									          FontSize="14"
+									          FontWeight="SemiBold"
+									          IsChecked="{Binding IsScanEnabled,Mode=TwoWay}" />
+
+									<StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+										<TextBlock Text="扫码枪类型" VerticalAlignment="Center" FontSize="13" />
+										<ComboBox ItemsSource="{Binding ScannerTypeList}"
+										          SelectedItem="{Binding SelectedScannerType}"
+										          Width="200" />
+									</StackPanel>
+								</StackPanel>
+
+								<!-- 串口配置 -->
+								<Border Background="#F3F3F3" CornerRadius="6" Padding="10"
+								        BorderBrush="#DDD" BorderThickness="1"
+								        IsVisible="{Binding IsSerialScanner, Mode=TwoWay}">
+									<Grid ColumnSpacing="12" RowSpacing="10">
+										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="Auto" />
+											<ColumnDefinition Width="*" />
+										</Grid.ColumnDefinitions>
+
+										<Grid.RowDefinitions>
+											<RowDefinition Height="Auto" />
+											<RowDefinition Height="Auto" />
+										</Grid.RowDefinitions>
+
+										<TextBlock Text="串口名称" Grid.Row="0" Grid.Column="0"
+										           VerticalAlignment="Center" />
+										<TextBox Text="{Binding SerialPortName}" Grid.Row="0" Grid.Column="1"
+										         Width="120" />
+
+										<TextBlock Text="波特率" Grid.Row="1" Grid.Column="0"
+										           VerticalAlignment="Center" />
+										<TextBox Text="{Binding BaudRate}" Grid.Row="1" Grid.Column="1"
+										         Width="120" />
+									</Grid>
+								</Border>
+
+								<!-- 网口配置 -->
+								<Border Background="#F3F3F3" CornerRadius="6" Padding="10"
+								        BorderBrush="#DDD" BorderThickness="1"
+								        IsVisible="{Binding IsTcpScanner, Mode=TwoWay}">
+									<Grid ColumnSpacing="12" RowSpacing="10">
+										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="Auto" />
+											<ColumnDefinition Width="*" />
+										</Grid.ColumnDefinitions>
+
+										<Grid.RowDefinitions>
+											<RowDefinition Height="Auto" />
+											<RowDefinition Height="Auto" />
+											<RowDefinition Height="Auto" />
+											<RowDefinition Height="Auto" />
+										</Grid.RowDefinitions>
+
+										<TextBlock Text="扫码枪IP地址" Grid.Row="0" Grid.Column="0"
+										           VerticalAlignment="Center" />
+										<TextBox Text="{Binding TcpScannerIp}" Grid.Row="0" Grid.Column="1"
+										         Width="180" />
+
+										<TextBlock Text="端口号" Grid.Row="1" Grid.Column="0"
+										           VerticalAlignment="Center" />
+										<TextBox Text="{Binding TcpScannerPort}" Grid.Row="1" Grid.Column="1"
+										         Width="100" />
+
+										<TextBlock Text="触发命令" Grid.Row="2" Grid.Column="0"
+										           VerticalAlignment="Center" />
+										<TextBox Text="{Binding TriggerCommand}" Grid.Row="2" Grid.Column="1"
+										         Width="200" />
+
+										<TextBlock Text="最大重试次数" Grid.Row="3" Grid.Column="0"
+										           VerticalAlignment="Center" />
+										<NumericUpDown Value="{Binding RetryCount}" Minimum="0" Maximum="10"
+										               Width="100" Grid.Row="3" Grid.Column="1" />
+									</Grid>
+								</Border>
+
+							</StackPanel>
+						</Border>
+						<TextBlock Text="打印配置"
+						           FontSize="16"
+						           FontWeight="Bold"
+						           Foreground="#444"
+						           Margin="0,0,0,10" />
+						<Border Background="#F8F8F8"
+						        BorderBrush="#CCC"
+						        BorderThickness="1"
+						        CornerRadius="6"
+						        Padding="10">
+							<StackPanel Spacing="10">
+								<CheckBox Content="启用打印功能" FontWeight="SemiBold"
+								          IsChecked="{Binding IsPrintEnabled,Mode=TwoWay}" />
+							</StackPanel>
+						</Border>
+
+						<!-- 保存按钮 -->
+						<Button Content="保存配置"
+						        Command="{Binding SaveConfigCommand}"
+						        Background="#0078D4"
+						        Foreground="White"
+						        Width="120"
+						        Height="36"
+						        HorizontalAlignment="Right"
+						        CornerRadius="6" />
+					</StackPanel>
+				</ScrollViewer>
+
+			</TabItem>
+		</TabControl>
+	</Grid>
+
+</UserControl>

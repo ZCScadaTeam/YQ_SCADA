@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:customCtrl="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
+             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="80"
+             x:CompileBindings="True"
+           x:DataType="customCtrl:DeviceStateViewModel"
+             x:Class="DiskSortMachine.APP.Views.Curves.CustomCtrl.DeviceStateCtrl">
+    <Design.DataContext>
+        <customCtrl:DeviceStateViewModel></customCtrl:DeviceStateViewModel>
+    </Design.DataContext>
+    <Border Background="White"
+            CornerRadius="10"
+            Padding="5"
+            Margin="5,2"
+            BoxShadow="0 4 12 0 #33000000"
+            BorderBrush="#DDD" BorderThickness="1">
+
+        <!-- 设备状态图标与文字 -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+            <Ellipse Width="25" Height="25" Margin="10,0"
+                     Fill="{Binding DeviceStatusBrush}" />
+            <TextBlock   Text="{Binding DeviceStatus}" FontSize="20" FontWeight="Bold"
+                         Foreground="#333" Margin="10,0" HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Border>
+</UserControl>

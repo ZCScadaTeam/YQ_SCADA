@@ -1,0 +1,35 @@
+using AppZC.MgnDu.Core.Models.Plc;
+using AppZC.OP110.Models.Cfg;
+using DiskSortMachine.APP.Serives.MianService.Base;
+using DiskSortMachine.APP.Views;
+using DiskSortMachine.APP.Views.Curves.CustomCtrl;
+using DiskSortMachine.APP.Serives.Base;
+using INET.Tools;
+using ZC.IOC;
+
+namespace DiskSortMachine.APP.Serives.MianService;
+
+/// <summary>
+/// 四头PLC IO服务
+/// </summary>
+[RegisterToIOC(LifetimeType.Singleton)]
+public class PlcIoService : BasePlcIOService
+{
+	private readonly MainPlcService _mainPlcService;
+	
+	public PlcIoService(
+		[Inject(Name = "@PlcIOService")] AppLogger logger,
+		LogViewModel logViewModel,
+		MainPlcService mainPlcService,
+		PlcSignalViewModel plcSignalViewModel,
+		AppConfig appConfig) : base(logger, logViewModel, mainPlcService, plcSignalViewModel, appConfig)
+	{
+		_mainPlcService = mainPlcService;
+	}
+	
+	protected override async Task ProcessPlcData()
+	{
+		var plcData = _mainPlcService.Data;
+		await _plcSignalViewModel.LoadFromAsync(plcData);
+	}
+} 

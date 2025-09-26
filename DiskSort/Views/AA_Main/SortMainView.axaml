@@ -1,0 +1,101 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewModels="clr-namespace:DiskSortMachine.APP.ViewModels"
+        xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
+        xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+        x:Class="DiskSortMachine.APP.Views.AA_Main.SortMainView"
+      
+        x:CompileBindings="True"
+        x:DataType="aaMain:SortMainViewModel">
+    
+    <Design.DataContext>
+        <aaMain:SortMainViewModel></aaMain:SortMainViewModel>
+    </Design.DataContext>
+    <UserControl.Resources>
+        <!-- Shared brushes -->
+        <SolidColorBrush x:Key="Brush.Primary" Color="#1976D2" />
+        <SolidColorBrush x:Key="Brush.PrimaryDark" Color="#1565C0" />
+        <SolidColorBrush x:Key="Brush.Surface" Color="#F4F6F8" />
+        <SolidColorBrush x:Key="Brush.Sidebar" Color="#F5F5F5" />
+        <SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="Brush.Border" Color="#DFE3E8" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <!-- Sidebar button (use class selector + Classes) -->
+        <Style Selector="Button.sidebar">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#263238" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="8" />
+        </Style>
+        <Style Selector="Button.sidebar:pointerover">
+            <Setter Property="Background" Value="#E3F2FD" />
+        </Style>
+        <Style Selector="Button.sidebar:pressed">
+            <Setter Property="Background" Value="#BBDEFB" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,*,Auto" Background="{StaticResource Brush.Surface}">
+        <!-- 顶部标题栏 -->
+        <Border Grid.Row="0" Background="{StaticResource Brush.Primary}" Padding="16,12" BorderBrush="{StaticResource Brush.PrimaryDark}" BorderThickness="0,0,0,2">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15">
+                    <TextBlock Text="分盘机自动化系统" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 主内容区域 -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <!-- 左侧导航 -->
+            <Border Grid.Column="0" Background="{StaticResource Brush.Sidebar}" Width="180" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,1,0">
+                <StackPanel Margin="10" Spacing="10">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="导航" Foreground="#607D8B" FontSize="12"/>
+                        <Separator Background="{StaticResource Brush.Border}"/>
+                    </StackPanel>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowMainPageCommand }">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="ViewDashboardOutline" Width="20" Height="20" />
+                            <TextBlock Text="主界面"/>
+                        </StackPanel>
+                    </Button>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowLogPageCommand }">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="TextBoxOutline" Width="20" Height="20" />
+                            <TextBlock Text="实时日志"/>
+                        </StackPanel>
+                    </Button>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowPlcIOPageCommand }">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="Api" Width="20" Height="20" />
+                            <TextBlock Text="PLC监控"/>
+                        </StackPanel>
+                    </Button>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowProdConfigPageCommand  }">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="TuneVariant" Width="20" Height="20" />
+                            <TextBlock Text="产品配方"/>
+                        </StackPanel>
+                    </Button>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowDataRecordPageCommand }">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="ClipboardTextClockOutline" Width="20" Height="20" />
+                            <TextBlock Text="生产记录"/>
+                        </StackPanel>
+                    </Button>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowSystemConfigPageCommand }">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="CogOutline" Width="20" Height="20" />
+                            <TextBlock Text="系统配置"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+            <ContentControl  Grid.Column="1" Content="{Binding CurMainContent }" />
+        </Grid>
+    </Grid>
+</UserControl> 

@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<ControlTheme x:Key="SolidButton#" TargetType="Button" />
+	<ControlTheme x:Key="OutlineButton#" TargetType="Button" />
+	<ControlTheme x:Key="BorderlessButton#" TargetType="Button" />
+
+	<ControlTheme x:Key="SolidDropDownButton#" TargetType="Button" />
+	<ControlTheme x:Key="OutlineDropDownButton#" TargetType="Button" />
+	<ControlTheme x:Key="BorderlessDropDownButton#" TargetType="Button" />
+</ResourceDictionary>

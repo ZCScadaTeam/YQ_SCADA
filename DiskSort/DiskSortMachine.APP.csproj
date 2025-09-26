@@ -1,0 +1,223 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<LangVersion>preview</LangVersion>
+		<ApplicationIcon>Assets\logo.ico</ApplicationIcon>
+		<AssemblyVersion>1.0.0</AssemblyVersion>
+		<FileVersion>1.0.0</FileVersion>
+		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+		<SatelliteResourceLanguages>zh-CN</SatelliteResourceLanguages>
+		<SelfContained>true</SelfContained>
+		<PackageId>DiskSortMachine.APP</PackageId>
+	</PropertyGroup>
+	<PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+	  <PlatformTarget>x64</PlatformTarget>
+	</PropertyGroup>
+
+<!--	<PropertyGroup>
+		<HotAvaloniaIncludeExtensions>true</HotAvaloniaIncludeExtensions>
+	</PropertyGroup>-->
+	
+	<ItemGroup>
+		<Analyzer Include="Assembly\ZC.CodeGEN.dll" />
+	</ItemGroup>
+	<ItemGroup>
+		<AvaloniaResource Include="Assets\**" />
+		<Folder Include="Algorithm\" />
+		<Folder Include="Assets\Libs\" />
+		<Folder Include="MaringControl\" />
+		<Folder Include="Models\Records\" />
+		<Folder Include="PLCCommunication\" />
+		<Folder Include="ScanControl\" />
+		<Folder Include="Serives\HttpService\" />
+		<Folder Include="Styles\" />
+		<Folder Include="Views\Windows\" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" Version="11.3.2" />
+		<PackageReference Include="Avalonia.Controls.TreeDataGrid" Version="11.1.1" />
+		<PackageReference Include="Avalonia.Desktop" Version="11.3.2" />
+		<PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.2" />
+		<PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.2" />
+		<!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
+		<PackageReference Include="Avalonia.Diagnostics" Version="11.3.2">
+			<IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+			<PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+		</PackageReference>
+		<PackageReference Include="ClosedXML" Version="0.105.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+		<PackageReference Include="Dock.Avalonia" Version="11.3.0.2" />
+		<PackageReference Include="Dock.Model" Version="11.3.0.2" />
+		<PackageReference Include="Dock.Model.Mvvm" Version="11.3.0.2" />
+	<!--	<PackageReference Include="HotAvalonia" Version="3.0.0">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>-->
+	
+		
+		<PackageReference Include="IconPacks.Avalonia" Version="1.0.0" />
+	
+		
+		<PackageReference Include="NLog" Version="5.5.0" />
+		<PackageReference Include="ScottPlot.Avalonia" Version="5.0.55" />
+		<PackageReference Include="SqlSugarCore" Version="5.1.4.198" />
+		<PackageReference Include="System.Drawing.Common" Version="8.0.17" />
+		<PackageReference Include="Semi.Avalonia.Dock" Version="11.3.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Update="Pages\HomePage.axaml.cs">
+			<DependentUpon>MainPage.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Pages\AboutUsPage.axaml.cs">
+			<DependentUpon>AboutUsPage.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\MainView.axaml.cs">
+			<DependentUpon>MainView.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\SplashWindow.axaml.cs">
+			<DependentUpon>SplashWindow.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\TitleBarLeftView.axaml.cs">
+			<DependentUpon>TitleBarLeftView.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\TitleBarRightView.axaml.cs">
+			<DependentUpon>TitleBarRightView.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Internal\MainWindow.axaml.cs">
+			<DependentUpon>MainWindow.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Internal\SplashWindow.axaml.cs">
+			<DependentUpon>SplashWindow.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Internal\TitleBarLeftView.axaml.cs">
+			<DependentUpon>TitleBarLeftView.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Internal\TitleBarRightView.axaml.cs">
+			<DependentUpon>TitleBarRightView.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Tools\ServiceMangerView.axaml.cs">
+			<DependentUpon>ServiceMangerPage.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Curves\CustomCtrl\YieldCtrl.axaml.cs">
+			<DependentUpon>YieldCtrl.axaml</DependentUpon>
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Dialogs\ConfirmDialog.axaml.cs">
+		  <DependentUpon>ConfirmDialog.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Dialogs\ConfirmDialog.axaml.cs">
+		  <DependentUpon>ConfirmDialog.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Controls\PaginationControl.axaml.cs">
+		  <DependentUpon>PaginationControl.axaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\Main\SortMainWindow.axaml.cs">
+		  <DependentUpon>SortMainWindow.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\AA_Main\AutoTestView.axaml.cs">
+		  <DependentUpon>AutoTestView.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Config\WorkFormulaView.axaml.cs">
+		  <DependentUpon>WorkFormulaView.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Update="app.manifest">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="Assets\Configs\NLog.config">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="00DB\Curve.db">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="SystemConfig.json">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="Assembly\Interop.BarTender.dll">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="Assembly\HslCommunication.dll">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+
+	<ItemGroup>
+		<AdditionalFiles Include="Assets\Styles\Controls\Buttons.axaml" />
+		<AdditionalFiles Include="Assets\Styles\Controls\ButtonsTheme.axaml" />
+		<AdditionalFiles Include="Assets\Styles\Index.axaml" />
+		<AdditionalFiles Include="Assets\Styles\ThemeIndex.axaml" />
+		<AdditionalFiles Include="Views\Dialogs\ConfirmDialog.axaml" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="Assembly\Semi.Avalonia.ColorPicker.dll" />
+        <Reference Include="Assembly\Semi.Avalonia.DataGrid.dll" />
+        <Reference Include="Assembly\Avalonia.Controls.DataGrid.dll" />
+        <Reference Include="Assembly\Semi.Avalonia.TreeDataGrid.dll" />
+        <Reference Include="Assembly\Semi.Avalonia.dll" />
+        <Reference Include="Assembly\Ursa.Themes.Semi.dll" />
+        <Reference Include="Assembly\Ursa.dll" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Reference Include="HslCommunication">
+	    <HintPath>Assembly\HslCommunication.dll</HintPath>
+	  </Reference>
+	  <Reference Include="INET">
+	    <HintPath>Assembly\INET.dll</HintPath>
+	  </Reference>
+	  <Reference Include="Interop.BarTender">
+	    <HintPath>Assembly\Interop.BarTender.dll</HintPath>
+	  </Reference>
+	  <Reference Include="Irihi.Avalonia.Shared">
+	    <HintPath>Assembly\Irihi.Avalonia.Shared.dll</HintPath>
+	  </Reference>
+	  <Reference Include="Irihi.Avalonia.Shared.Contracts">
+	    <HintPath>Assembly\Irihi.Avalonia.Shared.Contracts.dll</HintPath>
+	  </Reference>
+	  <Reference Include="ZC.Shared">
+	    <HintPath>Assembly\ZC.Shared.dll</HintPath>
+	  </Reference>
+	</ItemGroup>
+
+	<!-- Compatibility: copy new output to old renamed filenames for existing debug profiles -->
+	<Target Name="PostBuildRenameCompat" AfterTargets="Build">
+		<PropertyGroup>
+			<CompatOldBaseName>DiskSortMechine.APP</CompatOldBaseName>
+		</PropertyGroup>
+		<Copy SourceFiles="$(OutputPath)$(AssemblyName).dll"
+		      DestinationFiles="$(OutputPath)$(CompatOldBaseName).dll"
+		      Condition="Exists('$(OutputPath)$(AssemblyName).dll')" />
+		<Copy SourceFiles="$(OutputPath)$(AssemblyName).exe"
+		      DestinationFiles="$(OutputPath)$(CompatOldBaseName).exe"
+		      Condition="Exists('$(OutputPath)$(AssemblyName).exe')" />
+	</Target>
+
+
+</Project>

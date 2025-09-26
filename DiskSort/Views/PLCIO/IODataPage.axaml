@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="clr-namespace:DiskSortMachine.APP.Views"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="views:PlcSignalViewModel"
+             x:Class="DiskSortMachine.APP.Views.IODataPage">
+	<Design.DataContext>
+		<views:PlcSignalViewModel></views:PlcSignalViewModel>
+	</Design.DataContext>
+	
+	<DataGrid ItemsSource="{Binding Signals}" AutoGenerateColumns="False" IsReadOnly="True">
+		<DataGrid.Columns>
+			<DataGridTextColumn Header="字段名" Binding="{Binding Name}" />
+			<DataGridTextColumn Header="描述" Binding="{Binding Description}" />
+			<DataGridTextColumn Header="地址 (Offset)" Binding="{Binding Addr}" />
+			<DataGridTextColumn Header="类型" Binding="{Binding ValueType.Name}" />
+			<DataGridTextColumn Header="当前值" Binding="{Binding Value}" />
+		</DataGrid.Columns>
+	</DataGrid>
+	
+</UserControl>

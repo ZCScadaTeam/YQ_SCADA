@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:u="https://irihi.tech/ursa"
+             xmlns:cfg="clr-namespace:AppZC.MgnDu.Core.Models"
+             xmlns:generic="clr-namespace:System.Collections.Generic;assembly=System.Collections"
+             xmlns:system="clr-namespace:System;assembly=System.Runtime"
+             xmlns:models="clr-namespace:DiskSortMachine.APP.Models"
+             x:Class="DiskSortMachine.APP.Views.Config.WorkFormulaView"
+             x:DataType="models:WorkRecipe">
+	<Design.DataContext>
+		<models:WorkRecipe/>
+	</Design.DataContext>
+	<Grid
+		ColumnDefinitions="Auto,*"
+		RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="5" RowSpacing="5" Margin="5">
+
+		<TextBlock Grid.Row="1" Grid.Column="0" Text="料宽:" VerticalAlignment="Center"/>
+		<u:NumericFloatUpDown Grid.Row="1" Grid.Column="1" Value="{Binding LiaoKuan, Mode=TwoWay}"/>
+
+		<TextBlock Grid.Row="2" Grid.Column="0" Text="孔距:" VerticalAlignment="Center"/>
+		<u:NumericFloatUpDown Grid.Row="2" Grid.Column="1" Value="{Binding KongJu, Mode=TwoWay}"/>
+
+		<TextBlock Grid.Row="3" Grid.Column="0" Text="每颗料孔数:" VerticalAlignment="Center"/>
+		<u:NumericFloatUpDown Grid.Row="3" Grid.Column="1" Value="{Binding KongShu, Mode=TwoWay}"/>
+
+		<TextBlock Grid.Row="4" Grid.Column="0" Text="分盘颗数:" VerticalAlignment="Center"/>
+		<u:NumericFloatUpDown Grid.Row="4" Grid.Column="1" Value="{Binding KeShu, Mode=TwoWay}"/>
+
+		<TextBlock Grid.Row="5" Grid.Column="0" Text="物料厚度:" VerticalAlignment="Center"/>
+		<u:NumericFloatUpDown Grid.Row="5" Grid.Column="1" Value="{Binding HouDu, Mode=TwoWay}"/>
+	</Grid>
+</UserControl>

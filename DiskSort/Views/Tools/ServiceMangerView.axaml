@@ -1,0 +1,59 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:views="clr-namespace:DiskSortMachine.APP.Views"
+             xmlns:tools1="clr-namespace:DiskSortMachine.APP.Tools"
+             x:Class="DiskSortMachine.APP.Views.ServiceMangerView"
+             x:DataType="views:ServiceMangerViewModel">
+	<Design.DataContext>
+		<views:ServiceMangerViewModel />
+	</Design.DataContext>
+	<DockPanel LastChildFill="True">
+		<Grid DockPanel.Dock="Top">
+			<!-- <Button Classes="Primary" Content="刷新" /> -->
+		</Grid>
+		<DataGrid
+			DockPanel.Dock="Bottom"
+			AutoGenerateColumns="False"
+			Margin="2"
+
+			tools1:UiEvents.LayoutUpdatedAction="{Binding UiReflushCommand}"
+			BorderThickness="1"
+			BorderBrush="Black"
+			GridLinesVisibility="All"
+			ItemsSource="{Binding ServiceInfos}">
+			<DataGrid.Styles>
+				<Style Selector="DataGridRow /template/ DataGridCellsPresenter#PART_CellsPresenter">
+					<Setter Property="Background" Value="{Binding  
+					(views:ServiceInfo).RowColor}" />
+					<Setter Property="Height" Value="20"></Setter>
+				</Style>
+			</DataGrid.Styles>
+			<DataGrid.Columns>
+				<DataGridTextColumn Width="Auto" MinWidth="200"
+				                    Binding="{Binding Name}" Foreground="BlueViolet">
+					<DataGridTextColumn.HeaderTemplate>
+						<DataTemplate>
+							<TextBlock Text="名称" />
+						</DataTemplate>
+					</DataGridTextColumn.HeaderTemplate>
+				</DataGridTextColumn>
+				<DataGridTextColumn Header="运行状态" Width="Auto" MinWidth="50"
+				                    Binding="{Binding DispatchStatus}" />
+				<DataGridTextColumn Header="状态" Width="Auto" MinWidth="50"
+				                    Binding="{Binding ServiceLifeTimeStatus}" />
+				<DataGridTextColumn Header="错误信息" Width="*"
+				                    Binding="{Binding ErrorMessage}" />
+				<DataGridTemplateColumn Header="XX" Width="*">
+					<DataGridTemplateColumn.CellTemplate>
+						<DataTemplate>
+							<TextBlock Text="123" TextAlignment="Center" VerticalAlignment="Center"></TextBlock>
+						</DataTemplate>
+					</DataGridTemplateColumn.CellTemplate>
+				</DataGridTemplateColumn>
+			</DataGrid.Columns>
+		</DataGrid>
+	</DockPanel>
+</UserControl>

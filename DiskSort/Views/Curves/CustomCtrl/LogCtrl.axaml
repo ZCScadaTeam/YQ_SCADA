@@ -1,0 +1,50 @@
+
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
+             xmlns:system="clr-namespace:System;assembly=System.Runtime"
+             xmlns:nlog="clr-namespace:NLog;assembly=NLog"
+             x:DataType="vm:LogViewModel"
+             x:CompileBindings="True"
+             x:Class="DiskSortMachine.APP.Views.Curves.CustomCtrl.LogCtrl">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 控制区 -->
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="8" Spacing="8">
+            <Button Content="清空日志" Command="{Binding ClearCommand}" />
+            <TextBlock Text="等级筛选：" VerticalAlignment="Center"/>
+            <ComboBox ItemsSource="{Binding LogLevels}"
+                      SelectedItem="{Binding FilterLevel}"
+                      Width="100">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="搜索：" VerticalAlignment="Center"/>
+            <TextBox Width="200" Text="{Binding SearchText, Mode=TwoWay}" />
+        </StackPanel>
+
+        <!-- 日志显示区 -->
+        <ScrollViewer x:Name="LogScrollViewer" Grid.Row="1" VerticalScrollBarVisibility="Visible" Margin="8">
+            <ItemsControl ItemsSource="{Binding LogItems}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:LogItem">
+                        <Border Margin="2" Padding="4">
+                            <TextBlock Text="{Binding FormattedMessage}"
+                                       Foreground="{Binding LevelColor}"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

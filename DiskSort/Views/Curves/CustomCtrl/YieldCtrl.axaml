@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:cus ="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
+             xmlns:converter="clr-namespace:DiskSortMachine.APP.Converter"
+             MaxHeight="280"
+             mc:Ignorable="d" d:DesignWidth="280" d:DesignHeight="280"
+             x:CompileBindings="True"
+             x:DataType="cus:YieldViewModel"
+             x:Class="DiskSortMachine.APP.Views.Curves.CustomCtrl.YieldCtrl"
+         >
+	<Design.DataContext>
+		<cus:YieldViewModel></cus:YieldViewModel>
+	</Design.DataContext> 
+	<UserControl.Resources>
+		<converter:YieldToPercentageConverter x:Key="YieldToPercentageConverter"/>
+	</UserControl.Resources>
+
+<Border  Background="White"
+        CornerRadius="10"
+        Padding="12"
+        Margin="5"
+        BoxShadow="0 0 15 1 #88000000" 
+        >
+	<Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="1.2*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="1.1*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 标题 -->
+        <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                   Text="📊 产量统计"
+                   FontSize="20" FontWeight="Bold" Foreground="#333"
+                   Margin="0 0 0 10"/>
+
+        <!-- 总数 -->
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="📦 总数：" 
+                   FontSize="16" FontWeight="SemiBold" Foreground="#555" Margin="5"/>
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Total}"
+                   FontSize="20" Foreground="#222" Margin="5"/>
+
+        <!-- 合格数 -->
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="✅ OK数：" 
+                   FontSize="16" FontWeight="SemiBold" Foreground="#555" Margin="5"/>
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding OKCount}" 
+                   FontSize="20" Foreground="#2E8B57" Margin="5"/>
+
+        <!-- 不合格数 -->
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="❌ NG数：" 
+                   FontSize="16" FontWeight="SemiBold" Foreground="#555" Margin="5"/>
+        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding NGCount}" 
+                   FontSize="20" Foreground="#B22222" Margin="5"/>
+
+        <!-- 良率 -->
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="📈 良率：" 
+                   FontSize="16" FontWeight="SemiBold" Foreground="#555" Margin="5"/>
+        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Yield,Converter={StaticResource YieldToPercentageConverter}}" 
+                   FontSize="20" Foreground="#1E90FF" Margin="5"/>
+        
+        <Button Grid.Row="5" Grid.Column="0"  Grid.ColumnSpan="2"  Content="🔄 清零" Command="{Binding ClearDataCommand}" 
+                HorizontalAlignment="Left" Margin="5" MinHeight="20" MinWidth="30"
+                Padding="15,5" FontSize="15" Background="#0078D7" Foreground="White"
+                BorderBrush="#0078D7" BorderThickness="1" CornerRadius="5"/>
+    </Grid>
+</Border>
+
+</UserControl>

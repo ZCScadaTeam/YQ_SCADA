@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewModels="clr-namespace:DiskSortMachine.APP.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="DiskSortMachine.APP.Views.DiskSortConfigPage"
+             x:DataType="viewModels:DiskSortConfigViewModel">
+    
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Background" Value="#4CAF50"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button:pointerover">
+            <Setter Property="Background" Value="#45A049"/>
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="BorderBrush" Value="#DDDDDD"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="BorderBrush" Value="#DDDDDD"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Padding="20">
+        <StackPanel Spacing="20">
+            <!-- 分盘机配置 -->
+            <Border Background="#E3F2FD" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="15">
+                    <TextBlock Text="分盘机配置" FontSize="18" FontWeight="Bold" Foreground="#1976D2"/>
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="20" RowSpacing="15">
+                        <StackPanel Grid.Column="0" Grid.Row="0" Spacing="8">
+                            <TextBlock Text="分盘机IP地址:" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding DiskSortMachineIP}" Watermark="192.168.1.100"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Grid.Row="0" Spacing="8">
+                            <TextBlock Text="端口号:" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding DiskSortMachinePort}" Watermark="8080"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="0" Grid.Row="1" Spacing="8">
+                            <TextBlock Text="连接超时(秒):" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding ConnectionTimeout}" Watermark="30"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Grid.Row="1" Spacing="8">
+                            <TextBlock Text="重试次数:" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding RetryCount}" Watermark="3"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="0" Grid.Row="2" Spacing="8">
+                            <TextBlock Text="工作模式:" FontWeight="SemiBold"/>
+                            <ComboBox SelectedItem="{Binding WorkMode}" ItemsSource="{Binding WorkModeOptions}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Grid.Row="2" Spacing="8">
+                            <TextBlock Text="自动模式:" FontWeight="SemiBold"/>
+                            <CheckBox IsChecked="{Binding AutoMode}" Content="启用自动分盘"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 打印机配置 -->
+            <Border Background="#E3F2FD" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="15">
+                    <TextBlock Text="打印机配置" FontSize="18" FontWeight="Bold" Foreground="#1976D2"/>
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="20" RowSpacing="15">
+                        <StackPanel Grid.Column="0" Grid.Row="0" Spacing="8">
+                            <TextBlock Text="打印机类型:" FontWeight="SemiBold"/>
+                            <ComboBox SelectedItem="{Binding PrinterType}" ItemsSource="{Binding PrinterTypeOptions}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Grid.Row="0" Spacing="8">
+                            <TextBlock Text="打印机IP:" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding PrinterIP}" Watermark="192.168.1.101"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="0" Grid.Row="1" Spacing="8">
+                            <TextBlock Text="打印机端口:" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding PrinterPort}" Watermark="9100"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Grid.Row="1" Spacing="8">
+                            <TextBlock Text="标签尺寸:" FontWeight="SemiBold"/>
+                            <ComboBox SelectedItem="{Binding LabelSize}" ItemsSource="{Binding LabelSizeOptions}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="0" Grid.Row="2" Spacing="8">
+                            <TextBlock Text="打印方向:" FontWeight="SemiBold"/>
+                            <ComboBox SelectedItem="{Binding PrintOrientation}" ItemsSource="{Binding PrintOrientationOptions}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Grid.Row="2" Spacing="8">
+                            <TextBlock Text="测试打印:" FontWeight="SemiBold"/>
+                            <Button Content="测试打印" Command="{Binding TestPrintCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 标签模板配置 -->
+            <Border Background="#E3F2FD" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="15">
+                    <TextBlock Text="标签模板配置" FontSize="18" FontWeight="Bold" Foreground="#1976D2"/>
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="15">
+                        <StackPanel Grid.Column="0" Grid.Row="0" Spacing="8">
+                            <TextBlock Text="母盘标签模板:" FontWeight="SemiBold"/>
+                            <ComboBox SelectedItem="{Binding MotherTrayTemplate}" ItemsSource="{Binding LabelTemplateOptions}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Grid.Row="0" Spacing="8">
+                            <TextBlock Text="子盘标签模板:" FontWeight="SemiBold"/>
+                            <ComboBox SelectedItem="{Binding ChildTrayTemplate}" ItemsSource="{Binding LabelTemplateOptions}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="0" Grid.Row="1" Spacing="8">
+                            <TextBlock Text="预览标签:" FontWeight="SemiBold"/>
+                            <Button Content="预览母盘标签" Command="{Binding PreviewMotherLabelCommand}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Grid.Row="1" Spacing="8">
+                            <TextBlock Text="预览标签:" FontWeight="SemiBold"/>
+                            <Button Content="预览子盘标签" Command="{Binding PreviewChildLabelCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 分盘规则配置 -->
+            <Border Background="#E3F2FD" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="15">
+                    <TextBlock Text="分盘规则配置" FontSize="18" FontWeight="Bold" Foreground="#1976D2"/>
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="20" RowSpacing="15">
+                        <StackPanel Grid.Column="0" Grid.Row="0" Spacing="8">
+                            <TextBlock Text="最小分盘数量:" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding MinDiskSortQuantity}" Watermark="10"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Grid.Row="0" Spacing="8">
+                            <TextBlock Text="最大分盘数量:" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding MaxDiskSortQuantity}" Watermark="1000"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="0" Grid.Row="1" Spacing="8">
+                            <TextBlock Text="默认分盘数量:" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding DefaultDiskSortQuantity}" Watermark="100"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Grid.Row="1" Spacing="8">
+                            <TextBlock Text="分盘精度:" FontWeight="SemiBold"/>
+                            <ComboBox SelectedItem="{Binding DiskSortPrecision}" ItemsSource="{Binding PrecisionOptions}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="0" Grid.Row="2" Spacing="8">
+                            <TextBlock Text="质量检查:" FontWeight="SemiBold"/>
+                            <CheckBox IsChecked="{Binding QualityCheck}" Content="启用质量检查"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Grid.Row="2" Spacing="8">
+                            <TextBlock Text="自动校准:" FontWeight="SemiBold"/>
+                            <CheckBox IsChecked="{Binding AutoCalibration}" Content="启用自动校准"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 操作按钮 -->
+            <Border Background="#E3F2FD" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="15">
+                    <TextBlock Text="操作" FontSize="18" FontWeight="Bold" Foreground="#1976D2"/>
+                    <StackPanel Orientation="Horizontal" Spacing="15">
+                        <Button Content="保存配置" Command="{Binding SaveConfigCommand}"/>
+                        <Button Content="加载配置" Command="{Binding LoadConfigCommand}"/>
+                        <Button Content="重置配置" Command="{Binding ResetConfigCommand}"/>
+                        <Button Content="导出配置" Command="{Binding ExportConfigCommand}"/>
+                        <Button Content="导入配置" Command="{Binding ImportConfigCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl> 

@@ -1,0 +1,368 @@
+{
+  "Name": "1",
+  "ID": 0,
+  "PrintFormula": {
+    "Parameters": [
+      {
+        "Description": "SN号",
+        "Key": "SN",
+        "Value": "00#  205000946AA  $ 11#  5AD $  12#  !生产日期 A  !序列号 $",
+        "IsCharacterTemplate": true
+      },
+      {
+        "Description": "零件号",
+        "Key": "S1",
+        "Value": "205000946BBBB",
+        "IsCharacterTemplate": false
+      },
+      {
+        "Description": "供应商代码",
+        "Key": "S2",
+        "Value": "5AB",
+        "IsCharacterTemplate": false
+      },
+      {
+        "Description": "流水号",
+        "Key": "S0",
+        "Value": "A !序列号",
+        "IsCharacterTemplate": true
+      }
+    ],
+    "Name": "默认配方",
+    "BtwPath": "E:\\0000PrintBtw\\Test.btw",
+    "PrinterName": null,
+    "PartNumber": "205000946ABB",
+    "SupplierCode": "5AB",
+    "PrintSNTemplate": "10#  205000946AA  $ 11#  5AD $  12#  !生产日期 A  !序列号 $",
+    "序列号绑定变量名": "1",
+    "序列号长度": 4,
+    "序列号重置模式": "每天",
+    "序列号重置初始值": 0,
+    "分割符号": " ",
+    "启用参数设置": false,
+    "AddParameterCommand": {},
+    "RemoveParameterCommand": {},
+    "OpenFileDialogCommand": {
+      "ExecutionTask": null,
+      "CanBeCanceled": false,
+      "IsCancellationRequested": false,
+      "IsRunning": false
+    },
+    "ReflashBtwCommand": {}
+  },
+  "CurveFormula": {
+    "ProductName": "默认配方",
+    "ProductID": null,
+    "PressHeads": [
+      {
+        "HeadID": "L",
+        "EnvelopeGroups": [
+          {
+            "GroupID": "1",
+            "IsEnabled": true,
+            "LineStyle": "实线",
+            "Points": [
+              {
+                "X": 32.5,
+                "Y": 46.2,
+                "Index": 0
+              },
+              {
+                "X": 31.5,
+                "Y": 23.7,
+                "Index": 0
+              },
+              {
+                "X": 32.1,
+                "Y": 26.4,
+                "Index": 0
+              },
+              {
+                "X": 31.997421806383436,
+                "Y": 46.75694569597798,
+                "Index": 0
+              },
+              {
+                "X": 31.730619106251233,
+                "Y": 43.319173338995625,
+                "Index": 0
+              },
+              {
+                "X": 31.52200210136063,
+                "Y": 24.984387435089726,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "2",
+            "IsEnabled": false,
+            "LineStyle": "虚线",
+            "Points": []
+          },
+          {
+            "GroupID": "3",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "4",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "5",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "6",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "7",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "8",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "9",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "10",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "11",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "12",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          }
+        ]
+      },
+      {
+        "HeadID": "M",
+        "EnvelopeGroups": [
+          {
+            "GroupID": "1",
+            "IsEnabled": true,
+            "LineStyle": "虚线",
+            "Points": [
+              {
+                "X": -6.6,
+                "Y": 0.6,
+                "Index": 0
+              },
+              {
+                "X": -5.5,
+                "Y": -4.6,
+                "Index": 0
+              },
+              {
+                "X": -1.8,
+                "Y": -1.7,
+                "Index": 0
+              },
+              {
+                "X": -2.446926918548451,
+                "Y": 5.879545986566869,
+                "Index": 0
+              },
+              {
+                "X": -6.646548004027109,
+                "Y": 0.7166137464511451,
+                "Index": 0
+              },
+              {
+                "X": -7.346484851606887,
+                "Y": -0.38972887643079623,
+                "Index": 0
+              },
+              {
+                "X": -7.407348925309475,
+                "Y": -5.675588074644514,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "2",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "3",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "4",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "5",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "6",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "7",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "8",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "9",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "10",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "11",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "12",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          }
+        ]
+      },
+      {
+        "HeadID": "R",
+        "EnvelopeGroups": [
+          {
+            "GroupID": "1",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "2",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": [
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "3",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "4",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "5",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "6",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "7",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "8",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "9",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "10",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "11",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          },
+          {
+            "GroupID": "12",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          }
+        ]
+      }
+    ],
+    "DisplayMode": "自动",
+    "XAxisMin": 0,
+    "XAxisMax": 500,
+    "YAxisMin": 0,
+    "YAxisMax": 1000
+  }
+}

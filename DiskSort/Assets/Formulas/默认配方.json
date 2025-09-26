@@ -1,0 +1,51 @@
+{
+  "Name": "默认配方",
+  "ID": 0,
+  "PrintFormula": {
+    "Name": "默认配方",
+    "BtwPath": null,
+    "PrinterName": null,
+    "PartNumber": null,
+    "SupplierCode": null,
+    "PrintSNTemplate": null,
+    "序列号绑定变量名": "默认配方",
+    "序列号长度": 3,
+    "序列号重置模式": null,
+    "序列号重置初始值": 0,
+    "分割符号": null,
+    "启用参数设置": false,
+    "OpenFileDialogCommand": {
+      "ExecutionTask": null,
+      "CanBeCanceled": false,
+      "IsCancellationRequested": false,
+      "IsRunning": false
+    }
+  },
+  "CurveFormula": {
+    "ProductName": "默认配方",
+    "ProductID": null,
+    "PressHeads": [
+      {
+        "HeadID": "L1",
+        "EnvelopeGroups": []
+      },
+      {
+        "HeadID": "L2",
+        "EnvelopeGroups": []
+      },
+      {
+        "HeadID": "R1",
+        "EnvelopeGroups": []
+      },
+      {
+        "HeadID": "R2",
+        "EnvelopeGroups": []
+      }
+    ],
+    "DisplayMode": null,
+    "XAxisMin": 0,
+    "XAxisMax": 0,
+    "YAxisMin": 0,
+    "YAxisMax": 0
+  }
+}

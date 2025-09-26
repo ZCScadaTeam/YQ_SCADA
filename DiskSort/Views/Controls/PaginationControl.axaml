@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="50"
+             x:Class="DiskSortMachine.APP.Views.Controls.PaginationControl">
+
+    <!-- 主题色与通用画刷 -->
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#3B82F6"/>
+        <SolidColorBrush x:Key="AccentBrushHover" Color="#2563EB"/>
+        <SolidColorBrush x:Key="AccentBrushActive" Color="#1D4ED8"/>
+        <SolidColorBrush x:Key="AccentForeground" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ControlBackground" Color="#F9FAFB"/>
+        <SolidColorBrush x:Key="SurfaceBackground" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ControlBorder" Color="#E5E7EB"/>
+        <SolidColorBrush x:Key="ControlForeground" Color="#111827"/>
+        <SolidColorBrush x:Key="MutedForeground" Color="#6B7280"/>
+        <SolidColorBrush x:Key="PillBackground" Color="#F3F4F6"/>
+        <SolidColorBrush x:Key="PillBorder" Color="#E5E7EB"/>
+        <SolidColorBrush x:Key="PillForeground" Color="#374151"/>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- 现代化分页按钮样式 -->
+        <Style Selector="Button.pagination-button">
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="MinWidth" Value="36" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Background" Value="{StaticResource SurfaceBackground}" />
+            <Setter Property="Foreground" Value="{StaticResource ControlForeground}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.pagination-button:pointerover">
+            <Setter Property="Background" Value="{StaticResource ControlBackground}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
+        </Style>
+        <Style Selector="Button.pagination-button:pressed">
+            <Setter Property="Background" Value="{StaticResource ControlBackground}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        </Style>
+        <Style Selector="Button.pagination-button:disabled">
+            <Setter Property="Background" Value="{StaticResource SurfaceBackground}" />
+            <Setter Property="Foreground" Value="#9CA3AF" />
+            <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
+        </Style>
+        <Style Selector="Button.pagination-button.active">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource AccentForeground}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        </Style>
+
+        <!-- 控件内 TextBox 与 ComboBox 的一致视觉 -->
+        <Style Selector="TextBox">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Background" Value="{StaticResource SurfaceBackground}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
+            <Setter Property="Foreground" Value="{StaticResource ControlForeground}" />
+        </Style>
+        <Style Selector="TextBox:pointerover">
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        </Style>
+
+        <Style Selector="ComboBox">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Background" Value="{StaticResource SurfaceBackground}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
+            <Setter Property="Foreground" Value="{StaticResource ControlForeground}" />
+        </Style>
+        <Style Selector="ComboBox:pointerover">
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{StaticResource SurfaceBackground}"
+            BorderBrush="{StaticResource ControlBorder}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="12">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+
+            <!-- 页面大小选择 -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="每页显示：" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource MutedForeground}" />
+                <ComboBox Name="PageSizeComboBox"
+                          Width="92"
+                          FontSize="13"
+                          SelectedItem="{Binding PageSize}"
+                          ItemsSource="{Binding PageSizeOptions}" />
+                <TextBlock Text="条" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource MutedForeground}" />
+            </StackPanel>
+
+            <!-- 分页信息：胶囊式显示，更加醒目 -->
+            <Border Grid.Column="1"
+                    Background="{StaticResource PillBackground}"
+                    BorderBrush="{StaticResource PillBorder}"
+                    BorderThickness="1"
+                    CornerRadius="999"
+                    Padding="12,6"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <TextBlock Text="{Binding PageInfo}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource PillForeground}" />
+            </Border>
+
+            <!-- 页码输入 -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0">
+                <TextBlock Text="跳转到：" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource MutedForeground}" />
+                <TextBox Name="PageNumberTextBox"
+                         Width="64"
+                         FontSize="13"
+                         Text="{Binding CurrentPage}"
+                         HorizontalAlignment="Center" />
+                <TextBlock Text="页" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource MutedForeground}" />
+                <Button Content="跳转"
+                        Command="{Binding GoToPageCommand}"
+                        Classes="pagination-button"
+                        Width="64" />
+            </StackPanel>
+
+            <!-- 导航按钮 -->
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <Button Content="⏮"
+                        ToolTip.Tip="首页"
+                        Command="{Binding GoToFirstPageCommand}"
+                        Classes="pagination-button"
+                        IsEnabled="{Binding HasPreviousPage}" />
+                <Button Content="◀"
+                        ToolTip.Tip="上一页"
+                        Command="{Binding GoToPreviousPageCommand}"
+                        Classes="pagination-button"
+                        IsEnabled="{Binding HasPreviousPage}" />
+                <Button Content="▶"
+                        ToolTip.Tip="下一页"
+                        Command="{Binding GoToNextPageCommand}"
+                        Classes="pagination-button"
+                        IsEnabled="{Binding HasNextPage}" />
+                <Button Content="⏭"
+                        ToolTip.Tip="末页"
+                        Command="{Binding GoToLastPageCommand}"
+                        Classes="pagination-button"
+                        IsEnabled="{Binding HasNextPage}" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="clr-namespace:DiskSortMachine.APP.Views"
+             xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
+             xmlns:config="clr-namespace:DiskSortMachine.APP.Views.Config"
+             x:CompileBindings="True"
+             mc:Ignorable="d" 
+             x:DataType="views:ProductConfigViewModel"
+             x:Class="DiskSortMachine.APP.Views.ProductConfigView">
+	<Design.DataContext>
+		<views:ProductConfigViewModel />
+	</Design.DataContext>
+	<Grid Margin="10"
+	      RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="5">
+		<StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="5">
+			<Label  Content="当前配方:" VerticalAlignment="Stretch" Classes="Ghost Blue" Theme="{StaticResource TagLabel}"/>
+			<ComboBox MinWidth="200" ItemsSource="{Binding FormulaNames}"
+			          SelectedItem="{Binding SelectedFormulaName}">
+			</ComboBox>
+			
+			<Button Margin="10,0" Content="添加配方" Classes="Success" Theme="{StaticResource SolidButton}"
+			        Command="{Binding SaveConfigAsCommand}"></Button>
+            
+            <Button Margin="10,0" Content="删除配方" Classes="Warning" Theme="{StaticResource SolidButton}"
+                    Command="{Binding RemoveConfigCommand}"></Button>
+
+		</StackPanel>
+		<Border Grid.Row="1" Grid.Column="0"  Padding="2">
+			<StackPanel Orientation="Horizontal" Spacing="20">
+				<TextBlock FontWeight="Bold" FontSize="18" Text="PLC料号:" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+				<NumericUpDown MinWidth="100"  Value="{Binding Formula.PlcPartNo }" />
+			</StackPanel>
+		</Border>
+	<TabControl Grid.Row="2" Grid.Column="0" FontSize="16">
+         <!-- 母盘标签配方 Tab -->
+    <TabItem Header="工艺参数配方">
+        <StackPanel Spacing="10">
+            <!-- 顶部按钮区域 -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="5">
+                <Button Classes="Success" Theme="{StaticResource SolidButton}" Command="{Binding SaveConfigCommand}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="ContentSave" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="保存" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="Success" Theme="{StaticResource SolidButton}" Command="{Binding SaveConfigAsCommand}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="ContentSaveEdit" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="另存为" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <!-- 内容区域 -->
+            <!-- 这里增加工艺参数配方的View -->
+            <config:WorkFormulaView DataContext="{Binding Formula.WorkFormula}" />
+        </StackPanel>
+    </TabItem>
+        <!-- 母盘标签配方 Tab -->
+    <TabItem Header="母盘标签配方">
+        <StackPanel Spacing="10">
+            <!-- 顶部按钮区域 -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="5">
+                <Button Margin="0,0" Content="刷新标签模版" Theme="{StaticResource SolidButton}"
+                        Command="{Binding ReflashMasterBtwCommand}"></Button>
+                <Button Classes="Primary" Theme="{StaticResource SolidButton}" Command="{Binding PrintMasterTestCommand}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="Printer" Width="20" Height="20" Margin="0,0,6,0" />
+                        <TextBlock Text="测试打印" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="Primary" Theme="{StaticResource SolidButton}" Command="{Binding MasterInfoGenerateCommand}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="Printer" Width="20" Height="20" Margin="0,0,6,0" />
+                        <TextBlock Text="测试生成" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="Success" Theme="{StaticResource SolidButton}" Command="{Binding SaveConfigCommand}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="ContentSave" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="保存" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="Success" Theme="{StaticResource SolidButton}" Command="{Binding SaveConfigAsCommand}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="ContentSaveEdit" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="另存为" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- 内容区域 -->
+            <config:MarkPrintFormulaView DataContext="{Binding Formula.MasterPrintFormula}" />
+        </StackPanel>
+    </TabItem>
+
+    <!-- 子盘标签配方 Tab -->
+    <TabItem Header="子盘标签配方">
+        <StackPanel Spacing="10">
+            <!-- 顶部按钮区域 -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="5">
+                <Button Margin="0,0" Content="刷新标签模版" Theme="{StaticResource SolidButton}"
+                        Command="{Binding ReflashSubBtwCommand}"></Button>
+                <Button Classes="Primary" Theme="{StaticResource SolidButton}" Command="{Binding PrintSubDiskTestCommand}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="Printer" Width="20" Height="20" Margin="0,0,6,0" />
+                        <TextBlock Text="测试打印" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="Primary" Theme="{StaticResource SolidButton}" Command="{Binding SubDiskInfoGenerateCommand}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="Printer" Width="20" Height="20" Margin="0,0,6,0" />
+                        <TextBlock Text="测试生成" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="Success" Theme="{StaticResource SolidButton}" Command="{Binding SaveConfigCommand}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="ContentSave" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="保存" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="Success" Theme="{StaticResource SolidButton}" Command="{Binding SaveConfigAsCommand}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="ContentSaveEdit" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="另存为" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- 内容区域 -->
+            <config:MarkPrintFormulaView DataContext="{Binding Formula.SubPrintFormula}" />
+        </StackPanel>
+    </TabItem>
+</TabControl>
+
+	</Grid>
+</UserControl>

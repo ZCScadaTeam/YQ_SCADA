@@ -1,0 +1,69 @@
+<UserControl
+	x:Class="AppZC.OP110.Views.FormulaSaveAsOtherDialog"
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:u="https://irihi.tech/ursa"
+	xmlns:views="clr-namespace:AppZC.OP110.Views"
+	xmlns:config="clr-namespace:DiskSortMachine.APP.Views.Config"
+
+	x:DataType="config:FormulaSaveAsOtherDialogViewModel"
+	mc:Ignorable="d">
+	<Design.DataContext>
+		<config:FormulaSaveAsOtherDialogViewModel/>
+	</Design.DataContext>
+	<UserControl.Background>
+	</UserControl.Background>
+	<Grid
+		MinWidth="400"
+		Margin="24"
+		RowDefinitions="Auto, *, Auto">
+		<TextBlock
+			Grid.Row="0"
+			Margin="8"
+			FontSize="16"
+			FontWeight="600"
+			Text="另存为产品配方" />
+		<u:Form
+			Grid.Row="1"
+			Margin="10"
+			HorizontalAlignment="Stretch"
+			LabelPosition="Top">
+			<u:Form.ItemsPanel>
+				<ItemsPanelTemplate>
+					<Grid ColumnDefinitions="*" RowDefinitions="Auto, *" />
+				</ItemsPanelTemplate>
+			</u:Form.ItemsPanel>
+
+			<u:FormItem
+				Grid.Row="0"
+				Grid.Column="1"
+				Margin="32,8,0,8"
+				Label="名称">
+				<TextBox Text="{Binding Name }" />
+				<!--<NumericUpDown
+					u:FocusHelper.DialogFocusHint="True"
+					u:FormItem.Label="料号"
+					Value="{Binding PartNo}" />-->
+			</u:FormItem>
+
+		</u:Form>
+		<StackPanel
+			Grid.Row="2"
+			HorizontalAlignment="Right"
+			Orientation="Horizontal"
+			Spacing="8">
+			<Button
+				Command="{Binding CancelCommand}"
+				Content="取消"
+				Theme="{DynamicResource SolidButton}" />
+			<Button
+				Classes="Tertiary"
+				Command="{Binding OkCommand}"
+				Content="确定"
+				Theme="{DynamicResource SolidButton}" />
+		</StackPanel>
+	</Grid>
+
+</UserControl>

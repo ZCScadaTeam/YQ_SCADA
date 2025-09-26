@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:customCtrl="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
+             mc:Ignorable="d" 
+             d:DesignWidth="300" d:DesignHeight="200"
+             x:DataType="customCtrl:InputSelectorViewModel"
+             x:CompileBindings="True"
+             x:Class="DiskSortMachine.APP.Views.Curves.CustomCtrl.InputSelectorControl">
+	
+	<Design.DataContext>
+		<customCtrl:InputSelectorViewModel></customCtrl:InputSelectorViewModel>
+	</Design.DataContext> 
+	<StackPanel Orientation="Vertical" Spacing="10">
+		<CheckBox IsChecked="{Binding IsChecked}" Content="允许输入"/>
+		<TextBox x:Name="ScanInputBox"  FontSize="16" Text="{Binding InputText, Mode=TwoWay}"  HorizontalAlignment="Stretch" Watermark="二维码内容..."
+		         KeyDown="TextBox_KeyDown"/>
+		<Border BorderBrush="{Binding BarcodeColor}" BorderThickness="1" CornerRadius="4" Padding="6" Background="#F6F6F6">
+			<TextBlock Text="{Binding Barcode}" Foreground="{Binding BarcodeColor}" FontSize="16" FontWeight="SemiBold"/>
+		</Border>
+
+	</StackPanel>
+
+</UserControl>

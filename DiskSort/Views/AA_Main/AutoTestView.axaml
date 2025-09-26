@@ -1,0 +1,287 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="450"
+             xmlns:viewModels="clr-namespace:DiskSortMachine.APP.ViewModels"
+             xmlns:converters="clr-namespace:DiskSortMachine.APP.Converters"
+             xmlns:cus="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
+             xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             x:DataType="aaMain:AutoTestViewModel"
+             x:Name="AutoTestMainCtrl"
+             x:Class="DiskSortMachine.APP.Views.MainCurveView.AutoTestView">
+	<UserControl.Resources>
+		<converters:BoolToColorConverter x:Key="BoolToColorConverter" />
+		<!-- Theme Brushes -->
+		<SolidColorBrush x:Key="Brush.Surface" Color="#F4F6F8" />
+		<SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF" />
+		<SolidColorBrush x:Key="Brush.Primary" Color="#1976D2" />
+		<SolidColorBrush x:Key="Brush.PrimaryLight" Color="#E3F2FD" />
+		<SolidColorBrush x:Key="Brush.Border" Color="#DFE3E8" />
+		<SolidColorBrush x:Key="Brush.Text" Color="#263238" />
+		<SolidColorBrush x:Key="Brush.TextMuted" Color="#607D8B" />
+	</UserControl.Resources>
+	<UserControl.Styles>
+		<!-- Card Style via class selector -->
+		<Style Selector="Border.card">
+			<Setter Property="Background" Value="{StaticResource Brush.Card}" />
+			<Setter Property="CornerRadius" Value="8" />
+			<Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+			<Setter Property="BorderThickness" Value="1" />
+		</Style>
+
+		<!-- Section Title -->
+		<Style Selector="TextBlock.sectionTitle">
+			<Setter Property="FontSize" Value="16" />
+			<Setter Property="FontWeight" Value="Bold" />
+			<Setter Property="Foreground" Value="{StaticResource Brush.Primary}" />
+		</Style>
+
+		<!-- Primary Button Style -->
+		<Style Selector="Button.primary">
+			<Setter Property="Padding" Value="12,6" />
+			<Setter Property="CornerRadius" Value="6" />
+			<Setter Property="Background" Value="{StaticResource Brush.Primary}" />
+			<Setter Property="Foreground" Value="White" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Style.Animations>
+				<Animation Duration="0:0:0.10">
+					<KeyFrame Cue="0%">
+						<Setter Property="Opacity" Value="0.95" />
+					</KeyFrame>
+					<KeyFrame Cue="100%">
+						<Setter Property="Opacity" Value="1" />
+					</KeyFrame>
+				</Animation>
+			</Style.Animations>
+		</Style>
+
+		<!-- Muted Label Text -->
+		<Style Selector="TextBlock.label">
+			<Setter Property="FontSize" Value="14" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+		</Style>
+
+		<!-- DataGrid Polishing -->
+		<Style Selector="DataGrid.gridBase">
+			<Setter Property="GridLinesVisibility" Value="All" />
+			<Setter Property="HeadersVisibility" Value="All" />
+			<Setter Property="RowHeight" Value="32" />
+			<Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+			<Setter Property="BorderThickness" Value="1" />
+		</Style>
+	</UserControl.Styles>
+	<Design.DataContext>
+		<aaMain:AutoTestViewModel></aaMain:AutoTestViewModel>
+	</Design.DataContext>
+
+	<ScrollViewer Padding="10" Background="{StaticResource Brush.Surface}">
+		<StackPanel Spacing="10">
+			<!-- 顶部控制区域 - 更紧凑的布局 -->
+			<Grid ColumnDefinitions="1.5*,*,*,Auto" ColumnSpacing="10">
+				<!-- 工作类型选择 -->
+				<Border Grid.Column="0" Padding="10" Classes="card">
+					<StackPanel Spacing="8">
+						<TextBlock Text="工作类型" Classes="sectionTitle" />
+						<StackPanel Orientation="Horizontal" Spacing="5">
+							<RadioButton FontSize="14" Content="手动截料" IsChecked="True" />
+							<RadioButton Content="需求截料(MES)" />
+						</StackPanel>
+					</StackPanel>
+				</Border>
+
+				<!-- 分盘设置 -->
+				<Border Grid.Column="1" Padding="10" Classes="card">
+					<StackPanel Spacing="8">
+						<TextBlock Text="分盘设置" Classes="sectionTitle" />
+						<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+							<TextBlock Text="分盘数量:" VerticalAlignment="Center" Classes="label" />
+							<TextBox Width="80" Text="{Binding QuantityCount}" FontWeight="Bold" FontSize="18" />
+							<Button Command="{Binding SendCountCommand}" FontSize="14" Classes="primary">确认</Button>
+						</StackPanel>
+						<StackPanel Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+							<CheckBox IsChecked="{Binding IsNeedRecycle}" FontSize="14" Content="自动回收母盘"></CheckBox>
+							<Button Command="{Binding MasterRecycleCommand}" FontSize="14" Classes="primary">母盘回收</Button>
+						</StackPanel>
+						
+					</StackPanel>
+				</Border>
+
+				<!-- 型号选择 -->
+				<Border Grid.Column="2" Padding="10" Classes="card">
+					<StackPanel Spacing="5">
+						<TextBlock Text="型号选择" Classes="sectionTitle" />
+						<cus:ModelSelector Margin="0" Padding="10,0" DataContext="{Binding ModelSelectorViewModel}" Width="180" />
+					</StackPanel>
+				</Border>
+
+				<!-- 设备状态 -->
+				<Border Grid.Column="3" Padding="10" Classes="card">
+					<StackPanel Spacing="5">
+						<TextBlock Text="设备状态" Classes="sectionTitle" />
+						<cus:DeviceStateCtrl Margin="0" Padding="10,0" DataContext="{Binding CurDeviceStateViewModel}" />
+					</StackPanel>
+				</Border>
+			</Grid>
+			
+					<!-- 数据输入区域 - 更紧凑的网格布局 -->
+			<Border Classes="card" Padding="12">
+				<StackPanel Spacing="6">
+					<StackPanel Spacing="12" Orientation="Horizontal">
+						<TextBlock Text="工艺参数" Classes="sectionTitle" />
+					</StackPanel>
+
+					<Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+						<!-- 第一行 -->
+						<StackPanel Grid.Column="0" Grid.Row="0" Spacing="4">
+							<TextBlock Text="料宽:" Classes="label" />
+							<TextBox IsReadOnly="True" Text="{Binding CurFormula.WorkFormula.LiaoKuan}" FontSize="14" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="1" Grid.Row="0" Spacing="4">
+							<TextBlock Text="孔距:" Classes="label" />
+							<TextBox IsReadOnly="True" Text="{Binding CurFormula.WorkFormula.KongJu}" FontSize="14" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="2" Grid.Row="0" Spacing="4">
+							<TextBlock Text="每颗料孔数" Classes="label" />
+							<TextBox IsReadOnly="True" Text="{Binding CurFormula.WorkFormula.KongShu}" FontSize="16" FontWeight="Bold" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="3" Grid.Row="0" Spacing="4">
+							<TextBlock Text="物料厚度" Classes="label" />
+							<TextBox IsReadOnly="True" Text="{Binding CurFormula.WorkFormula.HouDu}" FontSize="14" Height="24" />
+						</StackPanel>
+					</Grid>
+				</StackPanel>
+			</Border>
+
+			<!-- 扫码区域 - 更紧凑 -->
+			<Border Classes="card" Padding="10">
+				<Border.ContextMenu>
+					<ContextMenu>
+						<MenuItem Header="复制测试条码" Command="{Binding CopyTestBarcodeCommand}" />
+					</ContextMenu>
+				</Border.ContextMenu>
+				<StackPanel Spacing="6">
+					<TextBlock Text="扫码区: 母盘码" Classes="sectionTitle" />
+					<cus:InputSelectorControl DataContext="{Binding InputSelectorViewModel}" />
+				</StackPanel>
+			</Border>
+
+			<!-- 数据输入区域 - 更紧凑的网格布局 -->
+			<Border Classes="card" Padding="12">
+				<StackPanel Spacing="6">
+					<StackPanel Spacing="12" Orientation="Horizontal">
+						<TextBlock Text="母盘信息" Classes="sectionTitle" />
+						<Button Content="母盘打印" Command="{Binding MasterPrintCommand}"
+						        FontSize="14" FontWeight="Bold" VerticalAlignment="Top" Classes="primary" />
+					</StackPanel>
+
+					<Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+						<!-- 第一行 -->
+						<StackPanel Grid.Column="0" Grid.Row="0" Spacing="4">
+							<TextBlock Text="PN料号:" Classes="label" />
+							<TextBox Text="{Binding PN}" FontSize="14" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="1" Grid.Row="0" Spacing="4">
+							<TextBlock Text="D/C:" Classes="label" />
+							<TextBox Text="{Binding DC}" FontSize="14" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="2" Grid.Row="0" Spacing="4">
+							<TextBlock Text="QTY:" Classes="label" />
+							<TextBox Text="{Binding QTY}" FontSize="16" FontWeight="Bold" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="3" Grid.Row="0" Spacing="4">
+							<TextBlock Text="V/C:" Classes="label" />
+							<TextBox Text="{Binding VC}" FontSize="14" Height="24" />
+						</StackPanel>
+
+						<!-- 第二行 -->
+						<StackPanel Grid.Column="0" Grid.Row="1" Spacing="4">
+							<TextBlock Text="P/O:" Classes="label" />
+							<TextBox Text="{Binding Po}" FontSize="14" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="1" Grid.Row="1" Spacing="4">
+							<TextBlock Text="Lot No:" Classes="label" />
+							<TextBox Text="{Binding LotNo}" FontSize="14" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="2" Grid.Row="1" Spacing="4">
+							<TextBlock Text="ID:" Classes="label" />
+							<TextBox Text="{Binding CodeId}" FontSize="14" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="3" Grid.Row="1" Spacing="4">
+							<TextBlock Text="MSD:" Classes="label" />
+							<TextBox Text="{Binding MSD}" FontSize="14" Height="24" />
+						</StackPanel>
+
+						<!-- 第三行 -->
+						<StackPanel Grid.Column="0" Grid.Row="2" Spacing="4">
+							<TextBlock Text="Type:" Classes="label" />
+							<TextBox Text="{Binding Type}" FontSize="14" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="1" Grid.Row="2" Spacing="4">
+							<TextBlock Text="X.QTY:" Classes="label" />
+							<TextBox Text="{Binding X_qTY}" FontSize="14" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="2" Grid.Row="2" Spacing="4">
+							<TextBlock Text="Cavity:" Classes="label" />
+							<TextBox Text="{Binding Cavity}" FontSize="14" Height="24" />
+						</StackPanel>
+						<StackPanel Grid.Column="3" Grid.Row="2" Spacing="4">
+							<TextBlock Text="BIN:" Classes="label" />
+							<TextBox Text="{Binding Bin}" FontSize="14" Height="24" />
+						</StackPanel>
+					</Grid>
+				</StackPanel>
+			</Border>
+
+			<!-- 数据表格 - 支持列宽拖动，占用更多空间 -->
+			<Border Classes="card" Padding="10" VerticalAlignment="Stretch">
+									<StackPanel Spacing="8">
+						<TextBlock Text="子盘数据" Classes="sectionTitle" />
+						<!--<Button Content="测试补打命令" Command="{Binding RePrintCommand}" CommandParameter="{Binding SubDataList[0]}" Margin="0,0,0,5" />-->
+						<DataGrid Height="300" AutoGenerateColumns="False"
+					          ItemsSource="{Binding SubDataList}"
+						          CanUserResizeColumns="True"
+						          CanUserReorderColumns="True"
+						          Classes="gridBase">
+							<DataGrid.Styles>
+								<Style Selector="DataGridColumnHeader">
+									<Setter Property="Background" Value="#F0F3F7" />
+									<Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+									<Setter Property="FontWeight" Value="SemiBold" />
+								</Style>
+								<Style Selector="DataGridRow:selected">
+									<Setter Property="Background" Value="#E3F2FD" />
+								</Style>
+							</DataGrid.Styles>
+						<DataGrid.Columns>
+							<DataGridTemplateColumn Header="操作" Width="80" CanUserResize="True">
+								<DataGridTemplateColumn.CellTemplate>
+									<DataTemplate>
+																<Button Content="补打" Command="{Binding DataContext.RePrintCommand, ElementName=AutoTestMainCtrl}"
+									        CommandParameter="{Binding}" Width="60" Height="25" />
+									</DataTemplate>
+								</DataGridTemplateColumn.CellTemplate>
+							</DataGridTemplateColumn>
+
+							<DataGridTextColumn Header="完成时间" Binding="{Binding FinishDate,StringFormat=HH:mm:ss}" Width="100"
+							                    CanUserResize="True" />
+							<DataGridTextColumn Header="PN" Binding="{Binding PN}" Width="100" CanUserResize="True" />
+							<DataGridTextColumn Header="D/C" Binding="{Binding DC}" Width="120" CanUserResize="True" />
+							<DataGridTextColumn Header="QTY" Binding="{Binding QTY}" Width="80" CanUserResize="True" />
+							<DataGridTextColumn Header="V/C" Binding="{Binding VC}" Width="80" CanUserResize="True" />
+							<DataGridTextColumn Header="P.O" Binding="{Binding Po}" Width="100" CanUserResize="True" />
+							<DataGridTextColumn Header="Lot" Binding="{Binding LotNo}" Width="120" CanUserResize="True" />
+							<DataGridTextColumn Header="ID" Binding="{Binding CodeId}" Width="100" CanUserResize="True" />
+							<DataGridTextColumn Header="X:Type" Binding="{Binding Type}" Width="80" CanUserResize="True" />
+							<DataGridTextColumn Header="X:Qty" Binding="{Binding X_qTY}" Width="80" CanUserResize="True" />
+							<DataGridTextColumn Header="X:Cavity" Binding="{Binding Cavity}" Width="80" CanUserResize="True" />
+							<DataGridTextColumn Header="X:Bin" Binding="{Binding Bin}" Width="80" CanUserResize="True" />
+						</DataGrid.Columns>
+					</DataGrid>
+				</StackPanel>
+			</Border>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

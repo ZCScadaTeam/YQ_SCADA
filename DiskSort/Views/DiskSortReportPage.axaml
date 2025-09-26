@@ -1,0 +1,170 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewmodels="clr-namespace:DiskSortMachine.APP.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
+             x:Class="DiskSortMachine.APP.Views.DiskSortReportPage"
+             x:DataType="viewmodels:DiskSortReportViewModel">
+    
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Background" Value="#4CAF50"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button:pointerover">
+            <Setter Property="Background" Value="#45A049"/>
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="BorderBrush" Value="#DDDDDD"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style Selector="DatePicker">
+            <Setter Property="BorderBrush" Value="#DDDDDD"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+        <!-- 查询条件区域 -->
+        <Border Grid.Row="0" Background="#E3F2FD" CornerRadius="8" Padding="20" Margin="0,0,0,20">
+            <StackPanel Spacing="15">
+                <TextBlock Text="查询条件" FontSize="18" FontWeight="Bold" Foreground="#1976D2"/>
+                <Grid ColumnDefinitions="*,*,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="15">
+                    <StackPanel Grid.Column="0" Grid.Row="0" Spacing="8">
+                        <TextBlock Text="开始日期:" FontWeight="SemiBold"/>
+                        <DatePicker SelectedDate="{Binding StartDate}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Grid.Row="0" Spacing="8">
+                        <TextBlock Text="结束日期:" FontWeight="SemiBold"/>
+                        <DatePicker SelectedDate="{Binding EndDate}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Grid.Row="0" Spacing="8">
+                        <TextBlock Text="料号:" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding MaterialNo}" Watermark="请输入料号"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Grid.Row="0" Spacing="8">
+                        <TextBlock Text="查询:" FontWeight="SemiBold"/>
+                        <Button Content="查询" Command="{Binding QueryCommand}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="0" Grid.Row="1" Spacing="8">
+                        <TextBlock Text="MPN:" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding MPN}" Watermark="请输入MPN"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Grid.Row="1" Spacing="8">
+                        <TextBlock Text="工作类型:" FontWeight="SemiBold"/>
+                        <ComboBox SelectedItem="{Binding WorkType}" ItemsSource="{Binding WorkTypeOptions}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Grid.Row="1" Spacing="8">
+                        <TextBlock Text="状态:" FontWeight="SemiBold"/>
+                        <ComboBox SelectedItem="{Binding Status}" ItemsSource="{Binding StatusOptions}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Grid.Row="1" Spacing="8">
+                        <TextBlock Text="导出:" FontWeight="SemiBold"/>
+                        <Button Content="导出Excel" Command="{Binding ExportExcelCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 数据统计区域 -->
+        <Border Grid.Row="1" Background="#F3E5F5" CornerRadius="8" Padding="20" Margin="0,0,0,20">
+            <StackPanel Spacing="15">
+                <TextBlock Text="数据统计" FontSize="18" FontWeight="Bold" Foreground="#7B1FA2"/>
+                <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="15">
+                    <Border Grid.Column="0" Grid.Row="0" Background="#E1BEE7" CornerRadius="6" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="总分盘次数" FontSize="14" FontWeight="SemiBold" Foreground="#4A148C"/>
+                            <TextBlock Text="{Binding TotalDiskSortCount}" FontSize="24" FontWeight="Bold" Foreground="#4A148C"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Grid.Row="0" Background="#C8E6C9" CornerRadius="6" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="成功分盘次数" FontSize="14" FontWeight="SemiBold" Foreground="#2E7D32"/>
+                            <TextBlock Text="{Binding SuccessDiskSortCount}" FontSize="24" FontWeight="Bold" Foreground="#2E7D32"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Grid.Row="0" Background="#FFCDD2" CornerRadius="6" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="失败分盘次数" FontSize="14" FontWeight="SemiBold" Foreground="#C62828"/>
+                            <TextBlock Text="{Binding FailedDiskSortCount}" FontSize="24" FontWeight="Bold" Foreground="#C62828"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="3" Grid.Row="0" Background="#FFF3E0" CornerRadius="6" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="成功率" FontSize="14" FontWeight="SemiBold" Foreground="#E65100"/>
+                            <TextBlock Text="{Binding SuccessRate}" FontSize="24" FontWeight="Bold" Foreground="#E65100"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="0" Grid.Row="1" Background="#E3F2FD" CornerRadius="6" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="总分盘数量" FontSize="14" FontWeight="SemiBold" Foreground="#1565C0"/>
+                            <TextBlock Text="{Binding TotalQuantity}" FontSize="24" FontWeight="Bold" Foreground="#1565C0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Grid.Row="1" Background="#F1F8E9" CornerRadius="6" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="平均分盘时间" FontSize="14" FontWeight="SemiBold" Foreground="#33691E"/>
+                            <TextBlock Text="{Binding AverageDiskSortTime}" FontSize="24" FontWeight="Bold" Foreground="#33691E"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Grid.Row="1" Background="#FCE4EC" CornerRadius="6" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="今日分盘次数" FontSize="14" FontWeight="SemiBold" Foreground="#AD1457"/>
+                            <TextBlock Text="{Binding TodayDiskSortCount}" FontSize="24" FontWeight="Bold" Foreground="#AD1457"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="3" Grid.Row="1" Background="#E0F2F1" CornerRadius="6" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="本月分盘次数" FontSize="14" FontWeight="SemiBold" Foreground="#00695C"/>
+                            <TextBlock Text="{Binding MonthDiskSortCount}" FontSize="24" FontWeight="Bold" Foreground="#00695C"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 数据表格区域 -->
+        <Border Grid.Row="2" Background="#E8F5E8" CornerRadius="8" Padding="20">
+            <StackPanel Spacing="15">
+                <TextBlock Text="分盘数据明细" FontSize="18" FontWeight="Bold" Foreground="#2E7D32"/>
+                <DataGrid Name="ReportDataGrid" Height="300" AutoGenerateColumns="False" 
+                          ItemsSource="{Binding ReportDataItems}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="60"/>
+                        <DataGridTextColumn Header="日期时间" Binding="{Binding DateTime}" Width="150"/>
+                        <DataGridTextColumn Header="料号" Binding="{Binding MaterialNo}" Width="120"/>
+                        <DataGridTextColumn Header="MPN" Binding="{Binding MPN}" Width="120"/>
+                        <DataGridTextColumn Header="工作类型" Binding="{Binding WorkType}" Width="100"/>
+                        <DataGridTextColumn Header="母盘数量" Binding="{Binding MotherTrayQuantity}" Width="100"/>
+                        <DataGridTextColumn Header="分盘数量" Binding="{Binding DiskSortQuantity}" Width="100"/>
+                        <DataGridTextColumn Header="分盘后数量" Binding="{Binding AfterDiskSortQuantity}" Width="100"/>
+                        <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="80"/>
+                        <DataGridTextColumn Header="操作员" Binding="{Binding Operator}" Width="80"/>
+                        <DataGridTextColumn Header="备注" Binding="{Binding Remarks}" Width="150"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                
+                <!-- 分页控件 -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+                    <Button Content="上一页" Command="{Binding PreviousPageCommand}"/>
+                    <TextBlock Text="{Binding PageInfo}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    <Button Content="下一页" Command="{Binding NextPageCommand}"/>
+                    <TextBlock Text="每页显示:" VerticalAlignment="Center" Margin="20,0,0,0"/>
+                    <ComboBox SelectedItem="{Binding PageSize}" ItemsSource="{Binding PageSizeOptions}" Width="80"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl> 

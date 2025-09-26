@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:u="https://irihi.tech/ursa"
+             xmlns:cfg="clr-namespace:AppZC.MgnDu.Core.Models"
+             xmlns:generic="clr-namespace:System.Collections.Generic;assembly=System.Collections"
+             xmlns:system="clr-namespace:System;assembly=System.Runtime"
+             x:Class="DiskSortMachine.APP.Views.Config.MarkPrintFormulaView"
+             x:DataType="cfg:PrintRecipe">
+	<Design.DataContext>
+		<cfg:PrintRecipe/>
+	</Design.DataContext>
+	<Grid
+		ColumnDefinitions="Auto,*"
+		RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="5" RowSpacing="5" Margin="5">
+		<Label Grid.Row="0" Grid.Column="0" 
+		       Content="打印模板文件路径:" VerticalAlignment="Center" HorizontalAlignment="Right" />
+		<StackPanel Grid.Row="0" Grid.Column="1"  Orientation="Horizontal" Spacing="5"
+		            VerticalAlignment="Stretch" HorizontalAlignment="Left" 
+		            >
+			<TextBox  HorizontalAlignment="Stretch" MinWidth="300"
+			         Text="{Binding BtwPath}"/>
+			<Button  Command="{Binding OpenFileDialogCommand}" IsEnabled="True" MinWidth="60"
+			         Theme="{StaticResource SolidButton}"
+			         Content="选择文件"/>
+			
+		</StackPanel>
+		<Button Grid.Column="0" Grid.Row="1"  Content="添加参数" Command="{Binding AddParameterCommand}" Margin="0,12,0,0" />
+	
+		<ItemsControl Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="2" ItemsSource="{Binding Parameters}">
+			<ItemsControl.ItemTemplate>
+				
+				<DataTemplate>
+					<Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+					      Margin="0,4">
+						<TextBlock Grid.Column="0" Text="变量描述:" VerticalAlignment="Center" />
+						<TextBox Grid.Column="1" Width="120" Text="{Binding Description}" Margin="4,0" />
+                
+						<TextBlock Grid.Column="2" Text="变量Key:" VerticalAlignment="Center" />
+						<TextBox Grid.Column="3" Width="80" Text="{Binding Key}" Margin="4,0" />
+                
+						<TextBlock Grid.Column="4" Text="变量值:" VerticalAlignment="Center" />
+						<TextBox Grid.Column="5" Width="400" Text="{Binding Value}" Margin="4,0"  AcceptsReturn="False" TextWrapping="NoWrap"  />
+                
+						<CheckBox Grid.Column="6" Content="字符模板" IsChecked="{Binding IsCharacterTemplate}" Margin="8,0" />
+                
+						<Button Grid.Column="7" Content="删除" Command="{Binding DataContext.RemoveParameterCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType={x:Type UserControl} },FallbackValue={x:Null}}"
+						        CommandParameter="{Binding }" Margin="8,0"/>
+					</Grid>
+				</DataTemplate>
+			</ItemsControl.ItemTemplate>
+		</ItemsControl>
+
+		
+		<!--<Label Grid.Row="3" Grid.Column="0" 
+		       Content="SN模板:" VerticalAlignment="Center" HorizontalAlignment="Right" />
+		<TextBox Grid.Row="3" Grid.Column="1" MinWidth="300" 
+		         Text="{Binding PrintSNTemplate}"/>
+		<Label Grid.Row="4" Grid.Column="0" Content="零件号:"
+		       VerticalAlignment="Center" HorizontalAlignment="Right" />
+		<TextBox Grid.Row="4" Grid.Column="1" MinWidth="100" Text="{Binding PartNumber}" Watermark="输入零件号"></TextBox>
+		<Label Grid.Row="5" Grid.Column="0" Content="供应商代码:"
+		       VerticalAlignment="Center" HorizontalAlignment="Right" />
+		<TextBox Grid.Row="5" Grid.Column="1" MinWidth="100" Text="{Binding SupplierCode}" Watermark="输入供应商代码"></TextBox>-->
+		
+		<Label Grid.Row="6" Grid.Column="0" Content="序列号:"
+		       VerticalAlignment="Center" HorizontalAlignment="Right" />
+		<StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal" Spacing="5">
+			<Label Content="长度" Classes="Ghost" Theme="{StaticResource TagLabel}"
+			       VerticalAlignment="Stretch" HorizontalAlignment="Right"  MinWidth="60"/>
+			<ComboBox SelectedItem="{Binding 序列号长度}" MinWidth="80">
+				<ComboBox.ItemsSource>
+					<generic:List x:TypeArguments="x:Int32">
+						<x:Int32>3</x:Int32>
+						<x:Int32>4</x:Int32>
+						<x:Int32>5</x:Int32>
+						<x:Int32>6</x:Int32>
+						<x:Int32>7</x:Int32>
+					</generic:List>
+				</ComboBox.ItemsSource>
+			</ComboBox>
+			<Label Content="绑定变量名" Classes="Ghost" Theme="{StaticResource TagLabel}"
+			       VerticalAlignment="Stretch" HorizontalAlignment="Right" />
+			<TextBox MinWidth="100" Text="{Binding 序列号绑定变量名}" Watermark="数据库_测试序列号"></TextBox>
+		</StackPanel>
+		<Label Grid.Row="7" Grid.Column="0" Content="分割符号:"
+		       VerticalAlignment="Center" HorizontalAlignment="Right" />
+		<TextBox Grid.Row="7" Grid.Column="1" Text="{Binding 分割符号}" />
+	</Grid>
+</UserControl>

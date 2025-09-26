@@ -1,0 +1,15 @@
+{
+  "PlcIp": "127.0.0.1",
+  "PlcPort": 102,
+  "IsScanEnabled": true,
+  "ScannerType": "USB\u626B\u7801\u67AA",
+  "SerialPortName": "COM1",
+  "BaudRate": 9600,
+  "TcpScannerIp": "192.168.1.50",
+  "TcpScannerPort": 6000,
+  "TriggerCommand": "SCAN",
+  "RetryCount": 3,
+  "WorkMode": 4,
+  "IsPrintEnabled": true,
+  "CodeMode": 0
+}

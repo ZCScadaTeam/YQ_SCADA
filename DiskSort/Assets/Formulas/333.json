@@ -1,0 +1,224 @@
+{
+  "Name": "333",
+  "ID": 0,
+  "PrintFormula": {
+    "Name": "默认配方",
+    "BtwPath": "E:\\0000PrintBtw\\Test.btw",
+    "PrinterName": null,
+    "PartNumber": "AE86",
+    "SupplierCode": "5AD",
+    "PrintSNTemplate": "AQ33333",
+    "序列号绑定变量名": "333",
+    "序列号长度": 4,
+    "序列号重置模式": "每天",
+    "序列号重置初始值": 0,
+    "分割符号": " ",
+    "启用参数设置": false,
+    "OpenFileDialogCommand": {
+      "ExecutionTask": null,
+      "CanBeCanceled": false,
+      "IsCancellationRequested": false,
+      "IsRunning": false
+    }
+  },
+  "CurveFormula": {
+    "ProductName": "默认配方",
+    "ProductID": null,
+    "PressHeads": [
+      {
+        "HeadID": "P1",
+        "EnvelopeGroups": [
+          {
+            "GroupID": "1",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": [
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              },
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "2",
+            "IsEnabled": false,
+            "LineStyle": "虚线",
+            "Points": [
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "3",
+            "IsEnabled": true,
+            "LineStyle": "虚线",
+            "Points": [
+              {
+                "X": 10,
+                "Y": 10,
+                "Index": 0
+              },
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "4",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          }
+        ]
+      },
+      {
+        "HeadID": "P2",
+        "EnvelopeGroups": []
+      },
+      {
+        "HeadID": "P3",
+        "EnvelopeGroups": [
+          {
+            "GroupID": "1",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": [
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              },
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "2",
+            "IsEnabled": false,
+            "LineStyle": "虚线",
+            "Points": [
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "3",
+            "IsEnabled": true,
+            "LineStyle": "虚线",
+            "Points": [
+              {
+                "X": 10,
+                "Y": 10,
+                "Index": 0
+              },
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "4",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          }
+        ]
+      },
+      {
+        "HeadID": "P4",
+        "EnvelopeGroups": []
+      },
+      {
+        "HeadID": "L1",
+        "EnvelopeGroups": [
+          {
+            "GroupID": "1",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": [
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              },
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              },
+              {
+                "X": -4.52,
+                "Y": 0.15,
+                "Index": 0
+              },
+              {
+                "X": -4.83,
+                "Y": 11.56,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "2",
+            "IsEnabled": false,
+            "LineStyle": "虚线",
+            "Points": [
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "3",
+            "IsEnabled": false,
+            "LineStyle": "虚线",
+            "Points": [
+              {
+                "X": 10,
+                "Y": 10,
+                "Index": 0
+              },
+              {
+                "X": 0,
+                "Y": 0,
+                "Index": 0
+              }
+            ]
+          },
+          {
+            "GroupID": "4",
+            "IsEnabled": false,
+            "LineStyle": "实线",
+            "Points": []
+          }
+        ]
+      }
+    ],
+    "DisplayMode": "自动",
+    "XAxisMin": 0,
+    "XAxisMax": 500,
+    "YAxisMin": 0,
+    "YAxisMax": 1000
+  }
+}

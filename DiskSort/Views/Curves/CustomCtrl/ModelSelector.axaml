@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:CompileBindings="True"
+             xmlns:cus="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
+             x:DataType="cus:ModelSelectorViewModel"
+             x:Class="DiskSortMachine.APP.Views.Curves.CustomCtrl.ModelSelector">
+	<Design.DataContext>
+		<cus:ModelSelectorViewModel></cus:ModelSelectorViewModel>
+	</Design.DataContext> 
+
+	<Border Background="#FFF"
+	        CornerRadius="12"
+	        Padding="5"
+	        Margin="5"
+	        BoxShadow="0 4 16 0 #40000000">
+		<StackPanel Spacing="16">
+
+			<ComboBox ItemsSource="{Binding FormulaNames}"
+			          SelectedItem="{Binding SelectedFormulaName}"
+			          Padding="2"
+			          Margin="10,0"
+			          MinWidth="80"
+			          Width="120"
+			          CornerRadius="6"
+			          PlaceholderText="请选择型号" />
+		</StackPanel>
+	</Border>
+</UserControl>
