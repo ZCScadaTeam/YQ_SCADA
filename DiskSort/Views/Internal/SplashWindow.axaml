@@ -9,7 +9,7 @@
                 Title="应用启动中..."
                 Width="600"
                 Height="400"
-                Icon="/Assets/logo.ico"
+                Icon="/Assets/kpd_logo.ico"
                 x:DataType="views:SplashWindowViewModel"
                 CountDown="{x:Null}">
 	<Design.DataContext>
@@ -29,7 +29,7 @@
 		<StackPanel Grid.Row="0" Grid.Column="1">
 			<TextBlock
 				Classes="H1"
-				Text="苏州芯凯杰半导体设备有限公司"
+				Text="昆山凯佩德自动化科技有限公司"
 				Theme="{DynamicResource TitleTextBlock}" />
 		</StackPanel>
 		<ProgressBar

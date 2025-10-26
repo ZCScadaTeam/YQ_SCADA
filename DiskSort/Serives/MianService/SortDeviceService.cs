@@ -2,8 +2,8 @@ using System.Collections.ObjectModel;
 using AppZC.MgnDu.Core.Models;
 using AppZC.MgnDu.Core.Models.Plc;
 using AppZC.MgnDu.Core.Services;
-using AppZC.OP110.Models.Cfg;
 using CommunityToolkit.Mvvm.ComponentModel;
+using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Plc;
 using DiskSortMachine.APP.UIInterface;
@@ -63,7 +63,12 @@ public partial class SortDeviceService : OpStationServiceBase
 	private readonly AppLogger _logger;
 
 
+	private int lastCount = 0;
+
 	public event Action OnSubFinished;
+	
+	//子盘完成数量更新
+	public event Action<int> OnSubCountChanged;
 	
 	public Formula CurFormula { get; set; }
 	
@@ -137,10 +142,40 @@ public partial class SortDeviceService : OpStationServiceBase
 				lastState = data.PlcState;
 				UpdateDeviceStatus(lastState);
 			}
+			/*//假如是报警状态
+		    var result =	 PlcService.ReadAlarm();
+		    if (result.Any())
+		    {
+			    //存到数据库里
+			    //具体的报警信息
+			    List<string> alarmList = new List<string>();
+			    for (int i = 0; i < result.Count; i++)
+			    {
+				    if (result[i])
+				    {
+					    //表示有报警
+					   string alarmInfo = PlcAddress.AlarmMap[i + 1];//具体的报警信息
+					   alarmList.Add(alarmInfo);
+				    }
+			    }
+			    // 获取到所有的报警信息
+			    //TODO 遍历报警信息 把每一条都存到数据库里，最好是用队列的形式异步处理
+		    }
+		    else
+		    {
+			    _logger.Error($"读取plc报警失败:");
+		    }*/
 			if (isCanWork==false)
 			{
 				await Task.Delay(200);
 				continue;
+			}
+			
+			short count =(short)Math.Round(data.CurFinishCount);
+			if (lastCount!=count)
+			{
+				lastCount = count;
+				OnSubCountChanged?.Invoke(lastCount);
 			}
 			
 			if (data.SubFinishSignal==1)

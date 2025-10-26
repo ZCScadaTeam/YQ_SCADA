@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using AppZC.MgnDu.Core.Models;
 using AppZC.MgnDu.Core.Services;
-using AppZC.OP110.Models.Cfg;
 using AppZC.OP110.Views;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;

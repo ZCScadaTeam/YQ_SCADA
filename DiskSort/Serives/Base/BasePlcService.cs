@@ -1,13 +1,21 @@
+using System.Runtime.CompilerServices;
 using AppZC.MgnDu.Core.Models.Plc;
 using AppZC.MgnDu.Core.Services;
-using AppZC.OP110.Models.Cfg;
+using Avalonia.Controls;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Models.Plc;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
+using DiskSortMachine.APP.Views.Dialogs;
+using Dm.util;
 using HslCommunication;
 using HslCommunication.Core;
 using INET.Tools;
+using Ursa.Controls;
 using ZC;
+using ZC.DataProcess;
+using ZC.Enums;
 using ZC.HttpServer;
 using ZC.IOC;
 
@@ -22,6 +30,12 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
     [ObservableProperty] private DeviceStateViewModel _deviceStateViewModel;
 
     [ObservableProperty] protected string? _statusText = "未连接";
+
+    // 用于跟踪上一次的连接状态
+    private bool _lastConnectionState = true;
+    
+    // 用于跟踪当前显示的断开连接对话框
+    private Window? _disconnectDialog = null;
 
     // 泛型PLC数据结构
     public TPlcStruct PlcStruct { get; set; } = new();
@@ -45,6 +59,22 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
     protected override ValueTask<Result> OnDestroy(object? context = null, CancellationToken ctk = default)
     {
         Logger?.Debug($"释放{ServiceName} PLC连接");
+        
+        // 清理对话框
+        if (_disconnectDialog != null)
+        {
+            var dialogToClose = _disconnectDialog;
+            _disconnectDialog = null;
+            try
+            {
+                Dispatcher.UIThread.Post(() => dialogToClose?.Close());
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"清理PLC断开弹窗失败: {ex.Message}");
+            }
+        }
+        
         Plc?.ConnectClose();
         return base.OnDestroy(context, ctk);
     }
@@ -55,7 +85,10 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
         short heartbeatValue = 1;
         OperateResult<byte[]> readResult;
         byte[] dataBytes;
-        DeviceStateViewModel.DeviceStatus = "未连接";
+        
+        // UI线程安全设置初始状态
+        await Dispatcher.UIThread.InvokeAsync(() => 
+            DeviceStateViewModel.DeviceStatus = "未连接");
 
         while (cts.IsCancellationRequested == false)
         {
@@ -66,7 +99,28 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
                 if (IsConnected)
                 {
                     //表示重连上了
-                    DeviceStateViewModel.DeviceStatus = "已连接";
+                    // UI线程安全设置状态
+                    Dispatcher.UIThread.Post(() => 
+                        DeviceStateViewModel.DeviceStatus = "已连接");
+                    
+                    // 连接成功，关闭可能存在的弹窗
+                    if (_disconnectDialog != null)
+                    {
+                        var dialogToClose = _disconnectDialog;
+                        _disconnectDialog = null;
+                        Dispatcher.UIThread.Post(() =>
+                        {
+                            try
+                            {
+                                dialogToClose?.Close();
+                            }
+                            catch (Exception ex)
+                            {
+                                Logger.Error($"关闭PLC断开弹窗失败: {ex.Message}");
+                            }
+                        });
+                    }
+                    _lastConnectionState = true;
                 }
                 else
                 {
@@ -76,7 +130,63 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
 
             if (IsConnected == false)
             {
-                DeviceStateViewModel.DeviceStatus = "未连接";
+                // UI线程安全设置状态
+                Dispatcher.UIThread.Post(() => 
+                    DeviceStateViewModel.DeviceStatus = "未连接");
+                
+                // 只在状态从"已连接"变为"未连接"时弹窗
+                if (_lastConnectionState == true && _disconnectDialog == null)
+                {
+                    _lastConnectionState = false;
+                    
+                    // 在UI线程上异步显示弹窗，不阻塞主循环
+                    _ = Dispatcher.UIThread.InvokeAsync(async () =>
+                    {
+                        try
+                        {
+                            var message = $"{ServiceName} PLC连接断开！\n\nIP: {Plc.IpAddress}\nPort: {Plc.Port}\n\n系统正在尝试重新连接...";
+                            var vm = new PlcDisconnectDialogViewModel(message);
+                            var dialog = new PlcDisconnectDialog
+                            {
+                                DataContext = vm
+                            };
+                            
+                            // 设置关闭动作
+                            vm.CloseAction = () => 
+                            {
+                                dialog.Close();
+                                _disconnectDialog = null;
+                            };
+                            
+                            // 保存对话框引用，以便自动关闭
+                            _disconnectDialog = dialog;
+                            
+                            // 获取主窗口
+                            var mainWindow = Avalonia.Application.Current?.ApplicationLifetime is 
+                                Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
+                                ? desktop.MainWindow
+                                : null;
+                            
+                            if (mainWindow != null)
+                            {
+                                await dialog.ShowDialog(mainWindow);
+                                // 对话框关闭后，确保清除引用
+                                _disconnectDialog = null;
+                            }
+                            else
+                            {
+                                Logger.Warn("无法获取主窗口，弹窗显示失败");
+                                _disconnectDialog = null;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Error($"显示PLC断开弹窗失败: {ex.Message}");
+                            _disconnectDialog = null;
+                        }
+                    });
+                }
+                
                 goto DisConnectSleep;
             }
 
@@ -108,7 +218,8 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
             unchecked
             {
                 CycleId++;
-                StatusText = "连接正常";
+                // UI线程安全设置状态文本
+                Dispatcher.UIThread.Post(() => StatusText = "连接正常");
             }
 
             var sleepTime = _appConfig.PlcCycleTime - CycleTotalTime.TotalMilliseconds;
@@ -136,7 +247,7 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
         return base.WaitNextCycleAsync(2, 50); // 使用默认参数调用基类方法
     }
 
-    public Task WriteSubCountAsync(int count)
+    public Task WriteSubCountAsync(short count)
     {
         return Plc.WriteAsync(PlcWriteAddr.SubCount, count);
     }
@@ -146,12 +257,35 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
         return Plc.WriteAsync(PlcWriteAddr.MasterRecycle, num);
     }
     
-    public Task WriteMasterCountAsync(int count)
+    public Task WriteMasterCountAsync(short count)
     {
 
         return Plc.WriteAsync(PlcWriteAddr.MasterCount, count);
     }
     
+    public List<bool> ReadAlarm()
+    {
+
+        string alarmAddr = "300";
+        Plc.DataFormat = DataFormat.DCBA;
+       var r =  Plc.Read(alarmAddr,1);
+        OperateResult<byte[]> result2 =  Plc.Read(alarmAddr, (ushort)6);
+        var result2Content = result2.Content;
+        var asSpan = result2Content.AsSpan();
+        ByteFormatUtils.Format(ref asSpan, ByteFormat.BigEndian,2);
+        var list = new List<bool>();
+        for (var i = 0; i < (12*8); i++)
+        {
+            var byteI = i / 8;
+            var bitI = i % 8;
+            var value = BitUtils.GetBit(result2Content[byteI], bitI);
+            list.Add(value);
+        }
+        
+         // OperateResult<bool[]> result =  Plc.ReadBool(alarmAddr, (ushort)81);
+        return list;
+    }
+
     public Task WriteAllowStartAsync()
     {
         if (Plc.IsConnected == false)

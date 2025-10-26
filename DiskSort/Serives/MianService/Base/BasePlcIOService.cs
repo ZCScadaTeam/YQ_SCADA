@@ -1,6 +1,6 @@
 using System.Diagnostics;
-using AppZC.OP110.Models.Cfg;
 using CommunityToolkit.Mvvm.ComponentModel;
+using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Serives.Base;
 using DiskSortMachine.APP.Views;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;

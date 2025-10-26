@@ -27,7 +27,7 @@ public partial class MasterDiskData : ObservableObject,IDbModel
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
-    private int _qTY = 0;
+    private short _qTY = 0;
 
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]

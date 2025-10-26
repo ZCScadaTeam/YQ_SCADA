@@ -18,6 +18,12 @@ public partial class WorkRecipe:ObservableObject
     private string name;
     
     /// <summary>
+    /// 产品料号
+    /// </summary>
+    [ObservableProperty]
+    private string pn;
+    
+    /// <summary>
     /// 料宽
     /// </summary>
     [ObservableProperty] private float liaoKuan;

@@ -17,6 +17,10 @@
 		ColumnDefinitions="Auto,*"
 		RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="5" RowSpacing="5" Margin="5">
 
+		<TextBlock Grid.Row="0" Grid.Column="0" Text="料号:" VerticalAlignment="Center"/>
+		<TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Pn, Mode=TwoWay}"/>
+		
+		
 		<TextBlock Grid.Row="1" Grid.Column="0" Text="料宽:" VerticalAlignment="Center"/>
 		<u:NumericFloatUpDown Grid.Row="1" Grid.Column="1" Value="{Binding LiaoKuan, Mode=TwoWay}"/>
 

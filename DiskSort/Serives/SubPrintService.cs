@@ -2,7 +2,6 @@ using System.Text;
 using AppZC.MgnDu.Core.Models;
 using AppZC.MgnDu.Core.Services;
 using AppZC.MgnDu.Core.Tools.TextTemplate;
-using AppZC.OP110.Models.Cfg;
 using AutoTF;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;

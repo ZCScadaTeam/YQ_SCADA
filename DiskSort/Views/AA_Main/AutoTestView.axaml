@@ -80,12 +80,12 @@
 	<ScrollViewer Padding="10" Background="{StaticResource Brush.Surface}">
 		<StackPanel Spacing="10">
 			<!-- 顶部控制区域 - 更紧凑的布局 -->
-			<Grid ColumnDefinitions="1.5*,*,*,Auto" ColumnSpacing="10">
+			<Grid ColumnDefinitions="0.6*,1.5*,*,Auto" ColumnSpacing="10">
 				<!-- 工作类型选择 -->
 				<Border Grid.Column="0" Padding="10" Classes="card">
 					<StackPanel Spacing="8">
 						<TextBlock Text="工作类型" Classes="sectionTitle" />
-						<StackPanel Orientation="Horizontal" Spacing="5">
+						<StackPanel Orientation="Vertical" Spacing="5">
 							<RadioButton FontSize="14" Content="手动截料" IsChecked="True" />
 							<RadioButton Content="需求截料(MES)" />
 						</StackPanel>
@@ -100,6 +100,8 @@
 							<TextBlock Text="分盘数量:" VerticalAlignment="Center" Classes="label" />
 							<TextBox Width="80" Text="{Binding QuantityCount}" FontWeight="Bold" FontSize="18" />
 							<Button Command="{Binding SendCountCommand}" FontSize="14" Classes="primary">确认</Button>
+							<TextBlock Text="当前完成:" VerticalAlignment="Center" Classes="label" />
+							<TextBlock Text="{Binding CurFinishCount}" FontWeight="Bold" FontSize="25" VerticalAlignment="Center"  />
 						</StackPanel>
 						<StackPanel Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
 							<CheckBox IsChecked="{Binding IsNeedRecycle}" FontSize="14" Content="自动回收母盘"></CheckBox>

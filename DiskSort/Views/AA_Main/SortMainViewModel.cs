@@ -33,6 +33,9 @@ public partial class SortMainViewModel : ViewModelBase
     
     [ObservableProperty]
     private Views.AA_Main.AutoTestViewModel _curAutoTestViewModel;
+    
+    [ObservableProperty]
+    private AlarmRecordViewModel _curAlarmRecordViewModel;
 	
     public object CurMainContent
     {
@@ -47,6 +50,7 @@ public partial class SortMainViewModel : ViewModelBase
                 ProductConfigViewModel =>CurProductConfigViewModel,
                 DataRecordViewModel =>CurDataRecordViewModel,
                 PlcSignalViewModel =>CurPlcSignalViewModel,
+                AlarmRecordViewModel=>_curAlarmRecordViewModel,
                 _ => CurAutoTestViewModel
             };
         }
@@ -63,10 +67,11 @@ public partial class SortMainViewModel : ViewModelBase
         SystemConfigViewModel systemConfigViewModel,
         DataRecordViewModel  dataRecordViewModel,
         ProductConfigViewModel productConfigViewModel,
-        PlcSignalViewModel plcSignalViewModel
+        PlcSignalViewModel plcSignalViewModel,
+        AlarmRecordViewModel alarmRecordViewModel
         )
     {
-        
+        CurAlarmRecordViewModel = alarmRecordViewModel;
         CurDataRecordViewModel = dataRecordViewModel;
         CurLogViewModel = logViewModel;
         CurAutoTestViewModel = autoTestViewModel;
@@ -110,5 +115,11 @@ public partial class SortMainViewModel : ViewModelBase
     public void ShowProdConfigPage()
     {
         CurMainViewModel = CurProductConfigViewModel;
+    }
+    
+    [RelayCommand]
+    public void ShowAlarmPage()
+    {
+        CurMainViewModel = CurAlarmRecordViewModel;
     }
 }

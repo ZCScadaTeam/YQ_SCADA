@@ -63,6 +63,12 @@
                             <TextBlock Text="主界面"/>
                         </StackPanel>
                     </Button>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowAlarmPageCommand }" IsVisible="False">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="Alarm" Width="20" Height="20" />
+                            <TextBlock Text="报警记录"/>
+                        </StackPanel>
+                    </Button>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowLogPageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="TextBoxOutline" Width="20" Height="20" />

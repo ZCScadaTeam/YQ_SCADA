@@ -1,5 +1,4 @@
 using AppZC.MgnDu.Core.Models;
-using AppZC.OP110.Models.Cfg;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Views.SystemConfig;
 using DiskSortMachine.APP.Views.Curves.Model;

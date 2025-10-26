@@ -13,7 +13,11 @@
 		<customCtrl:InputSelectorViewModel></customCtrl:InputSelectorViewModel>
 	</Design.DataContext> 
 	<StackPanel Orientation="Vertical" Spacing="10">
-		<CheckBox IsChecked="{Binding IsChecked}" Content="允许输入"/>
+		<StackPanel Orientation="Horizontal" Spacing="10">
+			<CheckBox IsChecked="{Binding IsChecked}" Content="允许输入"/>
+			<TextBlock Text="{Binding Err}" Foreground="{Binding BarcodeColor}" FontSize="18" FontWeight="SemiBold"/>
+		</StackPanel>
+		
 		<TextBox x:Name="ScanInputBox"  FontSize="16" Text="{Binding InputText, Mode=TwoWay}"  HorizontalAlignment="Stretch" Watermark="二维码内容..."
 		         KeyDown="TextBox_KeyDown"/>
 		<Border BorderBrush="{Binding BarcodeColor}" BorderThickness="1" CornerRadius="4" Padding="6" Background="#F6F6F6">

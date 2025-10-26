@@ -1,4 +1,3 @@
-using AppZC.OP110.Models.Cfg;
 using DiskSortMachine.APP.Views.SystemConfig;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
 using DiskSortMachine.APP.Serives.MianService.Base;

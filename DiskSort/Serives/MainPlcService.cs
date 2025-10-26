@@ -1,7 +1,7 @@
 using AppZC.MgnDu.Core.Models.Plc;
 using AppZC.MgnDu.Core.Services;
-using AppZC.OP110.Models.Cfg;
 using CommunityToolkit.Mvvm.ComponentModel;
+using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Serives.Base;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
 using HslCommunication;
@@ -9,6 +9,7 @@ using INET.Tools;
 using ZC;
 using ZC.HttpServer;
 using ZC.IOC;
+using PlcDataStruct = DiskSortMachine.APP.Models.Plc.PlcDataStruct;
 
 namespace DiskSortMachine.APP.Serives;
 

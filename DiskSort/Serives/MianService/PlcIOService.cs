@@ -1,5 +1,5 @@
 using AppZC.MgnDu.Core.Models.Plc;
-using AppZC.OP110.Models.Cfg;
+using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Serives.MianService.Base;
 using DiskSortMachine.APP.Views;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;

@@ -1,4 +1,4 @@
-using System.Drawing;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -16,11 +16,16 @@ public partial class InputSelectorViewModel : ViewModelBase
     private string barcode;
 
     [ObservableProperty]
-    private bool isError=true;
+    private bool isError = true;
+    
+    [ObservableProperty]
+    private string err;
     
     public event Action<string> OnInputBarcodeFinish; 
     
-    public Brush BarcodeColor => IsError ? Brushes.Red : Brushes.Green;
+    [ObservableProperty]
+    private IBrush barcodeColor = Brushes.Red;
+    
     
     [RelayCommand]
     private void ConfirmInput()
@@ -30,6 +35,9 @@ public partial class InputSelectorViewModel : ViewModelBase
         InputText = "";
         //扫码校验
         var barcode = Barcode;
+        Err = "NG";
+        IsError = true;
+     
         OnInputBarcodeFinish?.Invoke(barcode);
         
         //回写PLC结果
@@ -38,6 +46,23 @@ public partial class InputSelectorViewModel : ViewModelBase
 
     public InputSelectorViewModel()
     {
-      
+        // 初始化颜色
+        UpdateBarcodeColor();
+    }
+    
+    /// <summary>
+    /// 当 IsError 属性改变后调用
+    /// </summary>
+    partial void OnIsErrorChanged(bool value)
+    {
+        UpdateBarcodeColor();
+    }
+    
+    /// <summary>
+    /// 更新条码颜色
+    /// </summary>
+    private void UpdateBarcodeColor()
+    {
+        BarcodeColor = IsError ? Brushes.Red : Brushes.Green;
     }
 }

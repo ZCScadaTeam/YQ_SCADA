@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
+using Avalonia.Media;
 using AppZC.MgnDu.Core.Models.Plc;
 using AppZC.MgnDu.Core.Services;
-using AppZC.OP110.Models.Cfg;
 using Avalonia.Controls.Notifications;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,6 +11,7 @@ using DiskSortMachine.APP.Models.Plc;
 using DiskSortMachine.APP.Serives;
 using DiskSortMachine.APP.UIInterface;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
+using DiskSortMachine.APP.Views.Dialogs;
 using INET.Tools;
 using SqlSugar;
 using ZC.IOC;
@@ -28,6 +29,10 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
 
     [ObservableProperty]
     private short quantityCount;
+
+
+    [ObservableProperty]
+    private int _curFinishCount=0;
     
     //大盘码内容
     // 604-46919-A|20250730|3000|1008765|4502424557|MMAA|604-46919-A20250730000040|NA|NA|NA||MSD1
@@ -110,7 +115,6 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
     
     [ObservableProperty] private Formula curFormula;
     
-    
     #endregion
     public AutoTestViewModel()
     {
@@ -148,7 +152,7 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
         {
             try
             {
-                _logger.Debug($"输入条码:[{code}] 长度:[{code.Length}]");
+                _logger.Info($"输入条码:[{code}] 长度:[{code.Length}]");
                 ClearSubDataSafe();
                 IsScanCheckOK = false;
                 //解析条码
@@ -156,6 +160,15 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
                 if (strings.Length == 12)
                 {
                     PN= strings[0];
+                    if (CurFormula.WorkFormula.Pn!="" && CurFormula.WorkFormula.Pn!=PN)
+                    {
+                        //InputSelectorViewModel.BarcodeColor = Brushes.Red;
+                        InputSelectorViewModel.Err = "NG";
+                        InputSelectorViewModel.IsError = true;
+                        _logger.Warn($"料号不匹配\n当前:[{PN}]\n配方:[{CurFormula.WorkFormula.Pn}]");
+                        await MessageDialogExtensions.ShowErrorAsync($"料号不匹配\n当前:[{PN}]\n配方:[{CurFormula.WorkFormula.Pn}]");
+                        return;
+                    }
                     DC= strings[1];
                     Int16.TryParse(strings[2] ,out var num) ;
                     QTY = num;
@@ -170,6 +183,7 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
                     X_qTY = xqtyNum;
                     MSD = strings[11];
                     IsScanCheckOK = true;
+                    InputSelectorViewModel.Err = "OK";
                     InputSelectorViewModel.IsError = false;
                     //当前扫码母盘信息
                     CurMasterDiskData = new MasterDiskData();
@@ -203,17 +217,21 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
                     {
                         await plcService.WriteMasterCountAsync( CurMasterDiskData.QTY);
                     }
+                    //InputSelectorViewModel.BarcodeColor = Brushes.Green;
                 }
                 else
                 {
+                    InputSelectorViewModel.Err = "NG";
                     InputSelectorViewModel.InputText = "";
-                    InputSelectorViewModel.Barcode = "";
+                    //InputSelectorViewModel.Barcode = "";
                     InputSelectorViewModel.IsError = true;
-                    MainWindow.ShowToast("条码格式错误",NotificationType.Error);
+                    //InputSelectorViewModel.BarcodeColor = Brushes.Red;
+                    //MainWindow.ShowToast("条码格式错误",NotificationType.Error);
                     if (plcService.IsConnected)
                     {
                         await plcService.WriteMasterCountAsync(0);
                     }
+                    await MessageDialogExtensions.ShowErrorAsync("条码格式错误");
                 }
             }
             catch (Exception e)
@@ -230,6 +248,12 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
         _sortDeviceService.SetViewModel(this);
         _sortDeviceService.isCanWork = true;
         _sortDeviceService.OnSubFinished  += SortDeviceServiceOnOnSubFinished;
+        _sortDeviceService.OnSubCountChanged += SortDeviceServiceOnOnSubCountChanged;
+    }
+
+    private void SortDeviceServiceOnOnSubCountChanged(int count)
+    {
+       CurFinishCount = count;
     }
 
     private async void  ModelSelectorViewModelOnSelectedModelUpdated(Formula obj)
@@ -251,7 +275,8 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
         {
             _logger.Info($"收到子盘作业完成");
             //读取完成数量，计算
-            var finishCount = plcService.Data.PlcSubFinishCount;
+            short count =(short)Math.Round(plcService.Data.CurFinishCount);
+            var finishCount = count;
             var diskData = new SubDiskData();
             diskData.PN = PN;
             diskData.Bin = Bin;

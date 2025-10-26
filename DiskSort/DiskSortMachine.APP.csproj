@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<OutputType>Exe</OutputType>
+		<OutputType>WinExe</OutputType>
 		<TargetFramework>net8.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<BuiltInComInteropSupport>true</BuiltInComInteropSupport>
@@ -8,13 +8,13 @@
 		<AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<LangVersion>preview</LangVersion>
-		<ApplicationIcon>Assets\logo.ico</ApplicationIcon>
 		<AssemblyVersion>1.0.0</AssemblyVersion>
 		<FileVersion>1.0.0</FileVersion>
 		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
 		<SatelliteResourceLanguages>zh-CN</SatelliteResourceLanguages>
 		<SelfContained>true</SelfContained>
 		<PackageId>DiskSortMachine.APP</PackageId>
+		<ApplicationIcon>Assets\kpd_logo.ico</ApplicationIcon>
 	</PropertyGroup>
 	<PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
 	  <PlatformTarget>x64</PlatformTarget>
@@ -66,6 +66,9 @@
 	
 		
 		<PackageReference Include="NLog" Version="5.5.0" />
+	
+		
+		<PackageReference Include="RestSharp" Version="112.1.0" />
 		<PackageReference Include="ScottPlot.Avalonia" Version="5.0.55" />
 		<PackageReference Include="SqlSugarCore" Version="5.1.4.198" />
 		<PackageReference Include="System.Drawing.Common" Version="8.0.17" />
@@ -207,7 +210,7 @@
 	</ItemGroup>
 
 	<!-- Compatibility: copy new output to old renamed filenames for existing debug profiles -->
-	<Target Name="PostBuildRenameCompat" AfterTargets="Build">
+<!--	<Target Name="PostBuildRenameCompat" AfterTargets="Build">
 		<PropertyGroup>
 			<CompatOldBaseName>DiskSortMechine.APP</CompatOldBaseName>
 		</PropertyGroup>
@@ -217,7 +220,7 @@
 		<Copy SourceFiles="$(OutputPath)$(AssemblyName).exe"
 		      DestinationFiles="$(OutputPath)$(CompatOldBaseName).exe"
 		      Condition="Exists('$(OutputPath)$(AssemblyName).exe')" />
-	</Target>
+	</Target>-->
 
 
 </Project>

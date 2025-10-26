@@ -1,7 +1,7 @@
 using System.Net.Sockets;
 using ZC.Net.Sockets;
 
-namespace AppZC.MgnDu.Core.Devices;
+namespace DiskSortMachine.APP.Config;
 
 public class KeyenceMarkPrinterConfig : IDzMarkPrinterConfig
 {

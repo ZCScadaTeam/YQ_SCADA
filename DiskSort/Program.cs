@@ -4,11 +4,11 @@ using AppZC.MgnDu.Core.Devices;
 using AppZC.MgnDu.Core.Extensions;
 using AppZC.MgnDu.Core.Models.Cfg;
 using AppZC.MgnDu.Core.Services;
-using AppZC.OP110.Models.Cfg;
 using AutoTF;
 using Avalonia;
 using Avalonia.Controls;
 using DiskSortMachine.APP;
+using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Extensions;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Serives;
@@ -86,6 +86,7 @@ AddView<DataRecordQueryPage, DataRecordViewModel>();
 #endregion
 AddView<LogCtrl, LogViewModel>();
 
+AddView<AlarmRecordQueryPage,AlarmRecordViewModel>();
 AddView<ProductConfigView,ProductConfigViewModel>();
 AddView<InputSelectorControl,InputSelectorViewModel>();
 
