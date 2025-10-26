@@ -1,0 +1,84 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="200"
+        Width="400" Height="350"
+        Background="White"
+        WindowStartupLocation="CenterOwner"
+        x:Class="DiskSortMachine.APP.Views.Dialogs.PlcDisconnectDialog"
+        xmlns:dialog ="clr-namespace:DiskSortMachine.APP.Views.Dialogs"
+        xmlns:iconPacks="clr-namespace:IconPacks.Avalonia.Material;assembly=IconPacks.Avalonia.Material"
+        x:DataType="dialog:PlcDisconnectDialogViewModel"
+        CanResize="False"
+        Effect="{DynamicResource DialogShadow}"
+        SystemDecorations="None"
+        CornerRadius="8"
+        Title="PLC连接断开">
+	
+	<Window.DataContext>
+		<dialog:PlcDisconnectDialogViewModel></dialog:PlcDisconnectDialogViewModel>
+	</Window.DataContext>
+
+	<Window.Resources>
+		<DropShadowEffect x:Key="DialogShadow"
+		                  Color="#000"
+		                  Opacity="0.15"
+		                  BlurRadius="10"/>
+	</Window.Resources>
+		
+	<Border Background="#FFF"
+	        CornerRadius="12"
+	        Padding="20"
+	        Effect="{DynamicResource DialogShadow}">
+
+		<StackPanel Spacing="18">
+			<!-- 顶部图标与标题 -->
+			<StackPanel Orientation="Horizontal" Spacing="10">
+				<iconPacks:PackIconMaterial Kind="AlertCircleOutline"
+				                            Width="32"
+				                            Height="32"
+				                            Foreground="#FF6B00" />
+
+				<TextBlock Text="PLC连接断开" FontWeight="SemiBold"
+				           FontSize="18" Foreground="#333" />
+			</StackPanel>
+
+			<!-- 提示消息正文 -->
+			<TextBlock Text="{Binding Message}" FontSize="15"
+			           Foreground="#444" TextWrapping="Wrap" 
+			           LineHeight="22"/>
+
+			<!-- 提示文本 -->
+			<TextBlock Text="点击确定关闭此警告，系统将继续尝试重新连接..." 
+			           FontSize="12"
+			           Foreground="#888"
+			           TextWrapping="Wrap"
+			           HorizontalAlignment="Center"/>
+
+			<!-- 按钮区域 -->
+			<StackPanel Orientation="Horizontal"
+			            HorizontalAlignment="Center"
+			            Spacing="15" Margin="0,5,0,0">
+				<Button Content="确定"
+				        Command="{Binding CloseCommand}"
+				        Background="#FF6B00"
+				        Foreground="White"
+				        Width="120"
+				        Height="36"
+				        FontSize="14"
+				        FontWeight="SemiBold"
+				        CornerRadius="6"
+				        Cursor="Hand">
+					<Button.Styles>
+						<Style Selector="Button:pointerover">
+							<Setter Property="Background" Value="#FF8520"/>
+						</Style>
+					</Button.Styles>
+				</Button>
+			</StackPanel>
+		</StackPanel>
+	</Border>
+
+</Window>
+

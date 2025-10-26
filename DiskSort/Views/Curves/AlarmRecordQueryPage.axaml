@@ -1,0 +1,296 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ursa="clr-namespace:Ursa.Controls;assembly=Ursa"
+             xmlns:curves="clr-namespace:DiskSortMachine.APP.Views.Curves"
+             xmlns:controls="clr-namespace:DiskSortMachine.APP.Views.Controls"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             x:DataType="curves:AlarmRecordViewModel"
+             x:CompileBindings="True"
+             x:Class="DiskSortMachine.APP.Views.Curves.AlarmRecordQueryPage">
+
+	<Design.DataContext>
+		<curves:AlarmRecordViewModel />
+	</Design.DataContext>
+
+	<UserControl.Resources>
+		<ResourceDictionary>
+			<x:Double x:Key="ScrollBarThickness">20</x:Double>
+			<x:Double x:Key="ScrollBarThumbThickness">20</x:Double>
+		</ResourceDictionary>
+	</UserControl.Resources>
+
+	<UserControl.Styles>
+		<!-- 滚动条样式 -->
+		<Style Selector="ScrollBar:vertical /template/ Thumb /template/ Border">
+			<Setter Property="CornerRadius" Value="4" />
+			<Setter Property="Background" Value="Orange" />
+		</Style>
+		<Style Selector="ScrollBar:horizontal /template/ Thumb /template/ Border">
+			<Setter Property="CornerRadius" Value="4" />
+			<Setter Property="Background" Value="Orange" />
+		</Style>
+
+		<!-- DataGrid表头样式 -->
+		<Style Selector="DataGridColumnHeader">
+			<Setter Property="HorizontalContentAlignment" Value="Center" />
+			<Setter Property="Padding" Value="8,5" />
+			<Setter Property="FontSize" Value="13" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Background" Value="#E9ECEF" />
+			<Setter Property="Foreground" Value="#495057" />
+			<Setter Property="BorderBrush" Value="#DEE2E6" />
+			<Setter Property="BorderThickness" Value="0,0,1,1" />
+			<Style Selector="^ /template/ PathIcon#SortIcon">
+				<Setter Property="IsVisible" Value="False" />
+			</Style>
+		</Style>
+
+		<!-- DataGrid行样式 -->
+		<Style Selector="DataGridRow">
+			<Setter Property="Height" Value="35" />
+		</Style>
+		<Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+			<Setter Property="Fill" Value="#F8F9FA" />
+		</Style>
+
+		<!-- DataGrid单元格样式 -->
+		<Style Selector="DataGridCell">
+			<Setter Property="HorizontalContentAlignment" Value="Center" />
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+			<Setter Property="FontSize" Value="12" />
+		</Style>
+
+		<!-- 按钮样式 -->
+		<Style Selector="Button.query-button">
+			<Setter Property="Height" Value="32" />
+			<Setter Property="Padding" Value="15,0" />
+			<Setter Property="FontSize" Value="13" />
+			<Setter Property="CornerRadius" Value="4" />
+		</Style>
+
+		<Style Selector="Button.primary-button">
+			<Setter Property="Background" Value="#0d6efd" />
+			<Setter Property="Foreground" Value="White" />
+		</Style>
+
+		<Style Selector="Button.success-button">
+			<Setter Property="Background" Value="#198754" />
+			<Setter Property="Foreground" Value="White" />
+		</Style>
+
+		<Style Selector="Button.warning-button">
+			<Setter Property="Background" Value="#fd7e14" />
+			<Setter Property="Foreground" Value="White" />
+		</Style>
+
+		<Style Selector="Button.secondary-button">
+			<Setter Property="Background" Value="#6c757d" />
+			<Setter Property="Foreground" Value="White" />
+		</Style>
+	</UserControl.Styles>
+
+	<Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="10">
+
+		<!-- 标题栏 -->
+		<Border Grid.Row="0" 
+		        Background="#f8f9fa" 
+		        Padding="15,10" 
+		        CornerRadius="6"
+		        Margin="0,0,0,10">
+			<StackPanel Orientation="Horizontal" Spacing="10">
+				<TextBlock Text="🔔" FontSize="20" VerticalAlignment="Center" />
+				<TextBlock Text="报警记录查询" 
+				           FontSize="18" 
+				           FontWeight="Bold" 
+				           Foreground="#212529"
+				           VerticalAlignment="Center" />
+			</StackPanel>
+		</Border>
+
+		<!-- 第一行：时间筛选 -->
+		<Border Grid.Row="1" 
+		        Background="White" 
+		        BorderBrush="#dee2e6" 
+		        BorderThickness="1"
+		        CornerRadius="6"
+		        Padding="15,12"
+		        Margin="0,0,0,8">
+			<StackPanel Orientation="Horizontal" Spacing="15">
+				<TextBlock Text="📅 时间范围：" 
+				           VerticalAlignment="Center" 
+				           FontWeight="SemiBold"
+				           FontSize="13" />
+				<ursa:DateTimePicker SelectedDate="{Binding StartTime}" 
+				                     DisplayFormat="yyyy-MM-dd HH:mm:ss" 
+				                     Width="200" />
+
+				<TextBlock Text="至" VerticalAlignment="Center" FontSize="13" />
+				<ursa:DateTimePicker SelectedDate="{Binding EndTime}" 
+				                     DisplayFormat="yyyy-MM-dd HH:mm:ss" 
+				                     Width="200" />
+
+				<Separator Width="1" Height="25" Background="#dee2e6" />
+
+				<TextBlock Text="📆 选择日期：" 
+				           VerticalAlignment="Center" 
+				           FontWeight="SemiBold"
+				           FontSize="13" />
+				<ursa:DateTimePicker SelectedDate="{Binding SelectedDate}" 
+				                     DisplayFormat="yyyy-MM-dd" 
+				                     Width="150"
+				                     Watermark="选择特定日期" />
+
+				<!-- 快捷时间按钮 -->
+				<Button Content="今日" 
+				        Command="{Binding QueryTodayCommand}"
+				        Classes="query-button primary-button"
+				        Width="70" />
+				<Button Content="昨日" 
+				        Command="{Binding QueryYesterdayCommand}"
+				        Classes="query-button primary-button"
+				        Width="70" />
+				<Button Content="本周" 
+				        Command="{Binding QueryThisWeekCommand}"
+				        Classes="query-button primary-button"
+				        Width="70" />
+			</StackPanel>
+		</Border>
+
+		<!-- 第二行：条件筛选 -->
+		<Border Grid.Row="2" 
+		        Background="White" 
+		        BorderBrush="#dee2e6" 
+		        BorderThickness="1"
+		        CornerRadius="6"
+		        Padding="15,12"
+		        Margin="0,0,0,10">
+			<Grid ColumnDefinitions="*,Auto">
+				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15">
+					<TextBlock Text="⚠️ 报警类型：" 
+					           VerticalAlignment="Center" 
+					           FontWeight="SemiBold"
+					           FontSize="13" />
+					<ComboBox Classes="ClearButton" 
+					          ItemsSource="{Binding AlarmTypes}" 
+					          SelectedItem="{Binding SelectedAlarmType}"
+					          Width="130" />
+
+					<Separator Width="1" Height="25" Background="#dee2e6" />
+
+					<TextBlock Text="🔍 报警信息：" 
+					           VerticalAlignment="Center" 
+					           FontWeight="SemiBold"
+					           FontSize="13" />
+					<TextBox Classes="clearButton" 
+					         Text="{Binding AlarmMessage}" 
+					         Width="200"
+					         Watermark="输入关键字搜索" />
+
+					<Separator Width="1" Height="25" Background="#dee2e6" />
+
+					<CheckBox Content="仅显示已处理" 
+					          IsChecked="{Binding IsHandledFilter}"
+					          VerticalAlignment="Center" />
+					<CheckBox Content="仅显示未处理" 
+					          IsChecked="{Binding IsUnhandledFilter}"
+					          VerticalAlignment="Center" />
+				</StackPanel>
+
+				<!-- 操作按钮 -->
+				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+					<Button Content="🔍 查询" 
+					        Command="{Binding QueryCommand}"
+					        Classes="query-button primary-button"
+					        Width="90" />
+					<Button Content="🔄 重置" 
+					        Command="{Binding ResetFiltersCommand}"
+					        Classes="query-button warning-button"
+					        Width="90" />
+					<Button Content="🧹 清空" 
+					        Command="{Binding ClearCommand}"
+					        Classes="query-button secondary-button"
+					        Width="90" />
+					<Button Content="📤 导出" 
+					        Command="{Binding ExportExcelCommand}"
+					        Classes="query-button success-button"
+					        Width="90" />
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!-- 数据表格 -->
+		<Border Grid.Row="3" 
+		        Background="White"
+		        BorderBrush="#dee2e6" 
+		        BorderThickness="1"
+		        CornerRadius="6"
+		        Padding="0">
+			<DataGrid x:Name="MyDataGrid" 
+			          ItemsSource="{Binding Records}"
+			          AutoGenerateColumns="False"
+			          CanUserResizeColumns="True"
+			          CanUserSortColumns="True"
+			          GridLinesVisibility="All"
+			          HeadersVisibility="Column"
+			          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+			          ScrollViewer.VerticalScrollBarVisibility="Auto">
+				<DataGrid.Columns>
+					<DataGridTextColumn Header="序号" 
+					                    Binding="{Binding ID}" 
+					                    Width="80" />
+					<DataGridTextColumn Header="报警日期" 
+					                    Binding="{Binding AlarmDateStr}" 
+					                    Width="120" />
+					<DataGridTextColumn Header="报警时间" 
+					                    Binding="{Binding AlarmTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" 
+					                    Width="170" />
+					<DataGridTextColumn Header="报警类型" 
+					                    Binding="{Binding AlarmTypeDisplay}" 
+					                    Width="110" />
+					<DataGridTextColumn Header="报警级别" 
+					                    Binding="{Binding AlarmLevel}" 
+					                    Width="90" />
+					<DataGridTextColumn Header="报警信息" 
+					                    Binding="{Binding AlarmMessage}" 
+					                    Width="*"
+					                    MinWidth="300" />
+					<DataGridTemplateColumn Header="处理状态" Width="90">
+						<DataGridTemplateColumn.CellTemplate>
+							<DataTemplate>
+								<Border Background="{Binding IsHandled, Converter={x:Static curves:AlarmRecordQueryPage.IsHandledToBrushConverter}}"
+								        CornerRadius="3"
+								        Padding="5,2"
+								        Margin="5,2"
+								        HorizontalAlignment="Center">
+									<TextBlock Text="{Binding IsHandled, Converter={x:Static curves:AlarmRecordQueryPage.IsHandledToTextConverter}}"
+									           FontSize="11"
+									           FontWeight="SemiBold"
+									           Foreground="White"
+									           HorizontalAlignment="Center"
+									           VerticalAlignment="Center" />
+								</Border>
+							</DataTemplate>
+						</DataGridTemplateColumn.CellTemplate>
+					</DataGridTemplateColumn>
+					<DataGridTextColumn Header="处理时间" 
+					                    Binding="{Binding HandleTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" 
+					                    Width="170" />
+					<DataGridTextColumn Header="处理人" 
+					                    Binding="{Binding HandlePerson}" 
+					                    Width="100" />
+					<DataGridTextColumn Header="处理备注" 
+					                    Binding="{Binding HandleRemark}" 
+					                    Width="200" />
+				</DataGrid.Columns>
+			</DataGrid>
+		</Border>
+
+		<!-- 分页控件 -->
+		<controls:PaginationControl Grid.Row="4" 
+		                            DataContext="{Binding}"
+		                            Margin="0,10,0,0" />
+	</Grid>
+</UserControl>
+

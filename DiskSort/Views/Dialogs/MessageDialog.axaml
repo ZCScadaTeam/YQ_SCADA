@@ -1,0 +1,102 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="450" d:DesignHeight="280"
+        Width="450" MinHeight="250" MaxHeight="600"
+        Background="Transparent"
+        WindowStartupLocation="CenterOwner"
+        x:Class="DiskSortMachine.APP.Views.Dialogs.MessageDialog"
+        xmlns:dialog="clr-namespace:DiskSortMachine.APP.Views.Dialogs"
+        xmlns:iconPacks="clr-namespace:IconPacks.Avalonia.Material;assembly=IconPacks.Avalonia.Material"
+        x:DataType="dialog:MessageDialogViewModel"
+        CanResize="False"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Title="{Binding Title}">
+
+	<Window.DataContext>
+		<dialog:MessageDialogViewModel />
+	</Window.DataContext>
+
+	<Window.Resources>
+		<DropShadowEffect x:Key="DialogShadow"
+		                  Color="#000"
+		                  Opacity="0.2"
+		                  BlurRadius="16" />
+	</Window.Resources>
+
+	<Border Background="#FFF"
+	        CornerRadius="12"
+	        Padding="24"
+	        Effect="{DynamicResource DialogShadow}"
+	        Margin="10">
+
+		<StackPanel Spacing="20">
+			<!-- 顶部图标与标题 -->
+			<StackPanel Orientation="Horizontal" Spacing="12">
+				<iconPacks:PackIconMaterial Kind="{Binding IconKind}"
+				                            Width="36"
+				                            Height="36"
+				                            Foreground="{Binding ThemeColor}" />
+
+				<StackPanel VerticalAlignment="Center">
+					<TextBlock Text="{Binding Title}" 
+					           FontWeight="Bold"
+					           FontSize="20" 
+					           Foreground="#222" />
+					<TextBlock Text="{Binding TypeName}"
+					           FontSize="12"
+					           Foreground="{Binding ThemeColor}"
+					           Margin="0,2,0,0" />
+				</StackPanel>
+			</StackPanel>
+
+			<!-- 分隔线 -->
+			<Border Height="1" 
+			        Background="#E0E0E0"
+			        Margin="0,5,0,0" />
+
+			<!-- 提示消息正文 -->
+			<ScrollViewer MaxHeight="300" 
+			              VerticalScrollBarVisibility="Auto"
+			              HorizontalScrollBarVisibility="Disabled">
+				<TextBlock Text="{Binding Message}" 
+				           FontSize="15"
+				           Foreground="#444" 
+				           TextWrapping="Wrap"
+				           LineHeight="24"
+				           Padding="8" />
+			</ScrollViewer>
+
+			<!-- 按钮区域 -->
+			<StackPanel Orientation="Horizontal"
+			            HorizontalAlignment="Center"
+			            Margin="0,10,0,0">
+				<Button Content="确定"
+				        Command="{Binding ConfirmCommand}"
+				        Background="{Binding ThemeColor}"
+				        Foreground="White"
+				        Width="140"
+				        Height="40"
+				        FontSize="15"
+				        FontWeight="SemiBold"
+				        CornerRadius="8"
+				        Cursor="Hand"
+				        x:Name="ConfirmButton">
+					<Button.Styles>
+						<Style Selector="Button:pointerover /template/ ContentPresenter">
+							<Setter Property="Background">
+								<Setter.Value>
+									<SolidColorBrush Color="{Binding HoverColor}" />
+								</Setter.Value>
+							</Setter>
+						</Style>
+					</Button.Styles>
+				</Button>
+			</StackPanel>
+		</StackPanel>
+	</Border>
+
+</Window>
+
