@@ -1,0 +1,71 @@
+
+1. Post接口
+http://10.32.44.33:8088/api/materialcenter/anonymous/v1/MaterialSplitDetailAnonymous/add
+作业完成：{"Code":"二维码大码","UserId":"工号","IsPrinted":1,"Data":["子标签","新母标签"]}
+获取子标签：{"Code":"二维码大码","UserId":"工号","IsPrinted":1,"Data":[]}
+获取母标签：{"Code":"二维码大码","UserId":"工号","IsPrinted":1,"Data":["子标签"]}
+工号检查
+返回的子盘标签格式
+http://10.32.44.33:8088/api/materialcenter/anonymous/v1/MaterialSplitDetailAnonymous/add
+参数
+{"code":"821-04507-25|20251031|5000|0000101010||ABCD|821-04507-25251031000097JX|||| |5"}
+OK返回
+{
+    "code": 200,
+    "errorCode": -1.0,
+    "hasPage": false,
+    "message": null,
+    "elapsedMilliseconds": 747,
+    "result": {
+        "printConfigs": [
+            {
+                "pn": "821-04507-25",
+                "spec1": "G",
+                "total": "821-04507-25|20251031|3000|0000101010|20251031|ABCD|CF821-04507-25251031000101|||| |5",
+                "datecode": "20251031",
+                "expdatecode": "2544",
+                "vc": "0000101010",
+                "lotno": "ABCD",
+                "lot": "20251031",
+                "reelno": "CF821-04507-25251031000101",
+                "oldreelno": "821-04507-25251031000097JX",
+                "bincode": "",
+                "xout": "",
+                "msd": "5",
+                "qty": "3000"
+            },
+            {
+                "pn": "821-04507-25",
+                "spec1": "G",
+                "total": "821-04507-25|20251031|2000|0000101010|20251031|ABCD|CF821-04507-25251031000102|||| |5",
+                "datecode": "20251031",
+                "expdatecode": "2544",
+                "vc": "0000101010",
+                "lotno": "ABCD",
+                "lot": "20251031",
+                "reelno": "CF821-04507-25251031000102",
+                "oldreelno": "821-04507-25251031000097JX",
+                "bincode": "",
+                "xout": "",
+                "msd": "5",
+                "qty": "2000"
+            }
+        ],
+        "templateName": "REEL_DEFAULT_SPLIT.btw"
+    }
+}
+NG返回
+{
+    "code": -1,
+    "errorCode": -1.0,
+    "hasPage": false,
+    "message": "无未开始的任务",
+    "elapsedMilliseconds": 179,
+    "result": {
+        "printConfigs": null,
+        "templateName": null
+    }
+}
+
+2.check工号接口  Get接口
+http://10.32.44.33:8088/api/usercenter/anonymous/v1/AnonymousUser/usercheckandrolecheck?account=工号&role=物料拆分
