@@ -10,6 +10,8 @@ public class Formula : ConfigBase
 	
 	public short PlcPartNo { get; set; }
 	
+	public List<string> PnList { get; set; }
+	
 	/// <summary>
 	/// 工艺参数配方
 	/// </summary>

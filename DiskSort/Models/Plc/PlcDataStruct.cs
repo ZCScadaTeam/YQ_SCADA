@@ -36,7 +36,7 @@ public partial class PlcDataStruct:IPlcAddressStruct
     [DataDisplay("上位机允许开始","4012")]
     [DataPoint(Offset = 12)]
     public short AllowStart { get; set; }
-    
+        
     [DataDisplay("Plc完成子盘数量","4014")]
     [DataPoint(Offset = 14)]
     public short PlcSubFinishCount { get; set; }

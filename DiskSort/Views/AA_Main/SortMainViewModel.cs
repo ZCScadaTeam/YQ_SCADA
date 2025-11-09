@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Views.Curves;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
+using DiskSortMachine.APP.Views.Query;
 using DiskSortMachine.APP.Views.SystemConfig;
 
 namespace DiskSortMachine.APP.Views.AA_Main;
@@ -18,7 +19,7 @@ public partial class SortMainViewModel : ViewModelBase
     private DataRecordViewModel _curDataRecordViewModel;
     
     [ObservableProperty]
-    private ProductConfigViewModel _curProductConfigViewModel;
+    private Printer.ProductConfigViewModel _curProductConfigViewModel;
     
     [ObservableProperty]
     private PlcSignalViewModel _curPlcSignalViewModel;
@@ -36,6 +37,12 @@ public partial class SortMainViewModel : ViewModelBase
     
     [ObservableProperty]
     private AlarmRecordViewModel _curAlarmRecordViewModel;
+    
+    [ObservableProperty]
+    private MesModeViewModel _curMesModeViewModel;
+    
+    [ObservableProperty]
+    private PnViewModel _curPnViewModel;
 	
     public object CurMainContent
     {
@@ -47,10 +54,12 @@ public partial class SortMainViewModel : ViewModelBase
                 Views.AA_Main.AutoTestViewModel => CurAutoTestViewModel,
                 LogViewModel =>CurLogViewModel,
                 SystemConfigViewModel=>CurSystemConfigViewModel,
-                ProductConfigViewModel =>CurProductConfigViewModel,
+                Printer.ProductConfigViewModel =>CurProductConfigViewModel,
                 DataRecordViewModel =>CurDataRecordViewModel,
                 PlcSignalViewModel =>CurPlcSignalViewModel,
-                AlarmRecordViewModel=>_curAlarmRecordViewModel,
+                AlarmRecordViewModel=>CurAlarmRecordViewModel,
+                MesModeViewModel=>CurMesModeViewModel,
+                PnViewModel=>CurPnViewModel,
                 _ => CurAutoTestViewModel
             };
         }
@@ -66,11 +75,14 @@ public partial class SortMainViewModel : ViewModelBase
         LogViewModel logViewModel,
         SystemConfigViewModel systemConfigViewModel,
         DataRecordViewModel  dataRecordViewModel,
-        ProductConfigViewModel productConfigViewModel,
+        Printer.ProductConfigViewModel productConfigViewModel,
         PlcSignalViewModel plcSignalViewModel,
-        AlarmRecordViewModel alarmRecordViewModel
+        AlarmRecordViewModel alarmRecordViewModel,
+        MesModeViewModel mesModeViewModel,
+        PnViewModel pnViewModel
         )
     {
+        CurPnViewModel = pnViewModel;
         CurAlarmRecordViewModel = alarmRecordViewModel;
         CurDataRecordViewModel = dataRecordViewModel;
         CurLogViewModel = logViewModel;
@@ -78,6 +90,7 @@ public partial class SortMainViewModel : ViewModelBase
         CurSystemConfigViewModel = systemConfigViewModel;
        CurProductConfigViewModel = productConfigViewModel;
        CurPlcSignalViewModel = plcSignalViewModel;
+       CurMesModeViewModel = mesModeViewModel;
     }
 
     [RelayCommand]
@@ -121,5 +134,17 @@ public partial class SortMainViewModel : ViewModelBase
     public void ShowAlarmPage()
     {
         CurMainViewModel = CurAlarmRecordViewModel;
+    }
+    
+    [RelayCommand]
+    public void ShowMesPage()
+    {
+        CurMainViewModel = CurMesModeViewModel;
+    }
+    
+    [RelayCommand]
+    public void ShowPnQueryPage()
+    {
+        CurMainViewModel = CurPnViewModel;
     }
 }

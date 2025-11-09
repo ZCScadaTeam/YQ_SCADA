@@ -4,7 +4,6 @@
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DiskSortMachine.APP.Views.AA_Main;
-using DiskSortMachine.APP.Views.MainCurveView;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.Views;

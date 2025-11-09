@@ -1,0 +1,78 @@
+<UserControl
+	x:Class="DiskSortMachine.APP.Views.Query.PnAddDialog"
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:u="https://irihi.tech/ursa"
+	xmlns:query="clr-namespace:DiskSortMachine.APP.Views.Query"
+	x:DataType="query:PnAddViewModel"
+	mc:Ignorable="d">
+	<Design.DataContext>
+		<query:PnAddViewModel/>
+	</Design.DataContext>
+	<UserControl.Background>
+	</UserControl.Background>
+	<Grid
+		MinWidth="400"
+		Margin="8,4"
+		RowDefinitions="Auto, *, Auto">
+		<TextBlock
+			Grid.Row="0"
+			Margin="2"
+			FontSize="16"
+			FontWeight="600"
+			Text="保存PN配方" />
+		<u:Form
+			Grid.Row="1"
+			Margin="5,5"
+			HorizontalAlignment="Stretch"
+			LabelPosition="Top">
+			<u:Form.ItemsPanel>
+				<ItemsPanelTemplate>
+					<Grid ColumnDefinitions="*" RowDefinitions="Auto, *,Auto,*" />
+				</ItemsPanelTemplate>
+			</u:Form.ItemsPanel>
+
+			<u:FormItem
+				Grid.Row="0"
+				Grid.Column="1"
+				Margin="32,8,0,8"
+				Label="配方名称">
+				<StackPanel  Spacing="10" Orientation="Horizontal">
+					<ComboBox ItemsSource="{Binding FormulaNames }" SelectedItem="{Binding Name }" MinWidth="240" />
+					<Button
+						Command="{Binding RefreshCommand}"
+						Content="刷新"
+						Theme="{DynamicResource SolidButton}" />
+				</StackPanel>
+			</u:FormItem>
+			
+			<u:FormItem
+				Grid.Row="1"
+				Grid.Column="1"
+				Margin="32,8,0,8"
+				Label="PN">
+				<TextBox Text="{Binding Pn }" />
+			
+			</u:FormItem>
+		
+		</u:Form>
+		<StackPanel
+			Grid.Row="2"
+			HorizontalAlignment="Right"
+			Orientation="Horizontal"
+			Spacing="8">
+			<Button
+				Command="{Binding CancelCommand}"
+				Content="取消"
+				Theme="{DynamicResource SolidButton}" />
+			<Button
+				Classes="Tertiary"
+				Command="{Binding OkCommand}"
+				Content="确定"
+				Theme="{DynamicResource SolidButton}" />
+		</StackPanel>
+	</Grid>
+
+</UserControl>

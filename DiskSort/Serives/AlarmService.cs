@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
@@ -15,6 +16,12 @@ public class AlarmService
 {
     private readonly ISqlSugarClient _dbClient;
     private readonly AppLogger _logger;
+    private bool _isStarted = false;
+    private readonly object _locker = new object();
+    
+    private CancellationTokenSource _cts = new CancellationTokenSource();
+    
+    private ConcurrentQueue<AlarmRecord> _alarmQueue = new ConcurrentQueue<AlarmRecord>();
 
     public AlarmService(
         ISqlSugarClient dbClient,
@@ -22,6 +29,55 @@ public class AlarmService
     {
         _logger = logger;
         _dbClient = dbClient;
+    }
+
+    public async void Start()
+    {
+        lock (_locker)
+        {
+            
+            if (_isStarted)
+            {
+                return;
+            }
+            _isStarted = true;
+        }
+        
+        Task.Run(async( ) =>
+        {
+            while (!_cts.IsCancellationRequested)
+            {
+                try
+                {
+                  bool isHave =  _alarmQueue.TryDequeue(out var alarmRecord);
+                  if (isHave)
+                  {
+                      if(alarmRecord!=null)
+                       await SaveAlarmAsync(alarmRecord);
+                      await Task.Delay(50, _cts.Token);
+                  }
+                  else
+                  {
+                      await Task.Delay(1000, _cts.Token);
+                  }
+                }
+                catch (Exception e)
+                {
+                    _logger.Error("启动报警上报监控异常:{}", e);
+                    await Task.Delay(3000, _cts.Token);
+                }
+            }
+        });
+    }
+
+    public void AddAlarm(AlarmRecord alarmRecord)
+    {
+        _alarmQueue.Enqueue(alarmRecord);
+    }
+    
+    public void AddAlarmList(List<AlarmRecord> list)
+    {
+        list.ForEach(AddAlarm);
     }
 
     /// <summary>

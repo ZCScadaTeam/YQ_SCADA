@@ -72,6 +72,11 @@ public partial class SortDeviceService : OpStationServiceBase
 	
 	public Formula CurFormula { get; set; }
 	
+    private bool[] lastAlarmArray = new bool[82];
+	
+	private readonly AlarmService _alarmService;
+	
+	
 	public void SetViewModel(AA_Main_AutoTestViewModel vm)
 	{
 		_autoTestViewModel = vm;
@@ -87,8 +92,10 @@ public partial class SortDeviceService : OpStationServiceBase
 		ProductService productService,
 		SubPrintService  subPrintService,
 		InputSelectorViewModel inputSelectorViewModel,
+		AlarmService  alarmService,
 		AppConfig appConfig) : base(logger)
 	{
+		_alarmService = alarmService;
 		_logger = logger;
 		CurFormula = modelSelectorViewModel.Selectedformula;
 		_deviceStateViewModel = deviceStateViewModel;
@@ -132,6 +139,7 @@ public partial class SortDeviceService : OpStationServiceBase
 		var plc = PlcService.Plc;
 		short lastState = 0;
 		_logger.Debug("SortDeviceService...");
+		_alarmService.Start();
 		while (cts.IsCancellationRequested == false)
 		{
 			await PlcService.WaitNextCycleAsync();
@@ -142,29 +150,37 @@ public partial class SortDeviceService : OpStationServiceBase
 				lastState = data.PlcState;
 				UpdateDeviceStatus(lastState);
 			}
-			/*//假如是报警状态
-		    var result =	 PlcService.ReadAlarm();
-		    if (result.Any())
-		    {
-			    //存到数据库里
-			    //具体的报警信息
-			    List<string> alarmList = new List<string>();
-			    for (int i = 0; i < result.Count; i++)
-			    {
-				    if (result[i])
-				    {
-					    //表示有报警
-					   string alarmInfo = PlcAddress.AlarmMap[i + 1];//具体的报警信息
-					   alarmList.Add(alarmInfo);
-				    }
-			    }
-			    // 获取到所有的报警信息
-			    //TODO 遍历报警信息 把每一条都存到数据库里，最好是用队列的形式异步处理
-		    }
-		    else
-		    {
-			    _logger.Error($"读取plc报警失败:");
-		    }*/
+
+			if (data.PlcState==(int)PlcStateEnum.Warning)
+			{
+				//假如是报警状态
+				var result =	 PlcService.ReadAlarm();
+				if (result.Any())
+				{
+					//存到数据库里
+					//具体的报警信息
+					List<string> alarmList = new List<string>();
+					for (int i = 0; i < lastAlarmArray.Length; i++)
+					{
+						if (result[i]&& lastAlarmArray[i]==false)//新增的报警
+						{
+							//表示有报警新增
+							string alarmInfo = PlcAddress.AlarmMap[i + 1]; //具体的报警信息
+							alarmList.Add(alarmInfo);
+						}
+						lastAlarmArray[i] = result[i];
+					} 
+					DateTime dt = DateTime.Now;
+					foreach (var alarm in alarmList)
+					{
+						var alarmRecord = new AlarmRecord();
+						alarmRecord.AlarmDateStr=dt.ToString("yyyy/MM/dd");
+						alarmRecord.AlarmMessage = alarm;
+						alarmRecord.AlarmTime = dt;
+						_alarmService.AddAlarm(alarmRecord);
+					}
+				}
+			}
 			if (isCanWork==false)
 			{
 				await Task.Delay(200);

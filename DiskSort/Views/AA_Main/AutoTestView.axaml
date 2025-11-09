@@ -7,9 +7,10 @@
              xmlns:converters="clr-namespace:DiskSortMachine.APP.Converters"
              xmlns:cus="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
              xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             xmlns:userCtrl="clr-namespace:DiskSortMachine.APP.Views.UserCtrl"
              x:DataType="aaMain:AutoTestViewModel"
              x:Name="AutoTestMainCtrl"
-             x:Class="DiskSortMachine.APP.Views.MainCurveView.AutoTestView">
+             x:Class="DiskSortMachine.APP.Views.AA_Main.AutoTestView">
 	<UserControl.Resources>
 		<converters:BoolToColorConverter x:Key="BoolToColorConverter" />
 		<!-- Theme Brushes -->

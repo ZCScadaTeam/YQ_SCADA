@@ -1,0 +1,231 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ursa="clr-namespace:Ursa.Controls;assembly=Ursa"
+             xmlns:controls="clr-namespace:DiskSortMachine.APP.Views.Controls"
+             xmlns:query="clr-namespace:DiskSortMachine.APP.Views.Query"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             x:DataType="query:PnViewModel"
+             x:CompileBindings="True"
+             x:Class="DiskSortMachine.APP.Views.Query.PnQueryPage">
+
+	<Design.DataContext>
+		<query:PnViewModel />
+	</Design.DataContext>
+
+	<UserControl.Resources>
+		<ResourceDictionary>
+			<x:Double x:Key="ScrollBarThickness">20</x:Double>
+			<x:Double x:Key="ScrollBarThumbThickness">20</x:Double>
+		</ResourceDictionary>
+	</UserControl.Resources>
+
+	<UserControl.Styles>
+		<!-- 滚动条样式 -->
+		<Style Selector="ScrollBar:vertical /template/ Thumb /template/ Border">
+			<Setter Property="CornerRadius" Value="4" />
+			<Setter Property="Background" Value="Orange" />
+		</Style>
+		<Style Selector="ScrollBar:horizontal /template/ Thumb /template/ Border">
+			<Setter Property="CornerRadius" Value="4" />
+			<Setter Property="Background" Value="Orange" />
+		</Style>
+
+		<!-- DataGrid表头样式 -->
+		<Style Selector="DataGridColumnHeader">
+			<Setter Property="HorizontalContentAlignment" Value="Center" />
+			<Setter Property="Padding" Value="8,5" />
+			<Setter Property="FontSize" Value="13" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Background" Value="#E9ECEF" />
+			<Setter Property="Foreground" Value="#495057" />
+			<Setter Property="BorderBrush" Value="#DEE2E6" />
+			<Setter Property="BorderThickness" Value="0,0,1,1" />
+			<Style Selector="^ /template/ PathIcon#SortIcon">
+				<Setter Property="IsVisible" Value="False" />
+			</Style>
+		</Style>
+
+		<!-- DataGrid行样式 -->
+		<Style Selector="DataGridRow">
+			<Setter Property="Height" Value="35" />
+		</Style>
+		<Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+			<Setter Property="Fill" Value="#F8F9FA" />
+		</Style>
+
+		<!-- DataGrid单元格样式 -->
+		<Style Selector="DataGridCell">
+			<Setter Property="HorizontalContentAlignment" Value="Center" />
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+			<Setter Property="FontSize" Value="12" />
+		</Style>
+
+		<!-- 按钮样式 -->
+		<Style Selector="Button.query-button">
+			<Setter Property="Height" Value="32" />
+			<Setter Property="Padding" Value="15,0" />
+			<Setter Property="FontSize" Value="13" />
+			<Setter Property="CornerRadius" Value="4" />
+		</Style>
+
+		<Style Selector="Button.primary-button">
+			<Setter Property="Background" Value="#0d6efd" />
+			<Setter Property="Foreground" Value="White" />
+		</Style>
+
+		<Style Selector="Button.success-button">
+			<Setter Property="Background" Value="#198754" />
+			<Setter Property="Foreground" Value="White" />
+		</Style>
+
+		<Style Selector="Button.warning-button">
+			<Setter Property="Background" Value="#fd7e14" />
+			<Setter Property="Foreground" Value="White" />
+		</Style>
+
+		<Style Selector="Button.secondary-button">
+			<Setter Property="Background" Value="#6c757d" />
+			<Setter Property="Foreground" Value="White" />
+		</Style>
+	</UserControl.Styles>
+
+	<Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="10">
+
+		<!-- 标题栏 -->
+		<Border Grid.Row="0" 
+		        Background="#f8f9fa" 
+		        Padding="15,10" 
+		        CornerRadius="6"
+		        Margin="0,0,0,10">
+			<StackPanel Orientation="Horizontal" Spacing="10">
+				<TextBlock Text="🔍" FontSize="20" VerticalAlignment="Center" />
+				<TextBlock Text="Pn维护查询🔍" 
+				           FontSize="18" 
+				           FontWeight="Bold" 
+				           Foreground="#212529"
+				           VerticalAlignment="Center" />
+			</StackPanel>
+		</Border>
+
+		<!-- 第一行：时间筛选 -->
+		<Border Grid.Row="1" 
+		        Background="White" 
+		        BorderBrush="#dee2e6" 
+		        BorderThickness="1"
+		        CornerRadius="6"
+		        Padding="15,12"
+		        Margin="0,0,0,8">
+		</Border>
+
+		<!-- 第二行：条件筛选 -->
+		<Border Grid.Row="2" 
+		        Background="White" 
+		        BorderBrush="#dee2e6" 
+		        BorderThickness="1"
+		        CornerRadius="6"
+		        Padding="15,12"
+		        Margin="0,0,0,10">
+			<Grid ColumnDefinitions="*,Auto">
+				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15">
+					<!--<TextBlock Text="⚠️ 报警类型：" 
+					           VerticalAlignment="Center" 
+					           FontWeight="SemiBold"
+					           FontSize="13" />
+					<ComboBox Classes="ClearButton" 
+					          ItemsSource="{Binding AlarmTypes}" 
+					          SelectedItem="{Binding SelectedAlarmType}"
+					          Width="130" />-->
+
+					<Separator Width="1" Height="25" Background="#dee2e6" />
+
+					<TextBlock Text="🔍 报警信息：" 
+					           VerticalAlignment="Center" 
+					           FontWeight="SemiBold"
+					           FontSize="13" />
+					<TextBox Classes="clearButton" 
+					         Text="{Binding Pn}" 
+					         Width="200"
+					         Watermark="输入Pn关键字搜索🔍" />
+
+					<Separator Width="1" Height="25" Background="#dee2e6" />
+
+					<!--
+					<CheckBox Content="仅显示已处理" 
+					          IsChecked="{Binding IsHandledFilter}"
+					          VerticalAlignment="Center" />
+					<CheckBox Content="仅显示未处理" 
+					          IsChecked="{Binding IsUnhandledFilter}"
+					          VerticalAlignment="Center" />-->
+				</StackPanel>
+
+				<!-- 操作按钮 -->
+				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+					<Button Content="🔍 查询" 
+					        Command="{Binding QueryCommand}"
+					        Classes="query-button primary-button"
+					        Width="90" />
+					<Button Content="➕ 添加" 
+					        Command="{Binding AddCommand}"
+					        Classes="query-button secondary-button"
+					        Width="90" />
+					<Button Content=" 删除" 
+					        Command="{Binding RemoveCommand}"
+					        Classes="query-button secondary-button"
+					        Width="90" />
+					
+					<Button Content="🧹 清空" 
+					        Command="{Binding ClearCommand}"
+					        Classes="query-button secondary-button"
+					        Width="90" />
+					<Button Content="📤 导出" 
+					        Command="{Binding ExportExcelCommand}"
+					        Classes="query-button success-button"
+					        IsVisible="False"
+					        Width="90" />
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!-- 数据表格 -->
+		<Border Grid.Row="3" 
+		        Background="White"
+		        BorderBrush="#dee2e6" 
+		        BorderThickness="1"
+		        CornerRadius="6"
+		        
+		        Padding="0">
+			<DataGrid x:Name="MyDataGrid" 
+			          ItemsSource="{Binding Records}"
+			          AutoGenerateColumns="False"
+			          CanUserResizeColumns="True"
+			          CanUserSortColumns="True"
+			          GridLinesVisibility="All"
+			          HeadersVisibility="Column"
+			          FontSize="20"
+			          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+			          ScrollViewer.VerticalScrollBarVisibility="Auto">
+				<DataGrid.Columns>
+					<DataGridTextColumn Header="序号" 
+					                    Binding="{Binding ID}" 
+					                    Width="80" />
+					<DataGridTextColumn Header="配方名称" 
+					                    Binding="{Binding Formula}" 
+					                    Width="90" />
+					<DataGridTextColumn Header="PN" 
+					                    Binding="{Binding Pn}" 
+					                    Width="*"
+					                    FontWeight="Bold"
+					                    MinWidth="300" />
+				</DataGrid.Columns>
+			</DataGrid>
+		</Border>
+
+		<!-- 分页控件 -->
+		<controls:PaginationControl Grid.Row="4" 
+		                            DataContext="{Binding}"
+		                            Margin="0,10,0,0" />
+	</Grid>
+</UserControl>
+

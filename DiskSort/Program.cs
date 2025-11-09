@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 using AppZC.MgnDu.Core.Devices;
 using AppZC.MgnDu.Core.Extensions;
 using AppZC.MgnDu.Core.Models.Cfg;
@@ -10,6 +12,7 @@ using Avalonia.Controls;
 using DiskSortMachine.APP;
 using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Extensions;
+using DiskSortMachine.APP.HttpDemo;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Serives;
 using DiskSortMachine.APP.Serives.Base;
@@ -22,14 +25,19 @@ using DiskSortMachine.APP.Views;
 using DiskSortMachine.APP.Views.AA_Main;
 using DiskSortMachine.APP.Views.Curves;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
-using DiskSortMachine.APP.Views.MainCurveView;
+using DiskSortMachine.APP.Views.Query;
 using DiskSortMachine.APP.Views.SystemConfig;
+using DiskSortMachine.APP.Views.UserCtrl;
+using RestSharp;
 using ZC;
 using ZC.IOC;
+using ZC.Utils.System;
 using App = DiskSortMachine.APP.App;
 using AppCore = DiskSortMachine.APP.AppCore;
+using AutoTestView = DiskSortMachine.APP.Views.AA_Main.AutoTestView;
 using AutoTestViewModel = DiskSortMachine.APP.Views.AA_Main.AutoTestViewModel;
 using Global = DiskSortMachine.APP.Global;
+using ProductConfigViewModel = DiskSortMachine.APP.Views.Printer.ProductConfigViewModel;
 using SortMainViewModel = DiskSortMachine.APP.Views.AA_Main.SortMainViewModel;
 
 /*ReflectionUtils.CreateStaticVoidMethodDelegate<string[]>(Assembly.Load("INET.CLI").EntryPoint!)
@@ -37,6 +45,12 @@ using SortMainViewModel = DiskSortMachine.APP.Views.AA_Main.SortMainViewModel;
 //AllocConsole();
 /*ConsoleUtils.DisableQuickEditMode();*/
 
+
+if (Debugger.IsAttached)
+{
+	ConsoleUtils.AllocConsole();
+	Console.OutputEncoding =Encoding.UTF8;
+}
 // 程序入口处
 string mutexName = Assembly.GetEntryAssembly()?.GetName().Name ?? "DiskSortMachine.APP";
  _mutex = new Mutex(true, mutexName, out bool isNewInstance);
@@ -84,7 +98,14 @@ AddView<SystemConfigPage, SystemConfigViewModel>();
 
 AddView<DataRecordQueryPage, DataRecordViewModel>();
 #endregion
+AddView<PnQueryPage, PnViewModel>();
+AddView<PnAddDialog, PnAddViewModel>();
 AddView<LogCtrl, LogViewModel>();
+AddView<MesModeView, MesModeViewModel>();
+
+AddView<ScanInputCtrl,ScanInputViewModel>();
+AddViewSpecial<ScanInputCtrl,ScanInputViewModel>("工号输入");
+AddViewSpecial<ScanInputCtrl,ScanInputViewModel>("母盘输入");
 
 AddView<AlarmRecordQueryPage,AlarmRecordViewModel>();
 AddView<ProductConfigView,ProductConfigViewModel>();
@@ -100,11 +121,22 @@ app.IOC.AddSingleton<ModelSelectorViewModel>();
 
 app.IOC.AddSingleton<FormulaService<Formula>>();
 
+app.IOC.AddSingleton<MesMaterialSplitService>();
 app.IOC.AddSingleton<SortDeviceService>();
-
+app.IOC.AddSingleton<AlarmService>();
 app.IOC.AddSingleton<ProductService>();
 app.IOC.AddSingleton<MainPlcService>();
 app.IOC.AddSingleton<BasePlcIOService, PlcIoService>();
+
+app.IOC.AddSingleton<HttpClientHelper>();
+app.IOC.AddSingleton<RestClient>(
+	new RestClient(new RestClientOptions()
+	{
+		Timeout = TimeSpan.FromMilliseconds(10000)
+	})
+);
+
+app.IOC.AddSingleton<PnDbService>();
 
 app.IOC.AddSingleton<PrinterApp>(specialName:"子盘打印机");
 
@@ -156,6 +188,16 @@ void AddView<TView, TViewModel>() where TView : Control where TViewModel : ViewM
 		})
 		.AddSingleton<TViewModel>(initializer: (oc, vm) => vm.SetBindViewKey(
 			oc.GetKeyAndRegistrationInfo(typeof(TView), null, out _)));
+
+void AddViewSpecial<TView, TViewModel>(string key) where TView : Control where TViewModel : ViewModelBase =>
+	app.IOC.AddSingleton<TView>(initializer: (oc, view) =>
+		{
+			view.DataContext = oc.GetUseSpecialName<TViewModel>(key);
+			if (view.DataContext is IInjectView injectView)
+				injectView.SetView(view);
+		},specialName:key)
+		.AddSingleton<TViewModel>(initializer: (oc, vm) => vm.SetBindViewKey(
+			oc.GetKeyAndRegistrationInfo(typeof(TView), key, out _)),specialName:key);
 
 public partial class Program
 {

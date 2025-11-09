@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace AppZC.OP110.Views;
+namespace DiskSortMachine.APP.Views.Config;
 
 public partial class FormulaSaveAsOtherDialog : UserControl
 {

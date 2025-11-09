@@ -7,10 +7,11 @@
              xmlns:cfg="clr-namespace:AppZC.MgnDu.Core.Models"
              xmlns:generic="clr-namespace:System.Collections.Generic;assembly=System.Collections"
              xmlns:system="clr-namespace:System;assembly=System.Runtime"
+             xmlns:models="clr-namespace:DiskSortMachine.APP.Models"
              x:Class="DiskSortMachine.APP.Views.Config.MarkPrintFormulaView"
-             x:DataType="cfg:PrintRecipe">
+             x:DataType="models:PrintRecipe">
 	<Design.DataContext>
-		<cfg:PrintRecipe/>
+		<models:PrintRecipe/>
 	</Design.DataContext>
 	<Grid
 		ColumnDefinitions="Auto,*"

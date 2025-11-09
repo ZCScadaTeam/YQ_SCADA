@@ -68,6 +68,7 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 		dbClient.CodeFirst.InitTables<KeyValueStorageItem>();
 		dbClient.CodeFirst.InitTables<SubDiskData>();
 		dbClient.CodeFirst.InitTables<MasterDiskData>();
+		dbClient.CodeFirst.InitTables<PnData>();
 	}
 }
 

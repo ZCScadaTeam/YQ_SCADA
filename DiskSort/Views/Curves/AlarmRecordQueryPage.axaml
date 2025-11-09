@@ -5,6 +5,7 @@
              xmlns:ursa="clr-namespace:Ursa.Controls;assembly=Ursa"
              xmlns:curves="clr-namespace:DiskSortMachine.APP.Views.Curves"
              xmlns:controls="clr-namespace:DiskSortMachine.APP.Views.Controls"
+             xmlns:query="clr-namespace:DiskSortMachine.APP.Views.Query"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
              x:DataType="curves:AlarmRecordViewModel"
              x:CompileBindings="True"
@@ -168,14 +169,14 @@
 		        Margin="0,0,0,10">
 			<Grid ColumnDefinitions="*,Auto">
 				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15">
-					<TextBlock Text="⚠️ 报警类型：" 
+					<!--<TextBlock Text="⚠️ 报警类型：" 
 					           VerticalAlignment="Center" 
 					           FontWeight="SemiBold"
 					           FontSize="13" />
 					<ComboBox Classes="ClearButton" 
 					          ItemsSource="{Binding AlarmTypes}" 
 					          SelectedItem="{Binding SelectedAlarmType}"
-					          Width="130" />
+					          Width="130" />-->
 
 					<Separator Width="1" Height="25" Background="#dee2e6" />
 
@@ -190,12 +191,13 @@
 
 					<Separator Width="1" Height="25" Background="#dee2e6" />
 
+					<!--
 					<CheckBox Content="仅显示已处理" 
 					          IsChecked="{Binding IsHandledFilter}"
 					          VerticalAlignment="Center" />
 					<CheckBox Content="仅显示未处理" 
 					          IsChecked="{Binding IsUnhandledFilter}"
-					          VerticalAlignment="Center" />
+					          VerticalAlignment="Center" />-->
 				</StackPanel>
 
 				<!-- 操作按钮 -->
@@ -215,6 +217,7 @@
 					<Button Content="📤 导出" 
 					        Command="{Binding ExportExcelCommand}"
 					        Classes="query-button success-button"
+					        IsVisible="False"
 					        Width="90" />
 				</StackPanel>
 			</Grid>
@@ -226,6 +229,7 @@
 		        BorderBrush="#dee2e6" 
 		        BorderThickness="1"
 		        CornerRadius="6"
+		        
 		        Padding="0">
 			<DataGrid x:Name="MyDataGrid" 
 			          ItemsSource="{Binding Records}"
@@ -234,6 +238,7 @@
 			          CanUserSortColumns="True"
 			          GridLinesVisibility="All"
 			          HeadersVisibility="Column"
+			          FontSize="20"
 			          ScrollViewer.HorizontalScrollBarVisibility="Auto"
 			          ScrollViewer.VerticalScrollBarVisibility="Auto">
 				<DataGrid.Columns>
@@ -246,17 +251,19 @@
 					<DataGridTextColumn Header="报警时间" 
 					                    Binding="{Binding AlarmTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" 
 					                    Width="170" />
-					<DataGridTextColumn Header="报警类型" 
+					<!--<DataGridTextColumn Header="报警类型" 
 					                    Binding="{Binding AlarmTypeDisplay}" 
 					                    Width="110" />
 					<DataGridTextColumn Header="报警级别" 
 					                    Binding="{Binding AlarmLevel}" 
-					                    Width="90" />
+					                    Width="90" />-->
 					<DataGridTextColumn Header="报警信息" 
 					                    Binding="{Binding AlarmMessage}" 
 					                    Width="*"
+					                    Foreground="IndianRed"
+					                    FontWeight="Bold"
 					                    MinWidth="300" />
-					<DataGridTemplateColumn Header="处理状态" Width="90">
+					<!--<DataGridTemplateColumn Header="处理状态" Width="90">
 						<DataGridTemplateColumn.CellTemplate>
 							<DataTemplate>
 								<Border Background="{Binding IsHandled, Converter={x:Static curves:AlarmRecordQueryPage.IsHandledToBrushConverter}}"
@@ -282,7 +289,7 @@
 					                    Width="100" />
 					<DataGridTextColumn Header="处理备注" 
 					                    Binding="{Binding HandleRemark}" 
-					                    Width="200" />
+					                    Width="200" />-->
 				</DataGrid.Columns>
 			</DataGrid>
 		</Border>

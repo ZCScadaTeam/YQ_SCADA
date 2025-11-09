@@ -44,7 +44,8 @@ public static class LoggerExtensions
 			{
 				var ctx = oc.GetContext();
 				if (false == ctx.TryGetArgument<string>(out var name, "Name"))
-					throw new ArgumentNullException("Name", "找不到日志记录器名称!");
+					name="default";
+					//throw new ArgumentNullException("Name", "找不到日志记录器名称!");
 				return oc.Get<LogFactory>().GetLogger<AppLogger>(name);
 			})
 			.AddAliasMap<AppLogger, ILogger>()

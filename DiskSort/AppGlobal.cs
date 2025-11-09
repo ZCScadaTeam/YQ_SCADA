@@ -2,6 +2,7 @@ using AppZC.MgnDu.Core.Models;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Views.SystemConfig;
 using DiskSortMachine.APP.Views.Curves.Model;
+using PrintRecipe = DiskSortMachine.APP.Models.PrintRecipe;
 
 namespace DiskSortMachine.APP;
 

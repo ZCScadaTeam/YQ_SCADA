@@ -1,6 +1,7 @@
 using AppZC.MgnDu.Core.Models;
 using AppZC.MgnDu.Core.Tools.TextTemplate;
 using ZC;
+using PrintRecipe = DiskSortMachine.APP.Models.PrintRecipe;
 
 namespace AppZC.MgnDu.Core.Services;
 

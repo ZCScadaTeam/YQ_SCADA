@@ -1,13 +1,11 @@
 <UserControl
-	x:Class="AppZC.OP110.Views.FormulaSaveAsOtherDialog"
+	x:Class="DiskSortMachine.APP.Views.Config.FormulaSaveAsOtherDialog"
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:u="https://irihi.tech/ursa"
-	xmlns:views="clr-namespace:AppZC.OP110.Views"
 	xmlns:config="clr-namespace:DiskSortMachine.APP.Views.Config"
-
 	x:DataType="config:FormulaSaveAsOtherDialogViewModel"
 	mc:Ignorable="d">
 	<Design.DataContext>

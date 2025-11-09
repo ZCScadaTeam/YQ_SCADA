@@ -6,7 +6,7 @@ using Newtonsoft.Json;
 using RestSharp;
 using ZC.IOC;
 
-namespace HttpLib.demo;
+namespace DiskSortMachine.APP.HttpDemo;
 
 public class ResponseResult
 {

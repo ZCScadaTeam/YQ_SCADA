@@ -29,6 +29,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<AvaloniaResource Include="Assets\**" />
+		<Folder Include="0000DB\" />
 		<Folder Include="Algorithm\" />
 		<Folder Include="Assets\Libs\" />
 		<Folder Include="MaringControl\" />
@@ -145,6 +146,26 @@
 		</Compile>
 		<Compile Update="Views\Config\WorkFormulaView.axaml.cs">
 		  <DependentUpon>WorkFormulaView.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\AA_Main\MesModeView.axaml.cs">
+		  <DependentUpon>MesModeView.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\UserCtrl\ScanInputCtrl.axaml.cs">
+		  <DependentUpon>InputSelectorControl.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Config\PnConfigView.axaml.cs">
+		  <DependentUpon>PnConfigView.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Query\PnQueryPage.axaml.cs">
+		  <DependentUpon>AlarmRecordQueryPage.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Query\PnAddDialog.axaml.cs">
+		  <DependentUpon>FormulaSaveAsOtherDialog.axaml</DependentUpon>
 		  <SubType>Code</SubType>
 		</Compile>
 	</ItemGroup>

@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:userCtrl="clr-namespace:DiskSortMachine.APP.Views.UserCtrl"
+             mc:Ignorable="d" 
+             d:DesignWidth="300" d:DesignHeight="200"
+             x:DataType="userCtrl:ScanInputViewModel"
+             x:CompileBindings="True"
+             x:Class="DiskSortMachine.APP.Views.UserCtrl.ScanInputCtrl">
+	
+	<Design.DataContext>
+		<userCtrl:ScanInputViewModel></userCtrl:ScanInputViewModel>
+	</Design.DataContext> 
+		<TextBox x:Name="ScanInputBox" BorderBrush="{Binding BarcodeColor}" Text="{Binding InputText, Mode=TwoWay}"  
+		         Foreground="{Binding BarcodeColor}" FontSize="16" FontWeight="SemiBold"
+		         Classes="clearButton"
+		         MinWidth="200"
+		         Width="600"
+		         IsEnabled="{Binding IsEnabled}"
+		         HorizontalAlignment="Stretch" Watermark="{Binding WaterMark}"
+		         KeyDown="TextBox_KeyDown"/>
+
+</UserControl>

@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:customCtrl="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
+             xmlns:userCtrl="clr-namespace:DiskSortMachine.APP.Views.UserCtrl"
              mc:Ignorable="d" 
              d:DesignWidth="300" d:DesignHeight="200"
              x:DataType="customCtrl:InputSelectorViewModel"

@@ -6,6 +6,7 @@ using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Views.Curves.Model;
 using Ursa.Controls;
 using ZC;
+using PrintRecipe = DiskSortMachine.APP.Models.PrintRecipe;
 
 namespace DiskSortMachine.APP.Views.Curves.CustomCtrl;
 

@@ -11,6 +11,7 @@ using DiskSortMachine.APP.Views.SystemConfig;
 using INET.Tools;
 using ZC;
 using ZC.IOC;
+using PrintRecipe = DiskSortMachine.APP.Models.PrintRecipe;
 
 namespace DiskSortMachine.APP.Serives;
 

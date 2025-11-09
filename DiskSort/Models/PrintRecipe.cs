@@ -3,13 +3,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DiskSortMachine.APP;
-using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Serives;
 using DiskSortMachine.APP.Views;
 using ZC.IOC;
 
-namespace AppZC.MgnDu.Core.Models;
+namespace DiskSortMachine.APP.Models;
 
 public partial class PrintRecipe:ObservableObject
 {

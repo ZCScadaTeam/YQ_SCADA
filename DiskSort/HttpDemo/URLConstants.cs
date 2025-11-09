@@ -27,7 +27,21 @@ namespace DiskSortMachine.APP.HttpDemo
         /// </summary>
         public const string GetModelParamUrl = "mes/pcsapi/processData/getWorkOrder";
 
-     
+        #region MES物料拆分接口
+
+        /// <summary>
+        /// 物料拆分详情添加接口
+        /// POST: http://10.32.44.33:8088/api/materialcenter/anonymous/v1/MaterialSplitDetailAnonymous/add
+        /// </summary>
+        public const string MaterialSplitAdd = "/api/materialcenter/anonymous/v1/MaterialSplitDetailAnonymous/add";
+
+        /// <summary>
+        /// 工号检查和角色检查接口
+        /// GET: http://10.32.44.33:8088/api/usercenter/anonymous/v1/AnonymousUser/usercheckandrolecheck
+        /// </summary>
+        public const string UserCheckAndRoleCheck = "/api/usercenter/anonymous/v1/AnonymousUser/usercheckandrolecheck";
+
+        #endregion
 
     }
 

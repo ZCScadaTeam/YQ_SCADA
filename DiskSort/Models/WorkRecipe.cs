@@ -21,7 +21,7 @@ public partial class WorkRecipe:ObservableObject
     /// 产品料号
     /// </summary>
     [ObservableProperty]
-    private string pn;
+    private List<string> pnList;
     
     /// <summary>
     /// 料宽

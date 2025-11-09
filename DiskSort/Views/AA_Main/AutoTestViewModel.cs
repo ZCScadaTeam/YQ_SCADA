@@ -160,7 +160,7 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
                 if (strings.Length == 12)
                 {
                     PN= strings[0];
-                    if (CurFormula.WorkFormula.Pn!="" && CurFormula.WorkFormula.Pn!=PN)
+                    /*if (CurFormula.WorkFormula.Pn!="" && CurFormula.WorkFormula.Pn!=PN)
                     {
                         //InputSelectorViewModel.BarcodeColor = Brushes.Red;
                         InputSelectorViewModel.Err = "NG";
@@ -168,7 +168,7 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
                         _logger.Warn($"料号不匹配\n当前:[{PN}]\n配方:[{CurFormula.WorkFormula.Pn}]");
                         await MessageDialogExtensions.ShowErrorAsync($"料号不匹配\n当前:[{PN}]\n配方:[{CurFormula.WorkFormula.Pn}]");
                         return;
-                    }
+                    }*/
                     DC= strings[1];
                     Int16.TryParse(strings[2] ,out var num) ;
                     QTY = num;
@@ -245,7 +245,6 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
         }
         this.plcService = plcService;
         LogViewModel = logViewModel;
-        _sortDeviceService.SetViewModel(this);
         _sortDeviceService.isCanWork = true;
         _sortDeviceService.OnSubFinished  += SortDeviceServiceOnOnSubFinished;
         _sortDeviceService.OnSubCountChanged += SortDeviceServiceOnOnSubCountChanged;

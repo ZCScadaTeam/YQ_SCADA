@@ -1,23 +1,22 @@
 using System.Collections.ObjectModel;
-using AppZC.MgnDu.Core.Models;
 using AppZC.MgnDu.Core.Services;
-using AppZC.OP110.Views;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DiskSortMachine.APP.Extensions;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Serives;
-using DiskSortMachine.APP.Extensions;
+using DiskSortMachine.APP.Views.Config;
+using DiskSortMachine.APP.Views.Query;
 using INET.Tools;
 using Ursa.Controls;
 using ZC;
 using ZC.IOC;
-using FormulaSaveAsOtherDialogViewModel = DiskSortMachine.APP.Views.Config.FormulaSaveAsOtherDialogViewModel;
+using PrintRecipe = DiskSortMachine.APP.Models.PrintRecipe;
 
-namespace DiskSortMachine.APP.Views;
+namespace DiskSortMachine.APP.Views.Printer;
 
-using FormulaSaveAsOtherDialogViewModel = Config.FormulaSaveAsOtherDialogViewModel;
 
 public partial class ProductConfigViewModel : ViewModelBase
 {

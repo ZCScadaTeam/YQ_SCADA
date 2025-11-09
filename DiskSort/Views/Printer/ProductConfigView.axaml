@@ -5,12 +5,13 @@
              xmlns:views="clr-namespace:DiskSortMachine.APP.Views"
              xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
              xmlns:config="clr-namespace:DiskSortMachine.APP.Views.Config"
+             xmlns:printer="clr-namespace:DiskSortMachine.APP.Views.Printer"
              x:CompileBindings="True"
              mc:Ignorable="d" 
-             x:DataType="views:ProductConfigViewModel"
+             x:DataType="printer:ProductConfigViewModel"
              x:Class="DiskSortMachine.APP.Views.ProductConfigView">
 	<Design.DataContext>
-		<views:ProductConfigViewModel />
+		<printer:ProductConfigViewModel />
 	</Design.DataContext>
 	<Grid Margin="10"
 	      RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="5">

@@ -1,4 +1,4 @@
-﻿namespace HttpLib.demo.response
+﻿namespace DiskSortMachine.APP.HttpDemo.response
 {
     public class ResponseDto
     {

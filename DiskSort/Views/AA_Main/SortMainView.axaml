@@ -57,13 +57,37 @@
                         <TextBlock Text="导航" Foreground="#607D8B" FontSize="12"/>
                         <Separator Background="{StaticResource Brush.Border}"/>
                     </StackPanel>
-                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowMainPageCommand }">
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowMesPageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <iconPacks:PackIconMaterial Kind="ViewDashboardOutline" Width="20" Height="20" />
-                            <TextBlock Text="主界面"/>
+                            <iconPacks:PackIconMaterial Kind="Information" Width="20" Height="20" />
+                            <TextBlock Text="Mes模式"/>
                         </StackPanel>
                     </Button>
-                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowAlarmPageCommand }" IsVisible="False">
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowMainPageCommand }">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="Run" Width="20" Height="20" />
+                            <TextBlock Text="手动模式"/>
+                        </StackPanel>
+                    </Button>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowPnQueryPageCommand  }">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="TuneVariant" Width="20" Height="20" />
+                            <TextBlock Text="Pn料号维护"/>
+                        </StackPanel>
+                    </Button>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowProdConfigPageCommand  }">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="TuneVariant" Width="20" Height="20" />
+                            <TextBlock Text="产品配方"/>
+                        </StackPanel>
+                    </Button>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowDataRecordPageCommand }">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="ClipboardTextClockOutline" Width="20" Height="20" />
+                            <TextBlock Text="生产记录"/>
+                        </StackPanel>
+                    </Button>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowAlarmPageCommand }" IsVisible="True">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="Alarm" Width="20" Height="20" />
                             <TextBlock Text="报警记录"/>
@@ -79,18 +103,6 @@
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="Api" Width="20" Height="20" />
                             <TextBlock Text="PLC监控"/>
-                        </StackPanel>
-                    </Button>
-                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowProdConfigPageCommand  }">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <iconPacks:PackIconMaterial Kind="TuneVariant" Width="20" Height="20" />
-                            <TextBlock Text="产品配方"/>
-                        </StackPanel>
-                    </Button>
-                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowDataRecordPageCommand }">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <iconPacks:PackIconMaterial Kind="ClipboardTextClockOutline" Width="20" Height="20" />
-                            <TextBlock Text="生产记录"/>
                         </StackPanel>
                     </Button>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowSystemConfigPageCommand }">

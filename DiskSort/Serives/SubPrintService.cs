@@ -8,6 +8,7 @@ using DiskSortMachine.APP.Views.Curves.CustomCtrl;
 using INET.Tools;
 using ZC;
 using ZC.IOC;
+using PrintRecipe = DiskSortMachine.APP.Models.PrintRecipe;
 
 namespace DiskSortMachine.APP.Serives;
 
