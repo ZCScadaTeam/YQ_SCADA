@@ -21,5 +21,7 @@ public class Global
     public static string PCName { get; set; }= Environment.MachineName;
     
     public  const string MyPCName ="YWH";
+    
+    public  const string UserLogName ="UserLog";
 
 }

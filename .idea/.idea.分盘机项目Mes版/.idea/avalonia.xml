@@ -21,7 +21,9 @@
         <entry key="DiskSort/Views/Curves/AlarmRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/CustomCtrl/DeviceStateCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/CustomCtrl/InputSelectorControl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Curves/CustomCtrl/LogCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/DataRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Curves/logger/LogCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Dialogs/ConfirmDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Dialogs/PlcDisconnectDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/DiskSortConfigPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />

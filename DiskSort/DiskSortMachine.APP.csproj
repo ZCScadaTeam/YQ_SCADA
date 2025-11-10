@@ -168,6 +168,10 @@
 		  <DependentUpon>FormulaSaveAsOtherDialog.axaml</DependentUpon>
 		  <SubType>Code</SubType>
 		</Compile>
+		<Compile Update="Views\Curves\logger\UserLogCtrl.axaml.cs">
+		  <DependentUpon>LogCtrl.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
 	</ItemGroup>
 
 	<ItemGroup>

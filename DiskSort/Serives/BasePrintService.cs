@@ -2,7 +2,7 @@ using System.Text;
 using AppZC.MgnDu.Core.Models;
 using AppZC.MgnDu.Core.Services;
 using AppZC.MgnDu.Core.Tools.TextTemplate;
-using AutoTF;
+using DiskSortMachine.APP.BartenderPrint;
 using DiskSortMachine.APP.HttpDemo.response;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
@@ -53,13 +53,17 @@ public abstract class BasePrintService : IDisposable
     /// </summary>
     public string? Barcode { get; protected set; } = string.Empty;
     
+    private readonly AppLogger _userLogger;
+    
     protected BasePrintService(
         AppLogger logger,
         KeyValueStorage keyValueStorage,
         ModelSelectorViewModel modelSelectorViewModel,
         PrinterApp printer,
+        AppLogger userLogger,
         PrintRecipe? defaultPrintRecipe)
     {
+        _userLogger = userLogger;
         Printer = printer;
         _logger = logger;
         PrintFormula = defaultPrintRecipe;
@@ -407,7 +411,7 @@ public abstract class BasePrintService : IDisposable
         {
             return false;
         }
-
+        _userLogger.Debug($"{GetServiceName()}开始打标签");
         _logger.Debug($"{GetServiceName()}触发打标签");
         try
         {
@@ -415,14 +419,17 @@ public abstract class BasePrintService : IDisposable
             bool result = Printer.Print(out var printResult);
             if (result == false)
             {
+                _userLogger.Error($"{GetServiceName()}打码失败,原因={printResult}");
                 _logger.Error($"{GetServiceName()}打码失败,原因={printResult}");
                 return false;
             }
+            _userLogger.Debug($"{GetServiceName()}标签打印成功");
             _logger.Debug($"{GetServiceName()}标签打印成功");
         }
         catch (Exception e)
         {
             _logger.Error($"{GetServiceName()}打码失败！,原因={e.Message},\n异常堆栈:{e.StackTrace}");
+            _userLogger.Error($"{GetServiceName()}打码失败！,原因={e.Message}");
             return false;
         }
         return true;

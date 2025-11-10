@@ -15,6 +15,7 @@ using DiskSortMachine.APP.Models.Plc;
 using DiskSortMachine.APP.Serives;
 using DiskSortMachine.APP.UIInterface;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
+using DiskSortMachine.APP.Views.Curves.logger;
 using DiskSortMachine.APP.Views.Dialogs;
 using DiskSortMachine.APP.Views.Query;
 using DiskSortMachine.APP.Views.UserCtrl;
@@ -43,6 +44,9 @@ public partial class MesModeViewModel : BaseModeViewModel
     
     [ObservableProperty]
     private ScanInputViewModel _diskCodeConfirmViewModel;
+    
+    [ObservableProperty]
+    private UserLogViewModel _userLogViewModel;
 
     [ObservableProperty]
     private bool _isOpCheckSuccess = false;
@@ -83,6 +87,8 @@ public partial class MesModeViewModel : BaseModeViewModel
     private readonly PnDbService _pnDbService;
     private readonly FormulaService<Formula> _formulaService;
     
+    private readonly AppLogger _userLogger;
+    
     #endregion
     public MesModeViewModel()
     {
@@ -105,10 +111,14 @@ public partial class MesModeViewModel : BaseModeViewModel
         MesMaterialSplitService mesService,
         PnDbService pnDbService,
         PnAddViewModel  pnAddViewModel,
-        FormulaService<Formula> formulaService
+        FormulaService<Formula> formulaService,
+        UserLogViewModel userLogViewModel,
+        [Inject(Name = Global.UserLogName)] AppLogger userLogger
     ) : base(logger, logViewModel, modelSelectorViewModel, deviceStateViewModel, 
              plcService, sortDeviceService, subPrintService, masterPrintService, productService, dbClient)
     {
+        _userLogger = userLogger;
+        UserLogViewModel = userLogViewModel;
         DiskCodeConfirmViewModel = diskInputConfirmViewModel;
         _formulaService = formulaService;
         _addViewModel = pnAddViewModel;
@@ -121,6 +131,7 @@ public partial class MesModeViewModel : BaseModeViewModel
         IsMesMode = true;
         #endregion
         
+        _userLogger.Debug("启动程序");
         DiskCodeInputViewModel = diskInputViewModel;
         DiskCodeInputViewModel.WaterMark = "请扫码母盘码";
         DiskCodeInputViewModel.OnInputBarcodeFinish += InputSelectorViewModelOnOnInputBarcodeFinish;
@@ -372,11 +383,13 @@ public partial class MesModeViewModel : BaseModeViewModel
             {
                 IsOpCheckSuccess = false;
                 await MessageDialogExtensions.ShowErrorAsync($"工号:[{userCode}] 验证失败,{result.Message}");
+               _userLogger.Error($"工号:[{userCode}] 验证失败,{result.Message}");
                 return;
             }
             CheckOKUser = userCode;
             IsOpCheckSuccess = true;
             UserNoInputViewModel.IsError = false;
+            _userLogger.Info($"工号:[{userCode}] 验证成功");
         }
         catch (Exception e)
         {
@@ -394,11 +407,12 @@ public partial class MesModeViewModel : BaseModeViewModel
         try
         {
             _logger.Info($"收到子盘作业完成（MES模式）");
-            
+            _userLogger.Info($"收到子盘作业完成（MES模式）");
             // 根据子标签打印获取新母盘标签
             var newMasterResult = await mesService.GetMasterLabelAsync(CurMasterCode, CheckOKUser, CurSubCode);
             if (newMasterResult.IsError())
             {
+                _userLogger.Error("获取新母盘标签异常:" + newMasterResult.Message);
                 _logger.Error("获取新母盘标签异常:" + newMasterResult.Message);
                 return;
             }
@@ -407,6 +421,7 @@ public partial class MesModeViewModel : BaseModeViewModel
             if (NewMasterPrints == null || NewMasterPrints.Count == 0)
             {
                 NewMasterCode = "";
+                _userLogger.Error("获取新母盘标签为空");
                 _logger.Error("获取新母盘标签为空");
                 return;
             }
@@ -415,6 +430,7 @@ public partial class MesModeViewModel : BaseModeViewModel
             
             if (subInfo==null)
             {
+                _userLogger.Error("Mes未返回子盘信息");
                 await MessageDialogExtensions.ShowErrorAsync($"Mes未返回子盘信息");
                 return;
             }
@@ -423,10 +439,10 @@ public partial class MesModeViewModel : BaseModeViewModel
             _logger.Info("mes返回新母盘信息:\n{}",subInfo);
             if (masterInfo==null)
             {
+                _userLogger.Error("Mes未返回新母盘信息");
                 await MessageDialogExtensions.ShowErrorAsync($"Mes未返回新母盘信息");
                 return;
             }
-            
             
             //MasterPrint();
             var mesValue = subInfo?.QtyValue ?? 0;
@@ -436,6 +452,7 @@ public partial class MesModeViewModel : BaseModeViewModel
             if (mesValue != count)
             {
                 _logger.Error($"Mes需求:[{mesValue}] !=实际完成:[{count}]!");
+                _userLogger.Warn($"Mes需求:[{mesValue}] !=实际完成:[{count}]!");
             }
             // 处理子盘数据（公共逻辑）
             SubDiskData data = ParseSubDiskData(subInfo);
@@ -455,6 +472,7 @@ public partial class MesModeViewModel : BaseModeViewModel
         catch (Exception e)
         {
             _logger.Error($"MES模式子盘完成处理异常:{e.Message},\n异常堆栈:{e.StackTrace}");
+            _userLogger.Error($"MES模式子盘完成处理异常:{e.Message}");
         }
     }
     
@@ -527,6 +545,7 @@ public partial class MesModeViewModel : BaseModeViewModel
     private void TestFinish()
     {
         _logger?.Info($"手动模拟分盘完成");
+        _userLogger?.Info($"手动模拟分盘完成");
         SortDeviceServiceOnOnSubFinished();
     }
 
@@ -585,6 +604,7 @@ public partial class MesModeViewModel : BaseModeViewModel
             bool result = await ChangePartNo(true);
             if (result == false)
             {
+                _userLogger?.Error($"型号切换失败");
                 return;
             }
             await plcService.WriteAllowStartAsync();//写允许启动信号
@@ -616,7 +636,7 @@ public partial class MesModeViewModel : BaseModeViewModel
             
             await plcService.WriteFloatAsync(PlcFormulaAddr.TotalLength, totalLength);
             await plcService.WriteFloatAsync(PlcFormulaAddr.TotalHoles, totalHoles);
-            
+            _userLogger.Info($"下发任务: 总个数:[{QuantityCount}] 总长度:[{totalLength:F2}] 总孔数:[{totalHoles:F2}]");
             _logger.Info($"下发任务: 总个数:[{QuantityCount}] 总长度:[{totalLength:F2}] 总孔数:[{totalHoles:F2}]");
         }
         catch (Exception e)

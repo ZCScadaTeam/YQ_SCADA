@@ -8,6 +8,7 @@
              xmlns:cus="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
              xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
              xmlns:userCtrl="clr-namespace:DiskSortMachine.APP.Views.UserCtrl"
+             xmlns:logger="clr-namespace:DiskSortMachine.APP.Views.Curves.logger"
              x:DataType="aaMain:MesModeViewModel"
              x:Name="AutoTestMainCtrl"
              x:Class="DiskSortMachine.APP.Views.AA_Main.MesModeView">
@@ -237,11 +238,19 @@
 				</StackPanel>
 			</Border>
 
-			<!-- 数据表格 - 支持列宽拖动，占用更多空间 -->
+					<!-- 运行Log - 支持列宽拖动，占用更多空间 -->
 			<Border Classes="card" Padding="10" VerticalAlignment="Stretch">
 									<StackPanel Spacing="8">
-						<TextBlock Text="子盘数据" Classes="sectionTitle" />
+						<TextBlock Text="运行信息" Classes="sectionTitle" />
 						<!--<Button Content="测试补打命令" Command="{Binding RePrintCommand}" CommandParameter="{Binding SubDataList[0]}" Margin="0,0,0,5" />-->
+						<logger:UserLogCtrl  DataContext="{Binding UserLogViewModel}"/>
+				</StackPanel>
+			</Border>
+			<!-- 数据表格 - 支持列宽拖动，占用更多空间 -->
+			<!--<Border Classes="card" Padding="10" VerticalAlignment="Stretch">
+									<StackPanel Spacing="8">
+						<TextBlock Text="子盘数据" Classes="sectionTitle" />
+						~1~<Button Content="测试补打命令" Command="{Binding RePrintCommand}" CommandParameter="{Binding SubDataList[0]}" Margin="0,0,0,5" />@1@
 						<DataGrid Height="300" AutoGenerateColumns="False"
 					          ItemsSource="{Binding SubDataList}"
 						          CanUserResizeColumns="True"
@@ -283,7 +292,7 @@
 						</DataGrid.Columns>
 					</DataGrid>
 				</StackPanel>
-			</Border>
+			</Border>-->
 		</StackPanel>
 	</ScrollViewer>
 </UserControl>

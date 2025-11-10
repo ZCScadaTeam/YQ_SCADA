@@ -76,6 +76,7 @@ public partial class SortDeviceService : OpStationServiceBase
 	
 	private readonly AlarmService _alarmService;
 	
+	private readonly AppLogger _userLogger;
 	
 	public void SetViewModel(AA_Main_AutoTestViewModel vm)
 	{
@@ -93,8 +94,10 @@ public partial class SortDeviceService : OpStationServiceBase
 		SubPrintService  subPrintService,
 		InputSelectorViewModel inputSelectorViewModel,
 		AlarmService  alarmService,
+		[Inject(Name = Global.UserLogName)] AppLogger userLogger,
 		AppConfig appConfig) : base(logger)
 	{
+		_userLogger = userLogger;
 		_alarmService = alarmService;
 		_logger = logger;
 		CurFormula = modelSelectorViewModel.Selectedformula;
@@ -167,6 +170,7 @@ public partial class SortDeviceService : OpStationServiceBase
 							//表示有报警新增
 							string alarmInfo = PlcAddress.AlarmMap[i + 1]; //具体的报警信息
 							alarmList.Add(alarmInfo);
+							_userLogger.Error("设备报警:"+alarmInfo);
 						}
 						lastAlarmArray[i] = result[i];
 					} 

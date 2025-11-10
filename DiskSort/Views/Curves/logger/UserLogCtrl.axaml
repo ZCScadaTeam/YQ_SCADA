@@ -1,0 +1,40 @@
+
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
+             xmlns:logger="clr-namespace:DiskSortMachine.APP.Views.Curves.logger"
+             x:DataType="logger:UserLogViewModel"
+             x:CompileBindings="True"
+             x:Class="DiskSortMachine.APP.Views.Curves.logger.UserLogCtrl">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 控制区 -->
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="8" Spacing="8">
+            <Button Content="清空日志" Command="{Binding ClearCommand}" />
+            <TextBlock Text="搜索：" VerticalAlignment="Center"/>
+            <TextBox Width="200" Text="{Binding SearchText, Mode=TwoWay}" />
+        </StackPanel>
+
+        <!-- 日志显示区 -->
+        <ScrollViewer x:Name="LogScrollViewer" Grid.Row="1" VerticalScrollBarVisibility="Visible" Margin="8">
+            <ItemsControl ItemsSource="{Binding LogItems}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:LogItem">
+                        <Border Margin="2" Padding="4">
+                            <TextBlock Text="{Binding FormattedMessage}"
+                                       Foreground="{Binding LevelColor}"
+                                       FontSize="15"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

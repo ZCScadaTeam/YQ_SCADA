@@ -5,7 +5,7 @@ using INET.Tools;
 using ZC.IOC;
 using Image = System.Drawing.Image;
 
-namespace AutoTF
+namespace DiskSortMachine.APP.BartenderPrint
 {
     /// <summary>
     /// 使用BarTender软件控制打标机/打印机

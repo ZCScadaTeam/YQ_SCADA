@@ -1,6 +1,6 @@
 using AppZC.MgnDu.Core.Models;
 using AppZC.MgnDu.Core.Services;
-using AutoTF;
+using DiskSortMachine.APP.BartenderPrint;
 using DiskSortMachine.APP.HttpDemo.response;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
@@ -20,8 +20,9 @@ public class SubPrintService : BasePrintService
 		[Inject(Name = "@子盘打印服务")] AppLogger logger,
 		KeyValueStorage keyValueStorage,
 		ModelSelectorViewModel modelSelectorViewModel,
-		[Inject(SpecialName = "子盘打印机")] PrinterApp printer
-	) : base(logger, keyValueStorage, modelSelectorViewModel, printer, Global.CurSubPrintRecipe)
+		[Inject(SpecialName = "子盘打印机")] PrinterApp printer,
+		[Inject(Name = Global.UserLogName)] AppLogger userLogger
+	) : base(logger, keyValueStorage, modelSelectorViewModel, printer, userLogger,Global.CurSubPrintRecipe)
 	{
 	}
 	

@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:userCtrl="clr-namespace:DiskSortMachine.APP.Views.UserCtrl"
              xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             xmlns:logger="clr-namespace:DiskSortMachine.APP.Views.Curves.logger"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="450"
              x:DataType="aaMain:MesModeViewModel"
              x:Name="MesModeCtrl"
@@ -68,50 +69,11 @@
 			</StackPanel>
 		</Border>
 
-		<!-- 数据表格 - 支持列宽拖动，占用更多空间 -->
 		<Border Classes="card" Padding="10" VerticalAlignment="Stretch">
 			<StackPanel Spacing="8">
-				<TextBlock Text="子盘数据" Classes="sectionTitle" />
-				<DataGrid Height="300" AutoGenerateColumns="False"
-				          ItemsSource="{Binding SubDataList}"
-					          CanUserResizeColumns="True"
-					          CanUserReorderColumns="True"
-					          Classes="gridBase">
-					<DataGrid.Styles>
-						<Style Selector="DataGridColumnHeader">
-							<Setter Property="Background" Value="#F0F3F7" />
-							<Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-							<Setter Property="FontWeight" Value="SemiBold" />
-						</Style>
-						<Style Selector="DataGridRow:selected">
-							<Setter Property="Background" Value="#E3F2FD" />
-						</Style>
-					</DataGrid.Styles>
-					<DataGrid.Columns>
-						<DataGridTemplateColumn Header="操作" Width="80" CanUserResize="True">
-							<DataGridTemplateColumn.CellTemplate>
-								<DataTemplate>
-									<Button Content="补打" Command="{Binding DataContext.RePrintCommand, ElementName=MesModeCtrl}"
-									        CommandParameter="{Binding}" Width="60" Height="25" />
-								</DataTemplate>
-							</DataGridTemplateColumn.CellTemplate>
-						</DataGridTemplateColumn>
-
-						<DataGridTextColumn Header="完成时间" Binding="{Binding FinishDate,StringFormat=HH:mm:ss}" Width="100"
-						                    CanUserResize="True" />
-						<DataGridTextColumn Header="PN" Binding="{Binding PN}" Width="100" CanUserResize="True" />
-						<DataGridTextColumn Header="D/C" Binding="{Binding DC}" Width="120" CanUserResize="True" />
-						<DataGridTextColumn Header="QTY" Binding="{Binding QTY}" Width="80" CanUserResize="True" />
-						<DataGridTextColumn Header="V/C" Binding="{Binding VC}" Width="80" CanUserResize="True" />
-						<DataGridTextColumn Header="P.O" Binding="{Binding Po}" Width="100" CanUserResize="True" />
-						<DataGridTextColumn Header="Lot" Binding="{Binding LotNo}" Width="120" CanUserResize="True" />
-						<DataGridTextColumn Header="ID" Binding="{Binding CodeId}" Width="100" CanUserResize="True" />
-						<DataGridTextColumn Header="X:Type" Binding="{Binding Type}" Width="80" CanUserResize="True" />
-						<DataGridTextColumn Header="X:Qty" Binding="{Binding X_qTY}" Width="80" CanUserResize="True" />
-						<DataGridTextColumn Header="X:Cavity" Binding="{Binding Cavity}" Width="80" CanUserResize="True" />
-						<DataGridTextColumn Header="X:Bin" Binding="{Binding Bin}" Width="80" CanUserResize="True" />
-					</DataGrid.Columns>
-				</DataGrid>
+				<TextBlock Text="运行信息" Classes="sectionTitle" />
+				<!--<Button Content="测试补打命令" Command="{Binding RePrintCommand}" CommandParameter="{Binding SubDataList[0]}" Margin="0,0,0,5" />-->
+				<logger:UserLogCtrl  DataContext="{Binding UserLogViewModel}"/>
 			</StackPanel>
 		</Border>
 	</StackPanel>

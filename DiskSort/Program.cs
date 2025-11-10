@@ -6,10 +6,10 @@ using AppZC.MgnDu.Core.Devices;
 using AppZC.MgnDu.Core.Extensions;
 using AppZC.MgnDu.Core.Models.Cfg;
 using AppZC.MgnDu.Core.Services;
-using AutoTF;
 using Avalonia;
 using Avalonia.Controls;
 using DiskSortMachine.APP;
+using DiskSortMachine.APP.BartenderPrint;
 using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Extensions;
 using DiskSortMachine.APP.HttpDemo;
@@ -25,6 +25,7 @@ using DiskSortMachine.APP.Views;
 using DiskSortMachine.APP.Views.AA_Main;
 using DiskSortMachine.APP.Views.Curves;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
+using DiskSortMachine.APP.Views.Curves.logger;
 using DiskSortMachine.APP.Views.Query;
 using DiskSortMachine.APP.Views.SystemConfig;
 using DiskSortMachine.APP.Views.UserCtrl;
@@ -101,6 +102,7 @@ AddView<DataRecordQueryPage, DataRecordViewModel>();
 AddView<PnQueryPage, PnViewModel>();
 AddView<PnAddDialog, PnAddViewModel>();
 AddView<LogCtrl, LogViewModel>();
+AddView<UserLogCtrl, UserLogViewModel>();
 //AddView<MesModeView, MesModeViewModel>();
 
 // 统一模式视图注册
