@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="450"
+             x:DataType="aaMain:UnifiedModeViewModel"
+             x:Class="DiskSortMachine.APP.Views.AA_Main.UnifiedModeView">
+	<UserControl.Resources>
+		<!-- Theme Brushes -->
+		<SolidColorBrush x:Key="Brush.Surface" Color="#F4F6F8" />
+		<SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF" />
+		<SolidColorBrush x:Key="Brush.Primary" Color="#1976D2" />
+		<SolidColorBrush x:Key="Brush.Border" Color="#DFE3E8" />
+		<SolidColorBrush x:Key="Brush.Text" Color="#263238" />
+	</UserControl.Resources>
+	<UserControl.Styles>
+		<!-- TabControl 样式 -->
+		<Style Selector="TabItem">
+			<Setter Property="Padding" Value="16,10" />
+			<Setter Property="FontSize" Value="15" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+			<Setter Property="Background" Value="Transparent" />
+		</Style>
+		<Style Selector="TabItem:selected">
+			<Setter Property="Foreground" Value="{StaticResource Brush.Primary}" />
+			<Setter Property="FontWeight" Value="Bold" />
+			<Setter Property="Background" Value="#E3F2FD" />
+		</Style>
+		<Style Selector="TabItem:pointerover">
+			<Setter Property="Background" Value="#F5F5F5" />
+		</Style>
+		<Style Selector="TabItem:selected:pointerover">
+			<Setter Property="Background" Value="#BBDEFB" />
+		</Style>
+	</UserControl.Styles>
+	<Design.DataContext>
+		<aaMain:UnifiedModeViewModel></aaMain:UnifiedModeViewModel>
+	</Design.DataContext>
+
+	<ScrollViewer Padding="10" Background="{StaticResource Brush.Surface}">
+		<StackPanel Spacing="10">
+			<!-- 公共控制面板 -->
+			<aaMain:SharedControlPanel x:Name="SharedPanel" 
+			                            DataContext="{Binding CurrentViewModel}" />
+
+			<!-- Tab 切换区域 -->
+			<TabControl x:Name="ModeTabControl">
+				<TabItem Header="MES模式">
+					<aaMain:MesModeContent DataContext="{Binding MesModeViewModel}" />
+				</TabItem>
+				<TabItem Header="手动模式">
+					<aaMain:ManualModeContent DataContext="{Binding ManualModeViewModel}" />
+				</TabItem>
+			</TabControl>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>
+
