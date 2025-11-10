@@ -438,11 +438,10 @@ public abstract class BasePrintService : IDisposable
         Printer.ChangeParams("datecode", data.DateCode);
         Printer.ChangeParams("expdatecode", data.ExpDateCode);
         Printer.ChangeParams("qty", data.Qty);
-        Printer.ChangeParams("S06", data.LotNo);
+        Printer.ChangeParams("lotno", data.LotNo);
         Printer.ChangeParams("vc", data.VC);
-        Printer.ChangeParams("lotNo", data.LotNo);
         Printer.ChangeParams("lot", data.Lot);
-        Printer.ChangeParams("reelNo", data.ReelNo);
+        Printer.ChangeParams("reelno", data.ReelNo);
         Printer.ChangeParams("bincode", data.BinCode);
         Printer.ChangeParams("xout", data.Xout);
         Printer.ChangeParams("msd", data.MSD);

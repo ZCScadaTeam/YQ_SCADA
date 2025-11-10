@@ -213,9 +213,17 @@ public partial class MesModeViewModel : BaseModeViewModel
                         await MessageDialogExtensions.ShowErrorAsync($"Mes未返回子盘信息");
                         return;
                     }
+
+                    var subInfo = SubPrints.FirstOrDefault();
+                    logger.Info("mes返回子盘信息:\n{}",subInfo);
+                    if (subInfo==null)
+                    {
+                        await MessageDialogExtensions.ShowErrorAsync($"Mes未返回子盘信息");
+                        return;
+                    }
                     NewMasterCode = "";
-                    QuantityCount = (short)SubPrints?.FirstOrDefault()?.QtyValue;
-                    CurSubCode = SubPrints?.FirstOrDefault()?.Total;
+                    QuantityCount = (short)subInfo.QtyValue;
+                    CurSubCode = subInfo?.Total;
                     //有了子标签和母标签，可以缓存子标签
                     CurMasterCode = code;
                   // 116S00021-A2|20241007|4994|0001003482||TPA2441000JL|116S00021-A2241111001852JX|||||1
@@ -402,23 +410,26 @@ public partial class MesModeViewModel : BaseModeViewModel
                 _logger.Error("获取新母盘标签为空");
                 return;
             }
-
-            var subPrintInfo = SubPrints?.FirstOrDefault();
-            if (subPrintInfo == null)
+            var subInfo = SubPrints.FirstOrDefault();
+            _logger.Info("mes子盘信息:\n{}",subInfo);
+            
+            if (subInfo==null)
             {
-                _logger.Error($"获取子盘标签数据异常");
-                return;
-            }
-
-            var masterInfo = NewMasterPrints.FirstOrDefault();
-            if (masterInfo == null)
-            {
-                _logger.Error($"获取新母盘标签数据异常");
+                await MessageDialogExtensions.ShowErrorAsync($"Mes未返回子盘信息");
                 return;
             }
             
+            var masterInfo = NewMasterPrints.FirstOrDefault();
+            _logger.Info("mes返回新母盘信息:\n{}",subInfo);
+            if (masterInfo==null)
+            {
+                await MessageDialogExtensions.ShowErrorAsync($"Mes未返回新母盘信息");
+                return;
+            }
+            
+            
             //MasterPrint();
-            var mesValue = subPrintInfo?.QtyValue ?? 0;
+            var mesValue = subInfo?.QtyValue ?? 0;
            
             // 读取完成数量，计算
             short count = (short)Math.Round(plcService.Data.CurFinishCount);
@@ -427,11 +438,11 @@ public partial class MesModeViewModel : BaseModeViewModel
                 _logger.Error($"Mes需求:[{mesValue}] !=实际完成:[{count}]!");
             }
             // 处理子盘数据（公共逻辑）
-            SubDiskData data = ParseSubDiskData(subPrintInfo);
+            SubDiskData data = ParseSubDiskData(subInfo);
             ProcessSubDiskData(data);
             
             // 调用自定义处理（打印和保存）
-            await PrintAndSave(subPrintInfo,masterInfo);
+            await PrintAndSave(subInfo,masterInfo);
             
             // MES模式特有：上报完成数据给Mes
             //TODO 先屏蔽完成
