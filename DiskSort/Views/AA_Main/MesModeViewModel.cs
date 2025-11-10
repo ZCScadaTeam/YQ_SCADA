@@ -26,81 +26,14 @@ using ZC.IOC;
 
 namespace DiskSortMachine.APP.Views.AA_Main;
 
-public partial class MesModeViewModel : ViewModelBase,IAutoTestUiUpdater
+/// <summary>
+/// MES模式 ViewModel
+/// </summary>
+public partial class MesModeViewModel : BaseModeViewModel
 {
-    #region 界面数据绑定
-
-
+    #region MES模式特有的界面数据绑定
+    
     private PnAddViewModel _addViewModel;
-    
-    [ObservableProperty]
-    private DeviceStateViewModel _curDeviceStateViewModel;
-    
-    [ObservableProperty]
-    private LogViewModel _logViewModel;
-
-    [ObservableProperty]
-    private short quantityCount;
-
-
-    [ObservableProperty]
-    private int _curFinishCount=0;
-    
-    //大盘码内容
-    // 604-46919-A|20250730|3000|1008765|4502424557|MMAA|604-46919-A20250730000040|NA|NA|NA||MSD1
-    
-    [ObservableProperty]
-    private string barcodeInput = string.Empty;
-
-    [ObservableProperty]
-    private string _pN = string.Empty;
-
-    [ObservableProperty]
-    private string _dC = string.Empty;
-
-    [ObservableProperty]
-    private short _qTY = 0;
-
-    [ObservableProperty]
-    private string _vC = string.Empty;
-
-    [ObservableProperty]
-    private string _po = string.Empty;
-
-    [ObservableProperty]
-    private string _lotNo = string.Empty;
-
-    [ObservableProperty]
-    private string _codeId = string.Empty;
-    
-    [ObservableProperty]
-    private string _mSD = string.Empty;
-    
-    [ObservableProperty]
-    private string _type= string.Empty;
-    
-    [ObservableProperty]
-    private short x_qTY =0;
-    
-    [ObservableProperty]
-    private string _cavity = string.Empty;
-    
-    [ObservableProperty]
-    private string _bin = string.Empty;
-    
-    [ObservableProperty]
-    private string _mPN = string.Empty;
-    
-    [ObservableProperty]
-    private MasterDiskData _curMasterDiskData= new MasterDiskData();
-    
-    [ObservableProperty]
-    private ObservableCollection<MasterDiskData> masterDataList ;
-
-    [ObservableProperty] private ObservableCollection<SubDiskData> subDataList = new();
-    
-    /*[ObservableProperty]
-    private InputSelectorViewModel _inputSelectorViewModel;*/
     
     [ObservableProperty]
     private ScanInputViewModel _userNoInputViewModel;
@@ -109,78 +42,50 @@ public partial class MesModeViewModel : ViewModelBase,IAutoTestUiUpdater
     private ScanInputViewModel _diskCodeInputViewModel;
 
     [ObservableProperty]
-    private ModelSelectorViewModel _modelSelectorViewModel;
-
-    [ObservableProperty]
-    private bool isScanCheckOK = false;
-
-    [ObservableProperty]
-    private bool isNeedRecycle = false;
-    #endregion
-    public AutoTestUiProxy UiProxy { get; }
-    
-    [ObservableProperty]
     private bool _isOpCheckSuccess = false;
     
-    public string CheckOKUser{get;set;}//缓存当前检查OK的用户名
-    
+    public string CheckOKUser { get; set; } // 缓存当前检查OK的用户名
     
     /// <summary>
     /// 当前扫码的母标签
     /// </summary>
-    public string CurMasterCode{get;set;}
-    
+    public string CurMasterCode { get; set; }
     
     /// <summary>
     /// 新母盘标签
     /// </summary>
-    public string NewMasterCode{get;set;}
+    public string NewMasterCode { get; set; }
     
+    // 子标签
+    public string? CurSubCode { get; set; }
     
-    //子标签
-    public string? CurSubCode{get;set;}
-    
-    
-    #region  服务注入
-
-    private readonly MesMaterialSplitService mesService;
-    private readonly MainPlcService plcService;
-    private readonly SortDeviceService _sortDeviceService;
-    private readonly SubPrintService  _subPrintService;
-    
-    private readonly MasterPrintService _masterPrintService;
-    
-    private readonly ProductService   _productService;
-    
-    private readonly ISqlSugarClient _dbClient;
-
-    private readonly AppLogger _logger;
-    
-    private readonly PnDbService _pnDbService;
-    
-    [ObservableProperty] private Formula curFormula;
-
-
     /// <summary>
     /// 子盘信息
     /// </summary>
-    public List<PrintConfigDto> SubPrints{get;set;}
+    public List<PrintConfigDto> SubPrints { get; set; }
     
     /// <summary>
     /// 新母盘信息
     /// </summary>
-    public List<PrintConfigDto> NewMasterPrints{get;set;}
+    public List<PrintConfigDto> NewMasterPrints { get; set; }
+    
+    #endregion
+    
+    #region MES模式特有的服务注入
+    
+    private readonly MesMaterialSplitService mesService;
+    private readonly PnDbService _pnDbService;
+    private readonly FormulaService<Formula> _formulaService;
     
     #endregion
     public MesModeViewModel()
     {
-        
     }
     
     public MesModeViewModel(
        [Inject(Name = "主界面")] AppLogger logger,
-       [Inject(SpecialName = "工号输入")]ScanInputViewModel scanInputViewModel,
-       [Inject(SpecialName = "母盘输入")]ScanInputViewModel diskInputViewModel,
+       [Inject(SpecialName = "工号输入")] ScanInputViewModel scanInputViewModel,
+       [Inject(SpecialName = "母盘输入")] ScanInputViewModel diskInputViewModel,
         LogViewModel logViewModel,
         ModelSelectorViewModel modelSelectorViewModel,
         DeviceStateViewModel deviceStateViewModel,
@@ -192,32 +97,24 @@ public partial class MesModeViewModel : ViewModelBase,IAutoTestUiUpdater
         ISqlSugarClient dbClient,
         MesMaterialSplitService mesService,
         PnDbService pnDbService,
-        PnAddViewModel  pnAddViewModel
-    )
+        PnAddViewModel  pnAddViewModel,
+        FormulaService<Formula> formulaService
+    ) : base(logger, logViewModel, modelSelectorViewModel, deviceStateViewModel, 
+             plcService, sortDeviceService, subPrintService, masterPrintService, productService, dbClient)
     {
+        _formulaService = formulaService;
         _addViewModel = pnAddViewModel;
         _pnDbService = pnDbService;
-        DiskCodeInputViewModel = diskInputViewModel;
-        
-        DiskCodeInputViewModel.WaterMark = "请扫码母盘码";
         this.mesService = mesService;
+        
+        DiskCodeInputViewModel = diskInputViewModel;
+        DiskCodeInputViewModel.WaterMark = "请扫码母盘码";
+        DiskCodeInputViewModel.OnInputBarcodeFinish += InputSelectorViewModelOnOnInputBarcodeFinish;
+        
         UserNoInputViewModel = scanInputViewModel;
         UserNoInputViewModel.WaterMark = "请扫描工号";
-        _logger=logger;
-        _dbClient = dbClient;
-        _productService = productService;
-        _sortDeviceService = sortDeviceService;
-        _masterPrintService = masterPrintService;
-        _subPrintService = subPrintService;
-        CurDeviceStateViewModel = deviceStateViewModel;
-        ModelSelectorViewModel = modelSelectorViewModel;
-        ModelSelectorViewModel.ModelChanged += ModelSelectorViewModelOnModelChanged;
-        ModelSelectorViewModel.SelectedModelUpdated += ModelSelectorViewModelOnSelectedModelUpdated;
-        CurFormula = ModelSelectorViewModel.Selectedformula;
-        //InputSelectorViewModel = inputSelectorViewModel;
-        DiskCodeInputViewModel.OnInputBarcodeFinish += InputSelectorViewModelOnOnInputBarcodeFinish;
         UserNoInputViewModel.OnInputBarcodeFinish += UserNoInputViewModelOnOnInputBarcodeFinish;
-       async void InputSelectorViewModelOnOnInputBarcodeFinish(string code)
+        async void InputSelectorViewModelOnOnInputBarcodeFinish(string code)
         {
             try
             {
@@ -255,8 +152,20 @@ public partial class MesModeViewModel : ViewModelBase,IAutoTestUiUpdater
                     }
                      //
                      var data = list.FirstOrDefault();//PN对赢的配方 找到那个配方
-                     
-                     if (CurFormula.WorkFormula.PnList.Count!=0 && CurFormula.WorkFormula.PnList.Contains(PN))
+                     if (data == null)
+                     {
+                         await MessageDialogExtensions.ShowErrorAsync($"料号配方查询失败!");
+                         return;
+                     }
+                     bool  isExist = _formulaService.FormulaNames.Contains(data.Formula);
+                     if (!isExist)
+                     {
+                         //切换料号
+                         await MessageDialogExtensions.ShowErrorAsync($"料号配方不存在!");
+                         return;
+                     }
+                     ModelSelectorViewModel.SelectedFormulaName = data.Formula;
+                     /*if (CurFormula.WorkFormula.PnList.Count!=0 && CurFormula.WorkFormula.PnList.Contains(PN))
                     {
                         //TODO 自动切换料号,查找配方数据库中有没有当前料号 有就添加 没有就提示新建 选择对应的料宽信息等
                         //1.料号匹配之后请求Mes获取子盘标签作业信息，开始进行作业，同时缓存子盘标签信息
@@ -269,7 +178,7 @@ public partial class MesModeViewModel : ViewModelBase,IAutoTestUiUpdater
                         //_logger.Warn($"料号不匹配\n当前:[{PN}]\n配方:[{CurFormula.WorkFormula.Pn}]");
                         //await MessageDialogExtensions.ShowErrorAsync($"料号不匹配\n当前:[{PN}]\n配方:[{CurFormula.WorkFormula.Pn}]");
                         return;
-                    }
+                    }*/
                     
                     //请求Mes获取标签信息
                     var result = await mesService.GetSubLabelsAsync(code,CheckOKUser);
@@ -286,12 +195,11 @@ public partial class MesModeViewModel : ViewModelBase,IAutoTestUiUpdater
                         await MessageDialogExtensions.ShowErrorAsync($"Mes未返回子盘信息");
                         return;
                     }
-
+                    NewMasterCode = "";
                     CurSubCode = SubPrints?.FirstOrDefault()?.Total;
                     //有了子标签和母标签，可以缓存子标签
                     CurMasterCode = code;
-                    CurSubCode = "";
-                    NewMasterCode = "";
+                  
                     //缓存当前子标签信息
                     DC= strings[1];
                     Int16.TryParse(strings[2] ,out var num) ;
@@ -367,12 +275,8 @@ public partial class MesModeViewModel : ViewModelBase,IAutoTestUiUpdater
                 MainWindow.ShowToast($"扫码解析异常:{e.Message}",NotificationType.Error);
             }
         }
-        this.plcService = plcService;
-        LogViewModel = logViewModel;
-       // _sortDeviceService.SetViewModel(this);
         _sortDeviceService.isCanWork = true;
-        _sortDeviceService.OnSubFinished  += SortDeviceServiceOnOnSubFinished;
-        _sortDeviceService.OnSubCountChanged += SortDeviceServiceOnOnSubCountChanged;
+        // 注意：事件订阅由 UnifiedModeViewModel 统一管理，不在这里订阅
     }
     
     /// <summary>
@@ -436,166 +340,82 @@ public partial class MesModeViewModel : ViewModelBase,IAutoTestUiUpdater
         }
     }
 
-    private void SortDeviceServiceOnOnSubCountChanged(int count)
-    {
-       CurFinishCount = count;
-    }
-
-    private async void  ModelSelectorViewModelOnSelectedModelUpdated(Formula obj)
-    {
-        try
-        {
-            await ChangePartNo();
-        }
-        catch (Exception e)
-        {
-            _logger.Error($"配方更新异常:[{e.Message}],\n异常堆栈:{e.StackTrace}");
-            MainWindow.ShowToast($"配方更新异常:[{e.Message}]",NotificationType.Error);
-        }
-    }
-
-    private async void SortDeviceServiceOnOnSubFinished()
+    #region 重写基类方法 - MES模式特有逻辑
+    
+    /// <summary>
+    /// 重写子盘作业完成处理，添加MES特有的逻辑（先获取MES数据，再处理）
+    /// </summary>
+    protected override async void SortDeviceServiceOnOnSubFinished()
     {
         try
         {
-            _logger.Info($"收到子盘作业完成");
-            //根据子标签打印获取新母盘标签,同时打印新母盘标签和子标签，完成后上传完成数据
-
-            var newMasterResult = await mesService.GetMasterLabelAsync(CurMasterCode,CheckOKUser,CurSubCode);
+            _logger.Info($"收到子盘作业完成（MES模式）");
+            
+            // 根据子标签打印获取新母盘标签
+            var newMasterResult = await mesService.GetMasterLabelAsync(CurMasterCode, CheckOKUser, CurSubCode);
             if (newMasterResult.IsError())
             {
-                //异常情况了，正常分完了 但是Mes返回异常
-                //需要特殊处理，补打两个标签 或者人工补打
-                _logger.Error("获取新母盘标签异常:"+newMasterResult.Message);
+                _logger.Error("获取新母盘标签异常:" + newMasterResult.Message);
                 return;
             }
          
-            NewMasterPrints =  newMasterResult.Value?.Result.PrintConfigs;
-            if (NewMasterPrints==null ||  NewMasterPrints.Count==0)
+            NewMasterPrints = newMasterResult.Value?.Result.PrintConfigs;
+            if (NewMasterPrints == null || NewMasterPrints.Count == 0)
             {
                 NewMasterCode = "";
                 _logger.Error("获取新母盘标签为空");
                 return;
             }
 
-            var subPrintInfo = SubPrints.FirstOrDefault();
+            var subPrintInfo = SubPrints?.FirstOrDefault();
+            if (subPrintInfo == null)
+            {
+                _logger.Error($"获取子盘标签数据异常");
+                return;
+            }
 
-            var mesValue = subPrintInfo.QtyValue;
+            var masterInfo = NewMasterPrints.FirstOrDefault();
+            if (masterInfo == null)
+            {
+                _logger.Error($"获取新母盘标签数据异常");
+                return;
+            }
+            
+            //MasterPrint();
+            var mesValue = subPrintInfo?.QtyValue ?? 0;
            
-            //读取完成数量，计算
-            short count =(short)Math.Round(plcService.Data.CurFinishCount);
-            if (mesValue!=count)
+            // 读取完成数量，计算
+            short count = (short)Math.Round(plcService.Data.CurFinishCount);
+            if (mesValue != count)
             {
                 _logger.Error($"Mes需求:[{mesValue}] !=实际完成:[{count}]!");
             }
-            var finishCount = mesValue;
-            var diskData = new SubDiskData();
-            diskData.PN = PN;
-            diskData.Bin = Bin;
-            diskData.Cavity = Cavity;
-            diskData.DC = DC;
-            diskData.FinishDate = DateTime.Now;
-            diskData.QTY = finishCount;
-            diskData.Po = Po;
-            diskData.LotNo = LotNo;
-            diskData.Type = Type;
-            diskData.Cavity = Cavity;
-            diskData.MSD = MSD;
-            diskData.MasterCode = CodeId;
-            diskData.VC = VC;
-            diskData.MPN = MPN;
-            diskData.UseDateStr =DateTime.Now.ToString("yyyyMMdd");
-            diskData.X_qTY = X_qTY;
-            //TODO 生成一个唯一ID;
-            if (_subPrintService.Barcode != null) diskData.CodeId = _subPrintService.Barcode;
-            string codeId = _subPrintService.GetCodeID(diskData);
-            if (string.IsNullOrEmpty(codeId))
-            {
-                
-            }
-            diskData.CodeId= codeId;
-            AddSubDataSafe(diskData);
-            short leftQty =(short)(CurMasterDiskData.QTY -diskData.QTY);
-            CurMasterDiskData.QTY =leftQty;
-            QTY = leftQty;
-            if (CurMasterDiskData.QTY<=0)
-            {
-                CurMasterDiskData.QTY = 0;
-                CurMasterDiskData.IsFinish = true;
-                CurMasterDiskData.FinishUseTime =DateTime.Now;
-            }
-            _subPrintService.IsNeedPrint=true;
-            _subPrintService.PrintByData(diskData);
-            await Task.Run((Func<Task?>)(async () =>
-            {
-                await _productService.SaveRecordAsync(diskData);
-                await _productService.SaveRecordAsync(CurMasterDiskData);
-            }));
-            await plcService.WriteMasterCountAsync( CurMasterDiskData.QTY);
             
-           // await SendCountAsync();//写入下一次允许开始
-           
-           //这一步可以改成是单独写 扫码旧母盘，子盘，新母盘然后自动上报Mes完成
-           var upResult = await mesService.CompleteJobAsync(CurMasterCode,CheckOKUser,CurSubCode,NewMasterCode);
-           if (upResult.IsError())
-           {
-               _logger.Error($"作业完成结果上传Mes异常:{upResult.Message}");
-               return;
-           }
+            // 使用MES返回的数量创建子盘数据
+            var diskData = CreateSubDiskData(mesValue);
+            
+            // 处理子盘数据（公共逻辑）
+            ProcessSubDiskData(diskData);
+            
+            // 调用自定义处理（打印和保存）
+            await PrintAndSave(subPrintInfo,masterInfo);
+            
+            // MES模式特有：上报完成数据给Mes
+            //TODO 先屏蔽完成
+            /*var upResult = await mesService.CompleteJobAsync(CurMasterCode, CheckOKUser, CurSubCode, NewMasterCode);
+            if (upResult.IsError())
+            {
+                _logger.Error($"作业完成结果上传Mes异常:{upResult.Message}");
+            }*/
         }
         catch (Exception e)
         {
-            _logger.Error($"处理子盘作业完成异常:{e.Message},\n异常堆栈:{e.StackTrace}");
+            _logger.Error($"MES模式子盘完成处理异常:{e.Message},\n异常堆栈:{e.StackTrace}");
         }
-    }
-
-    private async void ModelSelectorViewModelOnModelChanged(Formula formula)
-    {
-        CurFormula = formula;
-        await ChangePartNo();
     }
     
-    public void AddSubDataSafe(SubDiskData item)
-    {
-        Dispatcher.UIThread.Post(() => SubDataList.Insert(0,item));
-    }
+    #endregion
     
-    public void ClearSubDataSafe()
-    {
-        Dispatcher.UIThread.Post(() => SubDataList.Clear());
-    }
-
-    private async Task<bool> ChangePartNo()
-    {
-        try
-        {
-            if (CurFormula==null)
-            {
-                MainWindow.ShowToast($"型号数据为空",NotificationType.Error);
-                return false; 
-            }
-            if (true)
-            {
-                await plcService.WritePartNoAsync(CurFormula.PlcPartNo);
-                //写入工艺配方参数
-                float[] arr = new float[5];
-                arr[0] = CurFormula.WorkFormula.LiaoKuan;
-                arr[1] = CurFormula.WorkFormula.KongJu;
-                arr[2] = CurFormula.WorkFormula.KongShu;
-                arr[3] = CurFormula.WorkFormula.KeShu;
-                arr[4] = CurFormula.WorkFormula.HouDu;
-                await plcService.WriteWorkParamArrAsync(PlcFormulaAddr.LiaoKuan,arr);
-                MainWindow.ShowToast($"参数下发成功:[{CurFormula.PlcPartNo}]");
-            }
-            return true;
-        }
-        catch (Exception e)
-        {
-            _logger.Error($"型号切换异常:[{e.Message}],\n异常堆栈:{e.StackTrace}");
-            MainWindow.ShowToast($"型号切换异常:[{e.Message}]",NotificationType.Error);
-            return false;
-        }
-    }
 
     [RelayCommand]
     private void CopyTestBarcode()
@@ -603,7 +423,7 @@ public partial class MesModeViewModel : ViewModelBase,IAutoTestUiUpdater
         DiskCodeInputViewModel.InputText = "604-46919-A|20250730|3000|1008765|4502424557|MMAA|604-46919-A20250730000040|NA|NA|NA||MSD1";
     }
 
-    [RelayCommand]
+    /*[RelayCommand]
     private void MasterPrint()
     {
         if (DiskCodeInputViewModel.IsError || DiskCodeInputViewModel.Barcode=="")
@@ -632,7 +452,7 @@ public partial class MesModeViewModel : ViewModelBase,IAutoTestUiUpdater
             CurMasterDiskData.Type = Type;
             CurMasterDiskData.VC = VC;
             CurMasterDiskData.X_qTY = X_qTY;
-            bool flag = _masterPrintService.PrintByData(CurMasterDiskData);
+            bool flag = _masterPrintService.PrintByMes(CurMasterDiskData);
             if (flag==false)
             {
                 MainWindow.ShowToast("母盘打印失败",NotificationType.Error);
@@ -642,7 +462,7 @@ public partial class MesModeViewModel : ViewModelBase,IAutoTestUiUpdater
                 MainWindow.ShowToast("母盘打印成功",NotificationType.Success);
             }
         }
-    }
+    }*/
     [RelayCommand]
     private void RePrint(SubDiskData  item)
     {

@@ -18,102 +18,15 @@ using ZC.IOC;
 
 namespace DiskSortMachine.APP.Views.AA_Main;
 
-public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
+/// <summary>
+/// 手动模式 ViewModel
+/// </summary>
+public partial class AutoTestViewModel : BaseModeViewModel
 {
-    #region 界面数据绑定
-    [ObservableProperty]
-    private DeviceStateViewModel _curDeviceStateViewModel;
-    
-    [ObservableProperty]
-    private LogViewModel _logViewModel;
-
-    [ObservableProperty]
-    private short quantityCount;
-
-
-    [ObservableProperty]
-    private int _curFinishCount=0;
-    
-    //大盘码内容
-    // 604-46919-A|20250730|3000|1008765|4502424557|MMAA|604-46919-A20250730000040|NA|NA|NA||MSD1
-    
-    [ObservableProperty]
-    private string barcodeInput = string.Empty;
-
-    [ObservableProperty]
-    private string _pN = string.Empty;
-
-    [ObservableProperty]
-    private string _dC = string.Empty;
-
-    [ObservableProperty]
-    private short _qTY = 0;
-
-    [ObservableProperty]
-    private string _vC = string.Empty;
-
-    [ObservableProperty]
-    private string _po = string.Empty;
-
-    [ObservableProperty]
-    private string _lotNo = string.Empty;
-
-    [ObservableProperty]
-    private string _codeId = string.Empty;
-    
-    [ObservableProperty]
-    private string _mSD = string.Empty;
-    
-    [ObservableProperty]
-    private string _type= string.Empty;
-    
-    [ObservableProperty]
-    private short x_qTY =0;
-    
-    [ObservableProperty]
-    private string _cavity = string.Empty;
-    
-    [ObservableProperty]
-    private string _bin = string.Empty;
-    
-    [ObservableProperty]
-    private string _mPN = string.Empty;
-    
-    [ObservableProperty]
-    private MasterDiskData _curMasterDiskData= new MasterDiskData();
-    
-    [ObservableProperty]
-    private ObservableCollection<MasterDiskData> masterDataList ;
-
-    [ObservableProperty] private ObservableCollection<SubDiskData> subDataList = new();
+    #region 手动模式特有的界面数据绑定
     
     [ObservableProperty]
     private InputSelectorViewModel _inputSelectorViewModel;
-
-    [ObservableProperty]
-    private ModelSelectorViewModel _modelSelectorViewModel;
-
-    [ObservableProperty]
-    private bool isScanCheckOK = false;
-
-    [ObservableProperty]
-    private bool isNeedRecycle = false;
-    #endregion
-    public AutoTestUiProxy UiProxy { get; }
-    #region  服务注入
-    private readonly MainPlcService plcService;
-    private readonly SortDeviceService _sortDeviceService;
-    private readonly SubPrintService  _subPrintService;
-    
-    private readonly MasterPrintService _masterPrintService;
-    
-    private readonly ProductService   _productService;
-    
-    private readonly ISqlSugarClient _dbClient;
-
-    private readonly AppLogger _logger;
-    
-    [ObservableProperty] private Formula curFormula;
     
     #endregion
     public AutoTestViewModel()
@@ -132,19 +45,9 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
         MasterPrintService masterPrintService,
         ProductService productService,
         ISqlSugarClient dbClient
-    )
+    ) : base(logger, logViewModel, modelSelectorViewModel, deviceStateViewModel, 
+             plcService, sortDeviceService, subPrintService, masterPrintService, productService, dbClient)
     {
-        _logger=logger;
-        _dbClient = dbClient;
-        _productService = productService;
-        _sortDeviceService = sortDeviceService;
-        _masterPrintService = masterPrintService;
-        _subPrintService = subPrintService;
-        CurDeviceStateViewModel = deviceStateViewModel;
-        ModelSelectorViewModel = modelSelectorViewModel;
-        ModelSelectorViewModel.ModelChanged += ModelSelectorViewModelOnModelChanged;
-        ModelSelectorViewModel.SelectedModelUpdated += ModelSelectorViewModelOnSelectedModelUpdated;
-        CurFormula = ModelSelectorViewModel.Selectedformula;
         InputSelectorViewModel = inputSelectorViewModel;
         InputSelectorViewModel.OnInputBarcodeFinish += InputSelectorViewModelOnOnInputBarcodeFinish;
      
@@ -243,137 +146,8 @@ public partial class AutoTestViewModel : ViewModelBase,IAutoTestUiUpdater
                 MainWindow.ShowToast($"扫码解析异常:{e.Message}",NotificationType.Error);
             }
         }
-        this.plcService = plcService;
-        LogViewModel = logViewModel;
         _sortDeviceService.isCanWork = true;
-        _sortDeviceService.OnSubFinished  += SortDeviceServiceOnOnSubFinished;
-        _sortDeviceService.OnSubCountChanged += SortDeviceServiceOnOnSubCountChanged;
-    }
-
-    private void SortDeviceServiceOnOnSubCountChanged(int count)
-    {
-       CurFinishCount = count;
-    }
-
-    private async void  ModelSelectorViewModelOnSelectedModelUpdated(Formula obj)
-    {
-        try
-        {
-            await ChangePartNo();
-        }
-        catch (Exception e)
-        {
-            _logger.Error($"配方更新异常:[{e.Message}],\n异常堆栈:{e.StackTrace}");
-            MainWindow.ShowToast($"配方更新异常:[{e.Message}]",NotificationType.Error);
-        }
-    }
-
-    private async void SortDeviceServiceOnOnSubFinished()
-    {
-        try
-        {
-            _logger.Info($"收到子盘作业完成");
-            //读取完成数量，计算
-            short count =(short)Math.Round(plcService.Data.CurFinishCount);
-            var finishCount = count;
-            var diskData = new SubDiskData();
-            diskData.PN = PN;
-            diskData.Bin = Bin;
-            diskData.Cavity = Cavity;
-            diskData.DC = DC;
-            diskData.FinishDate = DateTime.Now;
-            diskData.QTY = finishCount;
-            diskData.Po = Po;
-            diskData.LotNo = LotNo;
-            diskData.Type = Type;
-            diskData.Cavity = Cavity;
-            diskData.MSD = MSD;
-            diskData.MasterCode = CodeId;
-            diskData.VC = VC;
-            diskData.MPN = MPN;
-            diskData.UseDateStr =DateTime.Now.ToString("yyyyMMdd");
-            diskData.X_qTY = X_qTY;
-            //TODO 生成一个唯一ID;
-            if (_subPrintService.Barcode != null) diskData.CodeId = _subPrintService.Barcode;
-            string codeId = _subPrintService.GetCodeID(diskData);
-            if (string.IsNullOrEmpty(codeId))
-            {
-                
-            }
-            diskData.CodeId= codeId;
-            AddSubDataSafe(diskData);
-            short leftQty =(short)(CurMasterDiskData.QTY -diskData.QTY);
-            CurMasterDiskData.QTY =leftQty;
-            QTY = leftQty;
-            if (CurMasterDiskData.QTY<=0)
-            {
-                CurMasterDiskData.QTY = 0;
-                CurMasterDiskData.IsFinish = true;
-                CurMasterDiskData.FinishUseTime =DateTime.Now;
-            }
-            _subPrintService.IsNeedPrint=true;
-            _subPrintService.PrintByData(diskData);
-            await Task.Run((Func<Task?>)(async () =>
-            {
-                await _productService.SaveRecordAsync(diskData);
-                await _productService.SaveRecordAsync(CurMasterDiskData);
-            }));
-            await plcService.WriteMasterCountAsync( CurMasterDiskData.QTY);
-            
-           // await SendCountAsync();//写入下一次允许开始
-        }
-        catch (Exception e)
-        {
-            _logger.Error($"处理子盘作业完成异常:{e.Message},\n异常堆栈:{e.StackTrace}");
-        }
-    }
-
-    private async void ModelSelectorViewModelOnModelChanged(Formula formula)
-    {
-        CurFormula = formula;
-        await ChangePartNo();
-    }
-    
-    public void AddSubDataSafe(SubDiskData item)
-    {
-        Dispatcher.UIThread.Post(() => SubDataList.Insert(0,item));
-    }
-    
-    public void ClearSubDataSafe()
-    {
-        Dispatcher.UIThread.Post(() => SubDataList.Clear());
-    }
-
-    private async Task<bool> ChangePartNo()
-    {
-        try
-        {
-            if (CurFormula==null)
-            {
-                MainWindow.ShowToast($"型号数据为空",NotificationType.Error);
-                return false; 
-            }
-            if (true)
-            {
-                await plcService.WritePartNoAsync(CurFormula.PlcPartNo);
-                //写入工艺配方参数
-                float[] arr = new float[5];
-                arr[0] = CurFormula.WorkFormula.LiaoKuan;
-                arr[1] = CurFormula.WorkFormula.KongJu;
-                arr[2] = CurFormula.WorkFormula.KongShu;
-                arr[3] = CurFormula.WorkFormula.KeShu;
-                arr[4] = CurFormula.WorkFormula.HouDu;
-                await plcService.WriteWorkParamArrAsync(PlcFormulaAddr.LiaoKuan,arr);
-                MainWindow.ShowToast($"参数下发成功:[{CurFormula.PlcPartNo}]");
-            }
-            return true;
-        }
-        catch (Exception e)
-        {
-            _logger.Error($"型号切换异常:[{e.Message}],\n异常堆栈:{e.StackTrace}");
-            MainWindow.ShowToast($"型号切换异常:[{e.Message}]",NotificationType.Error);
-            return false;
-        }
+        // 注意：事件订阅由 UnifiedModeViewModel 统一管理，不在这里订阅
     }
 
     [RelayCommand]

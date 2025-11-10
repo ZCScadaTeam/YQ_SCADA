@@ -181,7 +181,7 @@ public abstract partial class PlcServiceTcpBase : MainTaskService
 
 public class PlcTcpClient : ModbusTcpNet
 {
-	public bool IsConnected => Socket.Connected;
+	public bool IsConnected => Socket!=null && Socket.Connected;
 	public PlcTcpClient( ) : base()
 	{
 	}

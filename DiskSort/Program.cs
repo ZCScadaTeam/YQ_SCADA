@@ -92,7 +92,7 @@ AddView<MainWindow, MainWindowViewModel>();
 #endregion
 
 #region 主界面显示
-AddView<AutoTestView,AutoTestViewModel>();
+//AddView<AutoTestView,AutoTestViewModel>();
 AddView<SortMainView, SortMainViewModel>();
 AddView<SystemConfigPage, SystemConfigViewModel>();
 
@@ -101,7 +101,13 @@ AddView<DataRecordQueryPage, DataRecordViewModel>();
 AddView<PnQueryPage, PnViewModel>();
 AddView<PnAddDialog, PnAddViewModel>();
 AddView<LogCtrl, LogViewModel>();
-AddView<MesModeView, MesModeViewModel>();
+//AddView<MesModeView, MesModeViewModel>();
+
+// 统一模式视图注册
+AddView<UnifiedModeView, UnifiedModeViewModel>();
+AddView<SharedControlPanel, ViewModelBase>();
+AddView<ManualModeContent, AutoTestViewModel>();
+AddView<MesModeContent, MesModeViewModel>();
 
 AddView<ScanInputCtrl,ScanInputViewModel>();
 AddViewSpecial<ScanInputCtrl,ScanInputViewModel>("工号输入");

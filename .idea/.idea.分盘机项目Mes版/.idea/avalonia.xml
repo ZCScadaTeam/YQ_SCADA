@@ -7,8 +7,12 @@
         <entry key="DiskSort/Assets/Icons/Icons.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Assets/Styles/Index.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/AutoTestView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/ManualModeContent.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/MesModeContent.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/MesModeView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/SharedControlPanel.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/SortMainView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/UnifiedModeView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AboutUsPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Config/FormulaSaveAsOtherDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Config/MarkPrintFormulaView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />

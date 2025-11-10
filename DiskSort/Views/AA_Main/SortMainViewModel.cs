@@ -42,6 +42,9 @@ public partial class SortMainViewModel : ViewModelBase
     private MesModeViewModel _curMesModeViewModel;
     
     [ObservableProperty]
+    private UnifiedModeViewModel _curUnifiedModeViewModel;
+    
+    [ObservableProperty]
     private PnViewModel _curPnViewModel;
 	
     public object CurMainContent
@@ -52,6 +55,7 @@ public partial class SortMainViewModel : ViewModelBase
             return vm switch
             {
                 Views.AA_Main.AutoTestViewModel => CurAutoTestViewModel,
+                UnifiedModeViewModel => CurUnifiedModeViewModel,
                 LogViewModel =>CurLogViewModel,
                 SystemConfigViewModel=>CurSystemConfigViewModel,
                 Printer.ProductConfigViewModel =>CurProductConfigViewModel,
@@ -60,7 +64,7 @@ public partial class SortMainViewModel : ViewModelBase
                 AlarmRecordViewModel=>CurAlarmRecordViewModel,
                 MesModeViewModel=>CurMesModeViewModel,
                 PnViewModel=>CurPnViewModel,
-                _ => CurAutoTestViewModel
+                _ => CurUnifiedModeViewModel != null ? (object)CurUnifiedModeViewModel : CurAutoTestViewModel
             };
         }
     }
@@ -79,6 +83,7 @@ public partial class SortMainViewModel : ViewModelBase
         PlcSignalViewModel plcSignalViewModel,
         AlarmRecordViewModel alarmRecordViewModel,
         MesModeViewModel mesModeViewModel,
+        UnifiedModeViewModel unifiedModeViewModel,
         PnViewModel pnViewModel
         )
     {
@@ -91,12 +96,21 @@ public partial class SortMainViewModel : ViewModelBase
        CurProductConfigViewModel = productConfigViewModel;
        CurPlcSignalViewModel = plcSignalViewModel;
        CurMesModeViewModel = mesModeViewModel;
+       CurUnifiedModeViewModel = unifiedModeViewModel;
+       
+       ShowUnifiedModePage();
     }
 
     [RelayCommand]
     public void ShowMainPage()
     {
-        CurMainViewModel = CurAutoTestViewModel;
+        CurMainViewModel = CurUnifiedModeViewModel != null ? (object)CurUnifiedModeViewModel : CurAutoTestViewModel;
+    }
+    
+    [RelayCommand]
+    public void ShowUnifiedModePage()
+    {
+        CurMainViewModel = CurUnifiedModeViewModel != null ? (object)CurUnifiedModeViewModel : CurAutoTestViewModel;
     }
     
     
@@ -139,7 +153,17 @@ public partial class SortMainViewModel : ViewModelBase
     [RelayCommand]
     public void ShowMesPage()
     {
-        CurMainViewModel = CurMesModeViewModel;
+        // 使用统一模式视图，切换到MES模式Tab
+        // 注意：索引0 = MES模式, 索引1 = 手动模式
+        if (CurUnifiedModeViewModel != null)
+        {
+            CurMainViewModel = CurUnifiedModeViewModel;
+            CurUnifiedModeViewModel.SelectedTabIndex = 0; // MES模式（索引0）
+        }
+        else
+        {
+            CurMainViewModel = CurMesModeViewModel;
+        }
     }
     
     [RelayCommand]

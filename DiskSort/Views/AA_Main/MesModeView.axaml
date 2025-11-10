@@ -176,7 +176,7 @@
 					<StackPanel Spacing="12" Orientation="Horizontal">
 						<TextBlock Text="母盘信息" Classes="sectionTitle" />
 						<Button Content="母盘打印" Command="{Binding MasterPrintCommand}"
-						        FontSize="14" FontWeight="Bold" VerticalAlignment="Top" Classes="primary" />
+						        IsVisible="False"  FontSize="14" FontWeight="Bold" VerticalAlignment="Top" Classes="primary" />
 					</StackPanel>
 
 					<Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">

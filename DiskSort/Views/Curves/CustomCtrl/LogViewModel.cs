@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using INET.Tools;
 using NLog;
@@ -57,22 +58,34 @@ public partial class LogViewModel:ViewModelBase
 
     public void Addlog(string message, LogLevel level)
     {
-        if (_logItems.Count >= MaxLogCount)
-            _logItems.RemoveAt(0);
         var item = new LogItem(message, level);
-        _logItems.Add(item);
+        
+        // 确保在 UI 线程上操作 ObservableCollection
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_logItems.Count >= MaxLogCount)
+                _logItems.RemoveAt(0);
+            
+            _logItems.Add(item);
 
-        if (ShouldInclude(item))
-            _filteredItems.Add(item);
+            if (ShouldInclude(item))
+                _filteredItems.Add(item);
+            
+            NewLogAdd?.Invoke();
+        });
     }
     private void UpdateFilteredItems()
     {
-        _filteredItems.Clear();
-        foreach (var item in _logItems)
+        // 确保在 UI 线程上操作 ObservableCollection
+        Dispatcher.UIThread.Post(() =>
         {
-            if (ShouldInclude(item))
-                _filteredItems.Add(item);
-        }
+            _filteredItems.Clear();
+            foreach (var item in _logItems)
+            {
+                if (ShouldInclude(item))
+                    _filteredItems.Add(item);
+            }
+        });
     }
     private bool ShouldInclude(LogItem item)
     {
