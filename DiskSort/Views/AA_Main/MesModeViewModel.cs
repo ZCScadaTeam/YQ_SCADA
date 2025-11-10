@@ -207,6 +207,7 @@ public partial class MesModeViewModel : BaseModeViewModel
                         return;
                     }
                     NewMasterCode = "";
+                    QuantityCount = (short)SubPrints?.FirstOrDefault()?.QtyValue;
                     CurSubCode = SubPrints?.FirstOrDefault()?.Total;
                     //有了子标签和母标签，可以缓存子标签
                     CurMasterCode = code;
@@ -291,7 +292,7 @@ public partial class MesModeViewModel : BaseModeViewModel
         try
         {
             DiskCodeConfirmViewModel.IsError=true;
-            if (CurMasterCode!=code || code!="")
+            if (CurMasterCode!=code || code=="")
             {
                 await MessageDialogExtensions.ShowErrorAsync("两次扫码不匹配");
                 return;
@@ -360,6 +361,7 @@ public partial class MesModeViewModel : BaseModeViewModel
             }
             CheckOKUser = userCode;
             IsOpCheckSuccess = true;
+            UserNoInputViewModel.IsError = false;
         }
         catch (Exception e)
         {
