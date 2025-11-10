@@ -333,11 +333,27 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     /// </summary>
     protected virtual async Task PrintAndSave(PrintConfigDto subData,PrintConfigDto masterData)
     {
+        _logger.Debug("开始调度打印...");
+        var taskA = Task.Run( () =>
+        {
+            _subPrintService.IsNeedPrint = true;
+            _subPrintService.PrintByMes(subData);
+            _logger.Debug("子盘打印完成");
+        });
+
+      var  taskB = Task.Run( () =>
+      {
+          _masterPrintService.IsNeedPrint = true;
+          _masterPrintService.PrintByMes(masterData);
+          _logger.Debug("新母盘打印完成");
+      });
+        await Task.WhenAll(taskA, taskB);
+        _logger.Debug("两个打印完成!!!");
         // 默认实现：打印和保存
-        _subPrintService.IsNeedPrint = true;
+        /*_subPrintService.IsNeedPrint = true;
         _subPrintService.PrintByMes(subData);
         _masterPrintService.IsNeedPrint = true;
-        _masterPrintService.PrintByMes(masterData);
+        _masterPrintService.PrintByMes(masterData);*/
         
         /*await Task.Run(async () =>
         {
@@ -442,7 +458,7 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     
     public void AddSubDataSafe(SubDiskData item)
     {
-        Dispatcher.UIThread.Post(() => SubDataList.Insert(0, item));
+        //Dispatcher.UIThread.Post(() => SubDataList.Insert(0, item));
     }
     
     public void ClearSubDataSafe()
