@@ -47,6 +47,8 @@
 		<Border Classes="card" Padding="10">
 			<Border.ContextMenu>
 				<ContextMenu>
+					
+					<MenuItem Header="复制测试条码" Command="{Binding TestFinishCommand}" />
 					<MenuItem Header="复制测试条码" Command="{Binding CopyTestBarcodeCommand}" />
 				</ContextMenu>
 			</Border.ContextMenu>

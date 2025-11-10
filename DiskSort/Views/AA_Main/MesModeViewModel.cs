@@ -510,6 +510,14 @@ public partial class MesModeViewModel : BaseModeViewModel
             _subPrintService.PrintByMes(item);
         }
     }
+    
+    
+    [RelayCommand]
+    private void TestFinish()
+    {
+        _logger?.Info($"手动模拟分盘完成");
+        SortDeviceServiceOnOnSubFinished();
+    }
 
     [RelayCommand]
     private void Clear()
