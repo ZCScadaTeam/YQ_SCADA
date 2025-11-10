@@ -49,6 +49,8 @@ public partial class AutoTestViewModel : BaseModeViewModel
     ) : base(logger, logViewModel, modelSelectorViewModel, deviceStateViewModel, 
              plcService, sortDeviceService, subPrintService, masterPrintService, productService, dbClient)
     {
+        IsManualMode = true;
+        
         InputSelectorViewModel = inputSelectorViewModel;
         InputSelectorViewModel.OnInputBarcodeFinish += InputSelectorViewModelOnOnInputBarcodeFinish;
      
@@ -180,29 +182,7 @@ public partial class AutoTestViewModel : BaseModeViewModel
         _logger?.Info("清除所有输入数据");
     }
 
-    /// <summary>
-    /// 母盘回收
-    /// </summary>
-    [RelayCommand]
-    private async Task MasterRecycleAsync()
-    {
-        try
-        {
-            if (_sortDeviceService.PlcState==PlcStateEnum.Warning)
-            {
-                MainWindow.ShowToast($"PLC报警中,回收失败",NotificationType.Error);
-                return;
-            }
-            await plcService.WriteMasterRecycleAsync(1);
-            MainWindow.ShowToast($"发送回收指令完成",NotificationType.Success);
-            _logger.Info($"发送母盘回收指令完成");
-        }
-        catch (Exception e)
-        {
-            MainWindow.ShowToast($"写入母盘回收指令异常:{e.Message}",NotificationType.Error);
-            _logger?.Error($"写入母盘回收指令异常:{e.Message},异常堆栈:\n{e.StackTrace}");
-        }
-    }
+
     
     /// <summary>
     /// 确认开始按钮

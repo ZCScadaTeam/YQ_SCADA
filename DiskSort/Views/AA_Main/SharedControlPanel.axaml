@@ -69,13 +69,13 @@
 					<TextBlock Text="分盘设置" Classes="sectionTitle" />
 					<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
 						<TextBlock Text="分盘数量:" VerticalAlignment="Center" Classes="label" />
-						<TextBox Width="80" Text="{Binding QuantityCount}" FontWeight="Bold" FontSize="18" />
+						<TextBox Width="80" IsEnabled="{Binding IsQtyEnable}" Text="{Binding QuantityCount}" FontWeight="Bold" FontSize="18" />
 						<Button Command="{Binding SendCountCommand}" FontSize="14" Classes="primary">确认</Button>
 						<TextBlock Text="当前完成:" VerticalAlignment="Center" Classes="label" />
 						<TextBlock Text="{Binding CurFinishCount}" FontWeight="Bold" FontSize="25" VerticalAlignment="Center"  />
 					</StackPanel>
 					<StackPanel Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
-						<CheckBox IsChecked="{Binding IsNeedRecycle}" FontSize="14" Content="自动回收母盘"></CheckBox>
+						<CheckBox IsChecked="{Binding IsNeedRecycle}" FontSize="14" Content="自动回收母盘" IsVisible="{Binding IsManualMode}"></CheckBox>
 						<Button Command="{Binding MasterRecycleCommand}" FontSize="14" Classes="primary">母盘回收</Button>
 					</StackPanel>
 				</StackPanel>
@@ -132,7 +132,7 @@
 			<StackPanel Spacing="6">
 				<StackPanel Spacing="12" Orientation="Horizontal">
 					<TextBlock Text="母盘信息" Classes="sectionTitle" />
-					<Button Content="母盘打印" Command="{Binding MasterPrintCommand}"
+					<Button Content="母盘打印" Command="{Binding MasterPrintCommand}" IsVisible="{Binding IsShowMasterPrint}"
 					        FontSize="14" FontWeight="Bold" VerticalAlignment="Top" Classes="primary" />
 				</StackPanel>
 

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -10,7 +11,15 @@ public partial class ScanInputCtrl : UserControl
 {
     private DispatcherTimer? _focusTimer;
     
+    private const int MaxMilliseconds = 200;
+    
     private DispatcherTimer? _inputTimer;
+    
+    private Stopwatch  sw= new Stopwatch();
+    
+    private string lastInput =string.Empty;
+
+    private bool isStartSw=false;
     
     private Key lastKey =Key.Back;
     private int lastInputLength = 0;
@@ -18,7 +27,6 @@ public partial class ScanInputCtrl : UserControl
     public ScanInputCtrl()
     {
         InitializeComponent();
-
         //InitInputTimer();
         /*this.DataContextChanged += (_, _) =>
         {
@@ -54,6 +62,57 @@ public partial class ScanInputCtrl : UserControl
             //切换为英文输入法
             ScanInputBox.GotFocus += (_, __) => InputLanguageHelper.SwitchToEnglish();
         }
+        ScanInputBox.TextChanged += ScanInputBoxOnTextChanged;
+        ScanInputBox.TextInput += ScanInputBoxOnTextInput;
+    }
+
+    private void ScanInputBoxOnTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(ScanInputBox.Text))
+        {
+            lastInput = ScanInputBox.Text;
+            if (isStartSw == false)
+            {
+                sw.Restart();
+                isStartSw = true;
+            }
+            var milliseconds = sw.Elapsed.TotalMilliseconds;
+            if (milliseconds > MaxMilliseconds)
+            {
+                sw.Stop();
+                ScanInputBox.Text = "";
+                lastInput = "";
+                isStartSw = false;
+            }
+            else
+            {
+                sw.Restart();
+            }
+        }
+        else
+        {
+            isStartSw = false;
+        }
+    }
+
+    private void ScanInputBoxOnTextInput(object? sender, TextInputEventArgs e)
+    {
+        if (e.Text != null) lastInput = e.Text;
+       
+
+        /*var milliseconds = sw.ElapsedMilliseconds;
+        if (milliseconds > MaxMilliseconds)
+        {
+            sw.Stop();
+            ScanInputBox.Text = "";
+            lastInput = "";
+            isStartSw = false;
+            e.Handled = true;
+        }
+        else
+        {
+            sw.Restart();
+        }*/
     }
 
     private void InitInputTimer()
@@ -124,12 +183,33 @@ public partial class ScanInputCtrl : UserControl
         {
             lastInputLength = 0;
         }
+        if (isStartSw==false)
+        {
+            sw.Restart();
+        }
+     
+        
         lastKey = e.Key;
         if (e.Key == Key.Enter)
         {
             if (DataContext is UserCtrl.ScanInputViewModel vm && vm.ConfirmInputCommand.CanExecute(null))
             {
                 vm.ConfirmInputCommand.Execute(null);
+            }
+        }
+        else
+        {
+            var milliseconds = sw.Elapsed.TotalMilliseconds;
+            if (milliseconds > MaxMilliseconds)
+            {
+                sw.Stop();
+                ScanInputBox.Text = "";
+                lastInput = "";
+                isStartSw = false;
+            }
+            else
+            {
+                sw.Restart();
             }
         }
     }

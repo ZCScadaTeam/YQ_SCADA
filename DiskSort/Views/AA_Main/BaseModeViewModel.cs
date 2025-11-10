@@ -4,6 +4,7 @@ using AppZC.MgnDu.Core.Services;
 using Avalonia.Controls.Notifications;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.HttpDemo.response;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Plc;
@@ -22,6 +23,19 @@ namespace DiskSortMachine.APP.Views.AA_Main;
 public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpdater
 {
     #region 公共界面数据绑定
+    
+    [ObservableProperty]
+    private bool _isShowMasterPrint = true;
+    
+    [ObservableProperty]
+    private bool _isMesMode = false;
+    
+    [ObservableProperty]
+    private bool _isManualMode = false;
+    
+    
+    [ObservableProperty]
+    private bool _isQtyEnable = true;
     
     [ObservableProperty]
     private DeviceStateViewModel _curDeviceStateViewModel;
@@ -148,6 +162,31 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
         this.plcService = plcService;
         
         // 注意：不在构造函数中订阅事件，由 UnifiedModeViewModel 统一管理
+    }
+    
+    
+    /// <summary>
+    /// 母盘回收
+    /// </summary>
+    [RelayCommand]
+    private async Task MasterRecycleAsync()
+    {
+        try
+        {
+            if (_sortDeviceService.PlcState==PlcStateEnum.Warning)
+            {
+                MainWindow.ShowToast($"PLC报警中,回收失败",NotificationType.Error);
+                return;
+            }
+            await plcService.WriteMasterRecycleAsync(1);
+            MainWindow.ShowToast($"发送回收指令完成",NotificationType.Success);
+            _logger.Info($"发送母盘回收指令完成");
+        }
+        catch (Exception e)
+        {
+            MainWindow.ShowToast($"写入母盘回收指令异常:{e.Message}",NotificationType.Error);
+            _logger?.Error($"写入母盘回收指令异常:{e.Message},异常堆栈:\n{e.StackTrace}");
+        }
     }
     
     /// <summary>

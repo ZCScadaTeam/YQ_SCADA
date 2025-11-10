@@ -47,6 +47,7 @@ public partial class MesModeViewModel : BaseModeViewModel
     [ObservableProperty]
     private bool _isOpCheckSuccess = false;
     
+    
     public string CheckOKUser { get; set; } // 缓存当前检查OK的用户名
     
     /// <summary>
@@ -113,6 +114,12 @@ public partial class MesModeViewModel : BaseModeViewModel
         _addViewModel = pnAddViewModel;
         _pnDbService = pnDbService;
         this.mesService = mesService;
+
+        #region 设置Mes模式相关设置
+        IsQtyEnable = false;
+        IsShowMasterPrint = false;
+        IsMesMode = true;
+        #endregion
         
         DiskCodeInputViewModel = diskInputViewModel;
         DiskCodeInputViewModel.WaterMark = "请扫码母盘码";
@@ -521,30 +528,6 @@ public partial class MesModeViewModel : BaseModeViewModel
         Expdatecode = string.Empty;
         Msd = string.Empty;
         _logger?.Info("清除所有输入数据");
-    }
-
-    /// <summary>
-    /// 母盘回收
-    /// </summary>
-    [RelayCommand]
-    private async Task MasterRecycleAsync()
-    {
-        try
-        {
-            if (_sortDeviceService.PlcState==PlcStateEnum.Warning)
-            {
-                MainWindow.ShowToast($"PLC报警中,回收失败",NotificationType.Error);
-                return;
-            }
-            await plcService.WriteMasterRecycleAsync(1);
-            MainWindow.ShowToast($"发送回收指令完成",NotificationType.Success);
-            _logger.Info($"发送母盘回收指令完成");
-        }
-        catch (Exception e)
-        {
-            MainWindow.ShowToast($"写入母盘回收指令异常:{e.Message}",NotificationType.Error);
-            _logger?.Error($"写入母盘回收指令异常:{e.Message},异常堆栈:\n{e.StackTrace}");
-        }
     }
     
     /// <summary>
