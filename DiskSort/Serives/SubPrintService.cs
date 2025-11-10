@@ -116,12 +116,13 @@ public class SubPrintService : BasePrintService
 		return base.Print();
 	}
 	
-	/// <summary>
+	/*/// <summary>
 	/// 通过数据打印子盘
 	/// </summary>
 	public bool PrintByData(SubDiskData data)
 	{
-		return PrintByDataInternal(() =>
+     	return	PrintByMes();
+		/*return PrintByDataInternal(() =>
 		{
 			Printer.ChangeParams("S01", data.PN);
 			Printer.ChangeParams("S02", data.DC);
@@ -135,6 +136,6 @@ public class SubPrintService : BasePrintService
 			Printer.ChangeParams("S10", data.Bin);
 			Printer.ChangeParams("S11", data.X_qTY.ToString());
 			Printer.ChangeParams("S12", data.MSD);
-		}, "子盘");
-	}
+		}, "子盘");#1#
+	}*/
 }

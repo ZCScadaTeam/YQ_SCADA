@@ -99,7 +99,7 @@ namespace DiskSortMachine.APP.Views.Curves
                 }
                 if (!string.IsNullOrWhiteSpace(MasterCodeId))
                 {
-                    predicate = predicate.AndAlso(r => r.MasterCode == MasterCodeId);
+                    predicate = predicate.AndAlso(r => r.Oldreelno == MasterCodeId);
                 }
                 
                 if (!string.IsNullOrWhiteSpace(SubDiskBarcode))
@@ -108,7 +108,7 @@ namespace DiskSortMachine.APP.Views.Curves
                 }
                 if (!string.IsNullOrWhiteSpace(SubDiskCodeId))
                 {
-                    predicate = predicate.AndAlso(r => r.CodeId == SubDiskCodeId);
+                    predicate = predicate.AndAlso(r => r.Reelno == SubDiskCodeId);
                 }
 
                 // if (!string.IsNullOrWhiteSpace(SelectedResultType) && SelectedResultType != "全部")

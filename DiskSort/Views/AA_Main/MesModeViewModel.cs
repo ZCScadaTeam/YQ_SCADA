@@ -40,6 +40,9 @@ public partial class MesModeViewModel : BaseModeViewModel
     
     [ObservableProperty]
     private ScanInputViewModel _diskCodeInputViewModel;
+    
+    [ObservableProperty]
+    private ScanInputViewModel _diskCodeConfirmViewModel;
 
     [ObservableProperty]
     private bool _isOpCheckSuccess = false;
@@ -69,6 +72,8 @@ public partial class MesModeViewModel : BaseModeViewModel
     /// </summary>
     public List<PrintConfigDto> NewMasterPrints { get; set; }
     
+    public bool IsScanOK { get; set; }
+    
     #endregion
     
     #region MES模式特有的服务注入
@@ -86,6 +91,7 @@ public partial class MesModeViewModel : BaseModeViewModel
        [Inject(Name = "主界面")] AppLogger logger,
        [Inject(SpecialName = "工号输入")] ScanInputViewModel scanInputViewModel,
        [Inject(SpecialName = "母盘输入")] ScanInputViewModel diskInputViewModel,
+       [Inject(SpecialName = "母盘确认")] ScanInputViewModel diskInputConfirmViewModel,
         LogViewModel logViewModel,
         ModelSelectorViewModel modelSelectorViewModel,
         DeviceStateViewModel deviceStateViewModel,
@@ -102,6 +108,7 @@ public partial class MesModeViewModel : BaseModeViewModel
     ) : base(logger, logViewModel, modelSelectorViewModel, deviceStateViewModel, 
              plcService, sortDeviceService, subPrintService, masterPrintService, productService, dbClient)
     {
+        DiskCodeConfirmViewModel = diskInputConfirmViewModel;
         _formulaService = formulaService;
         _addViewModel = pnAddViewModel;
         _pnDbService = pnDbService;
@@ -114,10 +121,14 @@ public partial class MesModeViewModel : BaseModeViewModel
         UserNoInputViewModel = scanInputViewModel;
         UserNoInputViewModel.WaterMark = "请扫描工号";
         UserNoInputViewModel.OnInputBarcodeFinish += UserNoInputViewModelOnOnInputBarcodeFinish;
+
+        DiskCodeConfirmViewModel.WaterMark = "母盘二次扫码";
+        DiskCodeConfirmViewModel.OnInputBarcodeFinish += DiskCodeConfirmViewModelOnOnInputBarcodeFinish;
         async void InputSelectorViewModelOnOnInputBarcodeFinish(string code)
         {
             try
             {
+                IsScanOK = false;
                 if (IsOpCheckSuccess == false)
                 {
                     await MessageDialogExtensions.ShowErrorAsync($"请先完成工号验证!");
@@ -199,43 +210,39 @@ public partial class MesModeViewModel : BaseModeViewModel
                     CurSubCode = SubPrints?.FirstOrDefault()?.Total;
                     //有了子标签和母标签，可以缓存子标签
                     CurMasterCode = code;
-                  
+                  // 116S00021-A2|20241007|4994|0001003482||TPA2441000JL|116S00021-A2241111001852JX|||||1
                     //缓存当前子标签信息
-                    DC= strings[1];
+                    Datecode= strings[1];
                     Int16.TryParse(strings[2] ,out var num) ;
                     QTY = num;
                     VC = strings[3];
-                    Po= strings[4];
+                    Lot= strings[4];
                     LotNo =strings[5];
-                    CodeId = strings[6];
-                    Type = strings[7];
-                    Cavity = strings[8];
-                    Bin = strings[9];
-                    Int16.TryParse(strings[10] ,out var xqtyNum) ;
-                    X_qTY = xqtyNum;
-                    MSD = strings[11];
+                    Reelno = strings[6];
+                    Bincode = strings[8];
+                    Xout = strings[9];
+                    Msd = strings[11];
+                    Msd = strings[11];
                     IsScanCheckOK = true;
                     DiskCodeInputViewModel.Err = "OK";
                     DiskCodeInputViewModel.IsError = false;
+                    
                     //当前扫码母盘信息
-                    CurMasterDiskData = new MasterDiskData();
+                    CurMasterDiskData = new SubDiskData();
                     CurMasterDiskData.Barcode = code;
-                    CurMasterDiskData.Bin = Bin;
-                    CurMasterDiskData.Cavity = Cavity;
-                    CurMasterDiskData.DC = DC;
-                    CurMasterDiskData.LotNo = LotNo;
-                    CurMasterDiskData.MPN = MPN;
-                    CurMasterDiskData.MSD = MSD;
                     CurMasterDiskData.PN = PN;
-                    CurMasterDiskData.Po = Po;
-                    CurMasterDiskData.QTY = QTY;
-                    CurMasterDiskData.Type = Type;
+                    CurMasterDiskData.Spec1 = Spec1;
+                    CurMasterDiskData.Datecode = Datecode;
+                    CurMasterDiskData.LotNo = LotNo;
+                    CurMasterDiskData.Expdatecode = Expdatecode;
                     CurMasterDiskData.VC = VC;
-                    CurMasterDiskData.X_qTY = X_qTY;
-                    CurMasterDiskData.MPN = MPN;
-                    CurMasterDiskData.CodeId = CodeId;
+                    CurMasterDiskData.Reelno = Reelno;
+                    CurMasterDiskData.QTY = QTY;
+                    CurMasterDiskData.Bincode = Bincode;
+                    CurMasterDiskData.Xout = Xout;
+                    CurMasterDiskData.Msd = Msd;
                     //Code ID 去子盘表里面查询生产记录信息 把信息还原出来
-                    var rows =await  _productService.GetRecordsAsync<SubDiskData>(r => r.MasterCode == CodeId);
+                    var rows =await  _productService.GetRecordsAsync<SubDiskData>(r => r.Realno == Reelno);
                     if (rows != null || rows.Count > 0)
                     {
                         //rows = rows.OrderBy(r=>r.ID).ToList();
@@ -247,7 +254,7 @@ public partial class MesModeViewModel : BaseModeViewModel
                     }
                     if (plcService.IsConnected)
                     {
-                        await plcService.WriteMasterCountAsync( CurMasterDiskData.QTY);
+                        await plcService.WriteMasterCountAsync( (short)CurMasterDiskData.QTY);
                     }
                     //InputSelectorViewModel.BarcodeColor = Brushes.Green;
                 }
@@ -278,7 +285,27 @@ public partial class MesModeViewModel : BaseModeViewModel
         _sortDeviceService.isCanWork = true;
         // 注意：事件订阅由 UnifiedModeViewModel 统一管理，不在这里订阅
     }
-    
+
+    private async void DiskCodeConfirmViewModelOnOnInputBarcodeFinish(string code)
+    {
+        try
+        {
+            DiskCodeConfirmViewModel.IsError=true;
+            if (CurMasterCode!=code || code!="")
+            {
+                await MessageDialogExtensions.ShowErrorAsync("两次扫码不匹配");
+                return;
+            }
+            DiskCodeConfirmViewModel.IsError=false;
+            IsScanOK = true;
+        }
+        catch (Exception e)
+        {
+            _logger.Info("二次扫码异常...");
+            _logger.Error(e);
+        }
+    }
+
     /// <summary>
     /// 添加料号
     /// </summary>
@@ -390,12 +417,9 @@ public partial class MesModeViewModel : BaseModeViewModel
             {
                 _logger.Error($"Mes需求:[{mesValue}] !=实际完成:[{count}]!");
             }
-            
-            // 使用MES返回的数量创建子盘数据
-            var diskData = CreateSubDiskData(mesValue);
-            
             // 处理子盘数据（公共逻辑）
-            ProcessSubDiskData(diskData);
+            SubDiskData data = ParseSubDiskData(subPrintInfo);
+            ProcessSubDiskData(data);
             
             // 调用自定义处理（打印和保存）
             await PrintAndSave(subPrintInfo,masterInfo);
@@ -464,7 +488,7 @@ public partial class MesModeViewModel : BaseModeViewModel
         }
     }*/
     [RelayCommand]
-    private void RePrint(SubDiskData  item)
+    private void RePrint(PrintConfigDto  item)
     {
         _logger?.Info($"RePrint方法被调用，参数: {(item == null ? "null" : item.PN)}");
         if (item==null)
@@ -474,7 +498,7 @@ public partial class MesModeViewModel : BaseModeViewModel
         else
         {
             MainWindow.ShowToast($"开始补打: {item.PN}", NotificationType.Information);
-            _subPrintService.PrintByData(item);
+            _subPrintService.PrintByMes(item);
         }
     }
 
@@ -483,17 +507,17 @@ public partial class MesModeViewModel : BaseModeViewModel
     {
         BarcodeInput = string.Empty;
         PN = string.Empty;
-        DC = string.Empty;
+        Spec1 = string.Empty;
         QTY =0;
         VC = string.Empty;
-        Po = string.Empty;
+        Datecode = string.Empty;
         LotNo = string.Empty;
-        CodeId = string.Empty;
-        MSD = string.Empty;
-        Type = string.Empty;
-        X_qTY = 0;
-        Cavity = string.Empty;
-        MPN = string.Empty;
+        Reelno = string.Empty;
+        Msd = string.Empty;
+        Xout = string.Empty;
+        Bincode = String.Empty;
+        Expdatecode = string.Empty;
+        Msd = string.Empty;
         _logger?.Info("清除所有输入数据");
     }
 
@@ -534,6 +558,12 @@ public partial class MesModeViewModel : BaseModeViewModel
                 MainWindow.ShowToast($"扫码信息异常",NotificationType.Error);
                 return;
             }
+
+            if (IsScanOK==false)
+            {
+                MainWindow.ShowToast($"确认扫码异常",NotificationType.Error);
+                return;
+            }
             if (CurMasterDiskData.QTY< QuantityCount)
             {
                 MainWindow.ShowToast($"主盘剩余数量:[{CurMasterDiskData.QTY}]<[{QuantityCount}]",NotificationType.Error);
@@ -548,7 +578,7 @@ public partial class MesModeViewModel : BaseModeViewModel
                 MainWindow.ShowToast($"PLC报警中,禁止启动",NotificationType.Error);
                 return;
             }
-            bool result = await ChangePartNo();
+            bool result = await ChangePartNo(true);
             if (result == false)
             {
                 return;

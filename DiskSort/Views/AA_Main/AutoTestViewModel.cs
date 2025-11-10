@@ -6,6 +6,7 @@ using Avalonia.Controls.Notifications;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DiskSortMachine.APP.HttpDemo.response;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Plc;
 using DiskSortMachine.APP.Serives;
@@ -63,50 +64,39 @@ public partial class AutoTestViewModel : BaseModeViewModel
                 if (strings.Length == 12)
                 {
                     PN= strings[0];
-                    /*if (CurFormula.WorkFormula.Pn!="" && CurFormula.WorkFormula.Pn!=PN)
-                    {
-                        //InputSelectorViewModel.BarcodeColor = Brushes.Red;
-                        InputSelectorViewModel.Err = "NG";
-                        InputSelectorViewModel.IsError = true;
-                        _logger.Warn($"料号不匹配\n当前:[{PN}]\n配方:[{CurFormula.WorkFormula.Pn}]");
-                        await MessageDialogExtensions.ShowErrorAsync($"料号不匹配\n当前:[{PN}]\n配方:[{CurFormula.WorkFormula.Pn}]");
-                        return;
-                    }*/
-                    DC= strings[1];
+                    Datecode= strings[1];
                     Int16.TryParse(strings[2] ,out var num) ;
                     QTY = num;
                     VC = strings[3];
-                    Po= strings[4];
+                    Lot= strings[4];
                     LotNo =strings[5];
-                    CodeId = strings[6];
-                    Type = strings[7];
-                    Cavity = strings[8];
-                    Bin = strings[9];
+                    Reelno = strings[6];
+                    //
+                    Bincode = strings[8];
+                    Xout = strings[9];
+                    /*Bin = strings[9];
                     Int16.TryParse(strings[10] ,out var xqtyNum) ;
-                    X_qTY = xqtyNum;
-                    MSD = strings[11];
+                    X_qTY = xqtyNum;*/
+                    Msd = strings[11];
                     IsScanCheckOK = true;
                     InputSelectorViewModel.Err = "OK";
                     InputSelectorViewModel.IsError = false;
                     //当前扫码母盘信息
-                    CurMasterDiskData = new MasterDiskData();
+                    CurMasterDiskData = new SubDiskData();
                     CurMasterDiskData.Barcode = code;
-                    CurMasterDiskData.Bin = Bin;
-                    CurMasterDiskData.Cavity = Cavity;
-                    CurMasterDiskData.DC = DC;
-                    CurMasterDiskData.LotNo = LotNo;
-                    CurMasterDiskData.MPN = MPN;
-                    CurMasterDiskData.MSD = MSD;
                     CurMasterDiskData.PN = PN;
-                    CurMasterDiskData.Po = Po;
-                    CurMasterDiskData.QTY = QTY;
-                    CurMasterDiskData.Type = Type;
+                    CurMasterDiskData.Spec1 = Spec1;
+                    CurMasterDiskData.Datecode = Datecode;
+                    CurMasterDiskData.LotNo = LotNo;
+                    CurMasterDiskData.Expdatecode = Expdatecode;
                     CurMasterDiskData.VC = VC;
-                    CurMasterDiskData.X_qTY = X_qTY;
-                    CurMasterDiskData.MPN = MPN;
-                    CurMasterDiskData.CodeId = CodeId;
+                    CurMasterDiskData.Reelno = Reelno;
+                    CurMasterDiskData.QTY = QTY;
+                    CurMasterDiskData.Bincode = Bincode;
+                    CurMasterDiskData.Xout = Xout;
+                    CurMasterDiskData.Msd = Msd;
                     //Code ID 去子盘表里面查询生产记录信息 把信息还原出来
-                    var rows =await  _productService.GetRecordsAsync<SubDiskData>(r => r.MasterCode == CodeId);
+                    var rows =await  _productService.GetRecordsAsync<SubDiskData>(r => r.Reelno == Reelno);
                     if (rows != null || rows.Count > 0)
                     {
                         //rows = rows.OrderBy(r=>r.ID).ToList();
@@ -118,7 +108,7 @@ public partial class AutoTestViewModel : BaseModeViewModel
                     }
                     if (plcService.IsConnected)
                     {
-                        await plcService.WriteMasterCountAsync( CurMasterDiskData.QTY);
+                        await plcService.WriteMasterCountAsync( (short)CurMasterDiskData.QTY);
                     }
                     //InputSelectorViewModel.BarcodeColor = Brushes.Green;
                 }
@@ -155,49 +145,9 @@ public partial class AutoTestViewModel : BaseModeViewModel
     {
         InputSelectorViewModel.InputText = "604-46919-A|20250730|3000|1008765|4502424557|MMAA|604-46919-A20250730000040|NA|NA|NA||MSD1";
     }
-
+    
     [RelayCommand]
-    private void MasterPrint()
-    {
-        if (InputSelectorViewModel.IsError || InputSelectorViewModel.Barcode=="")
-        {
-            MainWindow.ShowToast($"请先扫码获取信息",NotificationType.Error);
-            return;
-        }
-        if (CurMasterDiskData==null)
-        {
-            MainWindow.ShowToast($"选择母盘数据为空",NotificationType.Error);
-        }
-        else
-        {
-            _masterPrintService.IsNeedPrint = true;
-            //当前母盘扫码信息绑定界面数据:
-            CurMasterDiskData.QTY = QTY;
-            CurMasterDiskData.Bin = Bin;
-            CurMasterDiskData.Cavity = Cavity;
-            CurMasterDiskData.CodeId = CodeId;
-            CurMasterDiskData.DC = DC;
-            CurMasterDiskData.LotNo = LotNo;
-           // CurMasterDiskData.MPN = MPN;
-            CurMasterDiskData.MSD = MSD;
-            CurMasterDiskData.PN = PN;
-            CurMasterDiskData.Po = Po;
-            CurMasterDiskData.Type = Type;
-            CurMasterDiskData.VC = VC;
-            CurMasterDiskData.X_qTY = X_qTY;
-            bool flag = _masterPrintService.PrintByData(CurMasterDiskData);
-            if (flag==false)
-            {
-                MainWindow.ShowToast("母盘打印失败",NotificationType.Error);
-            }
-            else
-            {
-                MainWindow.ShowToast("母盘打印成功",NotificationType.Success);
-            }
-        }
-    }
-    [RelayCommand]
-    private void RePrint(SubDiskData  item)
+    private void RePrint(PrintConfigDto  item)
     {
         _logger?.Info($"RePrint方法被调用，参数: {(item == null ? "null" : item.PN)}");
         if (item==null)
@@ -207,7 +157,7 @@ public partial class AutoTestViewModel : BaseModeViewModel
         else
         {
             MainWindow.ShowToast($"开始补打: {item.PN}", NotificationType.Information);
-            _subPrintService.PrintByData(item);
+            _subPrintService.PrintByMes(item);
         }
     }
 
@@ -216,17 +166,17 @@ public partial class AutoTestViewModel : BaseModeViewModel
     {
         BarcodeInput = string.Empty;
         PN = string.Empty;
-        DC = string.Empty;
+        Spec1 = string.Empty;
         QTY =0;
         VC = string.Empty;
-        Po = string.Empty;
+        Datecode = string.Empty;
         LotNo = string.Empty;
-        CodeId = string.Empty;
-        MSD = string.Empty;
-        Type = string.Empty;
-        X_qTY = 0;
-        Cavity = string.Empty;
-        MPN = string.Empty;
+        Reelno = string.Empty;
+        Msd = string.Empty;
+        Xout = string.Empty;
+        Bincode = String.Empty;
+        Expdatecode = string.Empty;
+        Msd = string.Empty;
         _logger?.Info("清除所有输入数据");
     }
 

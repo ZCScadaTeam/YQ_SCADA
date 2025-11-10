@@ -112,6 +112,7 @@ AddView<MesModeContent, MesModeViewModel>();
 AddView<ScanInputCtrl,ScanInputViewModel>();
 AddViewSpecial<ScanInputCtrl,ScanInputViewModel>("工号输入");
 AddViewSpecial<ScanInputCtrl,ScanInputViewModel>("母盘输入");
+AddViewSpecial<ScanInputCtrl,ScanInputViewModel>("母盘确认");
 
 AddView<AlarmRecordQueryPage,AlarmRecordViewModel>();
 AddView<ProductConfigView,ProductConfigViewModel>();

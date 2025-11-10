@@ -159,12 +159,16 @@
 				<StackPanel Spacing="6">
 					<TextBlock Text="扫码区: 母盘码" Classes="sectionTitle" />
 					<StackPanel Spacing="4" Orientation="Horizontal">
-						<TextBlock Text="工号:"  />
+						<TextBlock Text="  工号:             " FontWeight="Bold"  />
 						<userCtrl:ScanInputCtrl DataContext="{Binding UserNoInputViewModel }" />
 					</StackPanel>
 					<StackPanel Spacing="4" Orientation="Horizontal">
-						<TextBlock Text="母盘码:"  />
+						<TextBlock  FontWeight="Bold" Text="  母盘码:          "  />
 						<userCtrl:ScanInputCtrl DataContext="{Binding DiskCodeInputViewModel}" />
+					</StackPanel>
+					<StackPanel Spacing="4" Orientation="Horizontal">
+						<TextBlock Text="  母盘二次扫码:"    FontWeight="Bold"   />
+						<userCtrl:ScanInputCtrl DataContext="{Binding DiskCodeConfirmViewModel}" />
 					</StackPanel>
 				</StackPanel>
 				</StackPanel>
@@ -186,52 +190,48 @@
 							<TextBox Text="{Binding PN}" FontSize="14" Height="24" />
 						</StackPanel>
 						<StackPanel Grid.Column="1" Grid.Row="0" Spacing="4">
-							<TextBlock Text="D/C:" Classes="label" />
-							<TextBox Text="{Binding DC}" FontSize="14" Height="24" />
+							<TextBlock Text="Spec1:" Classes="label" />
+							<TextBox Text="{Binding Spec1}" FontSize="14" Height="24" />
 						</StackPanel>
 						<StackPanel Grid.Column="2" Grid.Row="0" Spacing="4">
 							<TextBlock Text="QTY:" Classes="label" />
 							<TextBox Text="{Binding QTY}" FontSize="16" FontWeight="Bold" Height="24" />
 						</StackPanel>
 						<StackPanel Grid.Column="3" Grid.Row="0" Spacing="4">
-							<TextBlock Text="V/C:" Classes="label" />
+							<TextBlock Text="VC:" Classes="label" />
 							<TextBox Text="{Binding VC}" FontSize="14" Height="24" />
 						</StackPanel>
 
 						<!-- 第二行 -->
 						<StackPanel Grid.Column="0" Grid.Row="1" Spacing="4">
-							<TextBlock Text="P/O:" Classes="label" />
-							<TextBox Text="{Binding Po}" FontSize="14" Height="24" />
-						</StackPanel>
-						<StackPanel Grid.Column="1" Grid.Row="1" Spacing="4">
-							<TextBlock Text="Lot No:" Classes="label" />
+							<TextBlock Text="LotNo:" Classes="label" />
 							<TextBox Text="{Binding LotNo}" FontSize="14" Height="24" />
 						</StackPanel>
+						<StackPanel Grid.Column="1" Grid.Row="1" Spacing="4">
+							<TextBlock Text="Lot:" Classes="label" />
+							<TextBox Text="{Binding Lot}" FontSize="14" Height="24" />
+						</StackPanel>
 						<StackPanel Grid.Column="2" Grid.Row="1" Spacing="4">
-							<TextBlock Text="ID:" Classes="label" />
-							<TextBox Text="{Binding CodeId}" FontSize="14" Height="24" />
+							<TextBlock Text="ReelNo:" Classes="label" />
+							<TextBox Text="{Binding Reelno}" FontSize="14" Height="24" />
 						</StackPanel>
 						<StackPanel Grid.Column="3" Grid.Row="1" Spacing="4">
-							<TextBlock Text="MSD:" Classes="label" />
-							<TextBox Text="{Binding MSD}" FontSize="14" Height="24" />
+							<TextBlock Text="DateCode:" Classes="label" />
+							<TextBox Text="{Binding Datecode}" FontSize="14" Height="24" />
 						</StackPanel>
 
 						<!-- 第三行 -->
 						<StackPanel Grid.Column="0" Grid.Row="2" Spacing="4">
-							<TextBlock Text="Type:" Classes="label" />
-							<TextBox Text="{Binding Type}" FontSize="14" Height="24" />
+							<TextBlock Text="ExpDateCode:" Classes="label" />
+							<TextBox Text="{Binding Expdatecode}" FontSize="14" Height="24" />
 						</StackPanel>
 						<StackPanel Grid.Column="1" Grid.Row="2" Spacing="4">
-							<TextBlock Text="X.QTY:" Classes="label" />
-							<TextBox Text="{Binding X_qTY}" FontSize="14" Height="24" />
+							<TextBlock Text="XOut:" Classes="label" />
+							<TextBox Text="{Binding Xout}" FontSize="14" Height="24" />
 						</StackPanel>
 						<StackPanel Grid.Column="2" Grid.Row="2" Spacing="4">
-							<TextBlock Text="Cavity:" Classes="label" />
-							<TextBox Text="{Binding Cavity}" FontSize="14" Height="24" />
-						</StackPanel>
-						<StackPanel Grid.Column="3" Grid.Row="2" Spacing="4">
-							<TextBlock Text="BIN:" Classes="label" />
-							<TextBox Text="{Binding Bin}" FontSize="14" Height="24" />
+							<TextBlock Text="MSD:" Classes="label" />
+							<TextBox Text="{Binding Msd}" FontSize="14" Height="24" />
 						</StackPanel>
 					</Grid>
 				</StackPanel>

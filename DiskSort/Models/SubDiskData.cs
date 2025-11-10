@@ -22,7 +22,7 @@ public partial class SubDiskData: ObservableObject,IDbModel
 
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
-    private string _dC = string.Empty;
+    private string _spec1 = string.Empty;
 
     
     [property:SugarColumn(IsNullable = true)]
@@ -37,7 +37,7 @@ public partial class SubDiskData: ObservableObject,IDbModel
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
-    private string _po = string.Empty;
+    private string _datecode = string.Empty;
 
     
     [property:SugarColumn(IsNullable = true)]
@@ -47,40 +47,40 @@ public partial class SubDiskData: ObservableObject,IDbModel
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
-    private string _codeId = string.Empty;
+    private string _realno = string.Empty;
     
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
-    private string _mSD = string.Empty;
+    private string _msd = string.Empty;
     
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
-    private string _type= string.Empty;
+    private string _lot= string.Empty;
     
-    
-    [property:SugarColumn(IsNullable = true)]
-    [ObservableProperty]
-    private short x_qTY = 0;
     
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
-    private string _cavity = string.Empty;
+    private string _expdatecode = string.Empty;
     
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
-    private string _bin = string.Empty;
+    private string _bincode = string.Empty;
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
-    private string _mPN = string.Empty;
+    private string _xout = string.Empty;
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
-    private string masterCode = string.Empty;
+    private string reelno = string.Empty;
+    
+    [property:SugarColumn(IsNullable = true)]
+    [ObservableProperty]
+    private string oldreelno = string.Empty;
 
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty] private int masterId;

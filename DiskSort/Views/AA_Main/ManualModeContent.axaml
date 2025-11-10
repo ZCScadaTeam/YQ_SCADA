@@ -88,16 +88,16 @@
 						<DataGridTextColumn Header="完成时间" Binding="{Binding FinishDate,StringFormat=HH:mm:ss}" Width="100"
 						                    CanUserResize="True" />
 						<DataGridTextColumn Header="PN" Binding="{Binding PN}" Width="100" CanUserResize="True" />
-						<DataGridTextColumn Header="D/C" Binding="{Binding DC}" Width="120" CanUserResize="True" />
+						<DataGridTextColumn Header="Spec1" Binding="{Binding Spec1}" Width="120" CanUserResize="True" />
 						<DataGridTextColumn Header="QTY" Binding="{Binding QTY}" Width="80" CanUserResize="True" />
-						<DataGridTextColumn Header="V/C" Binding="{Binding VC}" Width="80" CanUserResize="True" />
-						<DataGridTextColumn Header="P.O" Binding="{Binding Po}" Width="100" CanUserResize="True" />
-						<DataGridTextColumn Header="Lot" Binding="{Binding LotNo}" Width="120" CanUserResize="True" />
-						<DataGridTextColumn Header="ID" Binding="{Binding CodeId}" Width="100" CanUserResize="True" />
-						<DataGridTextColumn Header="X:Type" Binding="{Binding Type}" Width="80" CanUserResize="True" />
-						<DataGridTextColumn Header="X:Qty" Binding="{Binding X_qTY}" Width="80" CanUserResize="True" />
-						<DataGridTextColumn Header="X:Cavity" Binding="{Binding Cavity}" Width="80" CanUserResize="True" />
-						<DataGridTextColumn Header="X:Bin" Binding="{Binding Bin}" Width="80" CanUserResize="True" />
+						<DataGridTextColumn Header="VC" Binding="{Binding VC}" Width="80" CanUserResize="True" />
+						<DataGridTextColumn Header="LotNO" Binding="{Binding LotNo}" Width="100" CanUserResize="True" />
+						<DataGridTextColumn Header="Lot" Binding="{Binding Lot}" Width="120" CanUserResize="True" />
+						<DataGridTextColumn Header="ReelNo" Binding="{Binding Reelno}" Width="100" CanUserResize="True" />
+						<DataGridTextColumn Header="datecode" Binding="{Binding Datecode}" Width="80" CanUserResize="True" />
+						<DataGridTextColumn Header="expdatecode" Binding="{Binding Expdatecode}" Width="80" CanUserResize="True" />
+						<DataGridTextColumn Header="xout" Binding="{Binding Xout}" Width="80" CanUserResize="True" />
+						<DataGridTextColumn Header="msd" Binding="{Binding Msd}" Width="80" CanUserResize="True" />
 					</DataGrid.Columns>
 				</DataGrid>
 			</StackPanel>

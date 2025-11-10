@@ -42,7 +42,7 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     private string _pN = string.Empty;
 
     [ObservableProperty]
-    private string _dC = string.Empty;
+    private string _spec1 = string.Empty;
 
     [ObservableProperty]
     private short _qTY = 0;
@@ -51,37 +51,37 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     private string _vC = string.Empty;
 
     [ObservableProperty]
-    private string _po = string.Empty;
+    private string _lot = string.Empty;
 
     [ObservableProperty]
     private string _lotNo = string.Empty;
 
     [ObservableProperty]
-    private string _codeId = string.Empty;
+    private string _reelno = string.Empty;
     
     [ObservableProperty]
-    private string _mSD = string.Empty;
+    private string totalBarcode = string.Empty;
     
     [ObservableProperty]
-    private string _type = string.Empty;
+    private string _datecode = string.Empty;
     
     [ObservableProperty]
-    private short x_qTY = 0;
+    private string expdatecode = string.Empty;
     
     [ObservableProperty]
-    private string _cavity = string.Empty;
+    private string _xout = string.Empty;
     
     [ObservableProperty]
-    private string _bin = string.Empty;
+    private string _bincode = string.Empty;
     
     [ObservableProperty]
-    private string _mPN = string.Empty;
+    private string _msd = string.Empty;
     
     [ObservableProperty]
-    private MasterDiskData _curMasterDiskData = new MasterDiskData();
+    private SubDiskData _curMasterDiskData = new SubDiskData();
     
     [ObservableProperty]
-    private ObservableCollection<MasterDiskData> masterDataList;
+    private ObservableCollection<SubDiskData> masterDataList;
     
     [ObservableProperty]
     private ObservableCollection<SubDiskData> subDataList = new();
@@ -224,7 +224,7 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     /// <summary>
     /// 切换型号（公共逻辑）
     /// </summary>
-    protected async Task<bool> ChangePartNo()
+    protected async Task<bool> ChangePartNo(bool showDialog = false)
     {
         try
         {
@@ -243,7 +243,11 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
             arr[3] = CurFormula.WorkFormula.KeShu;
             arr[4] = CurFormula.WorkFormula.HouDu;
             await plcService.WriteWorkParamArrAsync(PlcFormulaAddr.LiaoKuan, arr);
-            MainWindow.ShowToast($"参数下发成功:[{CurFormula.PlcPartNo}]");
+            if (showDialog)
+            {
+                MainWindow.ShowToast($"参数下发成功:[{CurFormula.PlcPartNo}]");
+            }
+          
             return true;
         }
         catch (Exception e)
@@ -270,13 +274,14 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
             // 读取完成数量，计算
             short count = (short)Math.Round(plcService.Data.CurFinishCount);
             var finishCount = count;
-            var diskData = CreateSubDiskData(finishCount);
             
             // 处理子盘数据（公共逻辑）
-            ProcessSubDiskData(diskData);
+            /*SubDiskData data = ParseSubDiskData(subPrintInfo);
+            ProcessSubDiskData(data);
+            ProcessSubDiskData();*/
             
             // 子类可以重写此方法添加特定逻辑
-            await OnSubFinishedCustom(diskData);
+            //await OnSubFinishedCustom(diskData);
         }
         catch (Exception e)
         {
@@ -301,31 +306,28 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
             await _productService.SaveRecordAsync(CurMasterDiskData);
         });*/
         
-        await plcService.WriteMasterCountAsync(CurMasterDiskData.QTY);
+        await plcService.WriteMasterCountAsync((short)CurMasterDiskData.QTY);
     }
-    
-    
-    
     
     /// <summary>
     /// 子盘作业完成的自定义处理（子类重写）
     /// </summary>
-    protected virtual async Task OnSubFinishedCustom(SubDiskData diskData)
+    protected virtual async Task OnSubFinishedCustom(PrintConfigDto diskData)
     {
         // 默认实现：打印和保存
         _subPrintService.IsNeedPrint = true;
-        _subPrintService.PrintByData(diskData);
+        _subPrintService.PrintByMes(diskData);
         
-        await Task.Run(async () =>
+        /*await Task.Run(async () =>
         {
             await _productService.SaveRecordAsync(diskData);
             await _productService.SaveRecordAsync(CurMasterDiskData);
-        });
+        });*/
         
-        await plcService.WriteMasterCountAsync(CurMasterDiskData.QTY);
+        await plcService.WriteMasterCountAsync((short)CurMasterDiskData.QTY);
     }
     
-    /// <summary>
+    /*/// <summary>
     /// 创建子盘数据（公共逻辑）
     /// </summary>
     protected SubDiskData CreateSubDiskData(int finishCount)
@@ -358,23 +360,40 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
         }
         
         return diskData;
+    }*/
+
+    public SubDiskData ParseSubDiskData(PrintConfigDto subData)
+    {
+        SubDiskData data = new SubDiskData();
+        data.Msd =subData.MSD;
+        data.Reelno = subData.ReelNo;
+        data.Bincode =subData.BinCode;
+        data.Datecode = subData.DateCode;
+        data.Xout = subData.Xout;
+        data.Expdatecode = subData.ExpDateCode;
+        data.LotNo = subData.LotNo;
+        data.PN = subData.PN;
+        data.Spec1 = subData.Spec1;
+        data.Lot=subData.Lot;
+        data.VC = subData.VC;
+        data.Reelno = subData.ReelNo;
+        return data;
     }
-    
+
     /// <summary>
     /// 处理子盘数据（公共逻辑）
     /// </summary>
-    protected void ProcessSubDiskData(SubDiskData diskData)
+    protected void ProcessSubDiskData(SubDiskData data)
     {
-        AddSubDataSafe(diskData);
-        short leftQty = (short)(CurMasterDiskData.QTY - diskData.QTY);
+        AddSubDataSafe(data);
+        short leftQty = (short)(CurMasterDiskData.QTY - data.QTY);
         CurMasterDiskData.QTY = leftQty;
         QTY = leftQty;
         
         if (CurMasterDiskData.QTY <= 0)
         {
             CurMasterDiskData.QTY = 0;
-            CurMasterDiskData.IsFinish = true;
-            CurMasterDiskData.FinishUseTime = DateTime.Now;
+            CurMasterDiskData.FinishDate = DateTime.Now;
         }
     }
     
