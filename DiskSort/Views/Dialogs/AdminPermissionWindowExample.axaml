@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        Width="800" Height="450"
+        Title="管理员权限窗口示例"
+        x:Class="DiskSortMachine.APP.Views.Dialogs.AdminPermissionWindowExample">
+    
+    <Grid Margin="20">
+        <StackPanel Spacing="20" VerticalAlignment="Center">
+            <TextBlock Text="这是一个管理员权限窗口示例"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       HorizontalAlignment="Center" />
+            
+            <TextBlock Text="此窗口在打开时会自动验证管理员权限"
+                       FontSize="14"
+                       Foreground="#666"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap" />
+            
+            <TextBlock Text="如果权限验证失败，窗口将自动关闭"
+                       FontSize="14"
+                       Foreground="#666"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+    </Grid>
+    
+</Window>
+
