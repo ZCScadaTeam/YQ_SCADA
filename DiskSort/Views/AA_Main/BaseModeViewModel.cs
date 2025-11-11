@@ -25,7 +25,7 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     #region 公共界面数据绑定
     
     [ObservableProperty]
-    private bool _isShowMasterPrint = true;
+    private bool _isShowMasterPrint = false;
     
     [ObservableProperty]
     private bool _isMesMode = false;
@@ -286,13 +286,12 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
             {
                 MainWindow.ShowToast($"参数下发成功:[{CurFormula.PlcPartNo}]");
             }
-          
             return true;
         }
         catch (Exception e)
         {
-            _logger.Error($"型号切换异常:[{e.Message}],\n异常堆栈:{e.StackTrace}");
-            MainWindow.ShowToast($"型号切换异常:[{e.Message}]", NotificationType.Error);
+            _logger.Error($"参数写入异常:[{e.Message}],\n异常堆栈:{e.StackTrace}");
+            MainWindow.ShowToast($"参数写入异常:[{e.Message}]", NotificationType.Error);
             return false;
         }
     }
@@ -308,12 +307,10 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     {
         try
         {
-            _logger.Info($"收到子盘作业完成");
-            
             // 读取完成数量，计算
             short count = (short)Math.Round(plcService.Data.CurFinishCount);
             var finishCount = count;
-            
+            _logger.Info($"收到子盘作业完成:数量[{finishCount}]");
             // 处理子盘数据（公共逻辑）
             /*SubDiskData data = ParseSubDiskData(subPrintInfo);
             ProcessSubDiskData(data);
@@ -349,17 +346,6 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
       });
         await Task.WhenAll(taskA, taskB);
         _logger.Debug("两个打印完成!!!");
-        // 默认实现：打印和保存
-        /*_subPrintService.IsNeedPrint = true;
-        _subPrintService.PrintByMes(subData);
-        _masterPrintService.IsNeedPrint = true;
-        _masterPrintService.PrintByMes(masterData);*/
-        
-        /*await Task.Run(async () =>
-        {
-            await _productService.SaveRecordAsync(diskData);
-            await _productService.SaveRecordAsync(CurMasterDiskData);
-        });*/
         
         await plcService.WriteMasterCountAsync((short)CurMasterDiskData.QTY);
     }
@@ -432,6 +418,7 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
         data.Lot=subData.Lot;
         data.VC = subData.VC;
         data.Reelno = subData.ReelNo;
+        
         return data;
     }
 
@@ -440,7 +427,7 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     /// </summary>
     protected void ProcessSubDiskData(SubDiskData data)
     {
-        AddSubDataSafe(data);
+        //AddSubDataSafe(data);
         short leftQty = (short)(CurMasterDiskData.QTY - data.QTY);
         CurMasterDiskData.QTY = leftQty;
         QTY = leftQty;
@@ -458,7 +445,7 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     
     public void AddSubDataSafe(SubDiskData item)
     {
-        //Dispatcher.UIThread.Post(() => SubDataList.Insert(0, item));
+        Dispatcher.UIThread.Post(() => SubDataList.Insert(0, item));
     }
     
     public void ClearSubDataSafe()

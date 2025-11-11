@@ -5,7 +5,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DiskSortMachine.APP.Attribute;
 
-namespace DiskSortMachine.APP.Views;
+namespace DiskSortMachine.APP.Views.PLCIO;
 
 public partial class PlcSignalViewModel:ViewModelBase
 {

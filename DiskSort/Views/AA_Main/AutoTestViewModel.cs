@@ -1,16 +1,10 @@
-using System.Collections.ObjectModel;
-using Avalonia.Media;
-using AppZC.MgnDu.Core.Models.Plc;
-using AppZC.MgnDu.Core.Services;
 using Avalonia.Controls.Notifications;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.HttpDemo.response;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Plc;
 using DiskSortMachine.APP.Serives;
-using DiskSortMachine.APP.UIInterface;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
 using DiskSortMachine.APP.Views.Dialogs;
 using INET.Tools;
@@ -50,11 +44,13 @@ public partial class AutoTestViewModel : BaseModeViewModel
              plcService, sortDeviceService, subPrintService, masterPrintService, productService, dbClient)
     {
         IsManualMode = true;
-        
         InputSelectorViewModel = inputSelectorViewModel;
         InputSelectorViewModel.OnInputBarcodeFinish += InputSelectorViewModelOnOnInputBarcodeFinish;
-     
-       async void InputSelectorViewModelOnOnInputBarcodeFinish(string code)
+        _sortDeviceService.isCanWork = true;
+        // 注意：事件订阅由 UnifiedModeViewModel 统一管理，不在这里订阅
+    }
+    
+     public    async void InputSelectorViewModelOnOnInputBarcodeFinish(string code)
         {
             try
             {
@@ -112,16 +108,12 @@ public partial class AutoTestViewModel : BaseModeViewModel
                     {
                         await plcService.WriteMasterCountAsync( (short)CurMasterDiskData.QTY);
                     }
-                    //InputSelectorViewModel.BarcodeColor = Brushes.Green;
                 }
                 else
                 {
                     InputSelectorViewModel.Err = "NG";
                     InputSelectorViewModel.InputText = "";
-                    //InputSelectorViewModel.Barcode = "";
                     InputSelectorViewModel.IsError = true;
-                    //InputSelectorViewModel.BarcodeColor = Brushes.Red;
-                    //MainWindow.ShowToast("条码格式错误",NotificationType.Error);
                     if (plcService.IsConnected)
                     {
                         await plcService.WriteMasterCountAsync(0);
@@ -138,9 +130,6 @@ public partial class AutoTestViewModel : BaseModeViewModel
                 MainWindow.ShowToast($"扫码解析异常:{e.Message}",NotificationType.Error);
             }
         }
-        _sortDeviceService.isCanWork = true;
-        // 注意：事件订阅由 UnifiedModeViewModel 统一管理，不在这里订阅
-    }
 
     [RelayCommand]
     private void CopyTestBarcode()
@@ -245,7 +234,7 @@ public partial class AutoTestViewModel : BaseModeViewModel
             
             await plcService.WriteFloatAsync(PlcFormulaAddr.TotalLength, totalLength);
             await plcService.WriteFloatAsync(PlcFormulaAddr.TotalHoles, totalHoles);
-            
+            MainWindow.ShowToast($"下发任务成功:数量:[{QuantityCount}]");
             _logger.Info($"下发任务: 总个数:[{QuantityCount}] 总长度:[{totalLength:F2}] 总孔数:[{totalHoles:F2}]");
         }
         catch (Exception e)

@@ -14,6 +14,10 @@ public partial class SubDiskData: ObservableObject,IDbModel
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
+    private string _type = string.Empty;
+    
+    [property:SugarColumn(IsNullable = true)]
+    [ObservableProperty]
     private string _name = string.Empty;
     
     [property:SugarColumn(IsNullable = true)]
@@ -23,12 +27,10 @@ public partial class SubDiskData: ObservableObject,IDbModel
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
     private string _spec1 = string.Empty;
-
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
     private int _qTY = 0;
-
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
@@ -38,33 +40,26 @@ public partial class SubDiskData: ObservableObject,IDbModel
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
     private string _datecode = string.Empty;
-
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
     private string _lotNo = string.Empty;
-
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
     private string _realno = string.Empty;
     
-    
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
     private string _msd = string.Empty;
-    
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
     private string _lot= string.Empty;
     
-    
-    
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]
     private string _expdatecode = string.Empty;
-    
     
     [property:SugarColumn(IsNullable = true)]
     [ObservableProperty]

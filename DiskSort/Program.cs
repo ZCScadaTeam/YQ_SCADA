@@ -33,11 +33,13 @@ using RestSharp;
 using ZC;
 using ZC.IOC;
 using ZC.Utils.System;
+using AlarmRecordViewModel = DiskSortMachine.APP.Views.Query.AlarmRecordViewModel;
 using App = DiskSortMachine.APP.App;
 using AppCore = DiskSortMachine.APP.AppCore;
-using AutoTestView = DiskSortMachine.APP.Views.AA_Main.AutoTestView;
+using AutoTestView = DiskSortMachine.APP.Views.AA_Main.Old.AutoTestView;
 using AutoTestViewModel = DiskSortMachine.APP.Views.AA_Main.AutoTestViewModel;
 using Global = DiskSortMachine.APP.Global;
+using PlcSignalViewModel = DiskSortMachine.APP.Views.PLCIO.PlcSignalViewModel;
 using ProductConfigViewModel = DiskSortMachine.APP.Views.Printer.ProductConfigViewModel;
 using SortMainViewModel = DiskSortMachine.APP.Views.AA_Main.SortMainViewModel;
 
@@ -97,6 +99,8 @@ AddView<MainWindow, MainWindowViewModel>();
 AddView<SortMainView, SortMainViewModel>();
 AddView<SystemConfigPage, SystemConfigViewModel>();
 
+AddView<DiskWorkRecordQueryPage, DiskWorkRecordViewModel>();
+
 AddView<DataRecordQueryPage, DataRecordViewModel>();
 #endregion
 AddView<PnQueryPage, PnViewModel>();
@@ -119,6 +123,7 @@ AddViewSpecial<ScanInputCtrl,ScanInputViewModel>("母盘确认");
 AddView<AlarmRecordQueryPage,AlarmRecordViewModel>();
 AddView<ProductConfigView,ProductConfigViewModel>();
 AddView<InputSelectorControl,InputSelectorViewModel>();
+AddView<DiskSortReportPage, DiskSortReportViewModel>();
 
 AddView<IODataPage,PlcSignalViewModel>();
 app.IOC.AddSingleton<AppService>();

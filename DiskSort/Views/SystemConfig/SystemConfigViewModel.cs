@@ -1,5 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DiskSortMachine.APP.Views.Dialogs;
+using INET.Tools;
+using ZC.IOC;
 
 namespace DiskSortMachine.APP.Views.SystemConfig;
 
@@ -65,9 +68,19 @@ public partial class SystemConfigViewModel : ViewModelBase
     public bool IsSerialScanner => SelectedScannerType == "串口扫码枪";
     public bool IsTcpScanner => SelectedScannerType == "网口扫码枪";
 
+    
+    private readonly AppLogger _logger;
 
     public SystemConfigViewModel()
     {
+        LoadConfig(); // ✅ 加载配置文件
+        deviceModes = Enum.GetValues(typeof(DeviceMode)).Cast<DeviceMode>().ToList();
+    }
+    
+    public SystemConfigViewModel(
+      [Inject(Name = "SystemConfigViewModel")]  AppLogger logger)
+    {
+        _logger = logger;
         LoadConfig(); // ✅ 加载配置文件
         deviceModes = Enum.GetValues(typeof(DeviceMode)).Cast<DeviceMode>().ToList();
     }
@@ -88,6 +101,28 @@ public partial class SystemConfigViewModel : ViewModelBase
        
         IsPrintEnabled =config.IsPrintEnabled;
 
+    }
+
+
+    /// <summary>
+    /// 重置密码
+    /// </summary>
+    [RelayCommand]
+    private async Task ResetPassword()
+    {
+        try
+        {
+            var success = await AdminPermissionExtensions.ShowChangePasswordDialogAsync();
+            if (success)
+            {
+                await MessageDialogExtensions.ShowSuccessAsync("密码修改成功");
+            }
+        }
+        catch (Exception e)
+        {
+            _logger.Error("修改密码异常");
+            _logger.Error(e);
+        }
     }
 
     [RelayCommand]

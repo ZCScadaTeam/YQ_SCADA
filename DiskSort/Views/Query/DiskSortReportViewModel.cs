@@ -1,13 +1,10 @@
-using System;
 using System.Collections.ObjectModel;
-using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Models;
-using DiskSortMachine.APP.Views;
 using DocumentFormat.OpenXml.Wordprocessing;
 
-namespace DiskSortMachine.APP.ViewModels;
+namespace DiskSortMachine.APP.Views.Query;
 
 public partial class DiskSortReportViewModel : ViewModelBase
 {
@@ -118,18 +115,18 @@ public partial class DiskSortReportViewModel : ViewModelBase
     private void CalculateStatistics()
     {
         TotalDiskSortCount = ReportDataItems.Count.ToString();
-        SuccessDiskSortCount = ReportDataItems.Count(x => x.Status == "成功").ToString();
-        FailedDiskSortCount = ReportDataItems.Count(x => x.Status == "失败").ToString();
+        SuccessDiskSortCount = Enumerable.Count<ReportDataItem>(ReportDataItems, x => x.Status == "成功").ToString();
+        FailedDiskSortCount = Enumerable.Count<ReportDataItem>(ReportDataItems, x => x.Status == "失败").ToString();
         
-        if (int.TryParse(TotalDiskSortCount, out int total) && total > 0)
+        if (int.TryParse((string?)TotalDiskSortCount, out int total) && total > 0)
         {
-            double successRateValue = (double)int.Parse(SuccessDiskSortCount) / total * 100;
+            double successRateValue = (double)int.Parse((string)SuccessDiskSortCount) / total * 100;
             SuccessRate = $"{successRateValue:F1}%";
         }
 
-        TotalQuantity = ReportDataItems.Sum(x => int.TryParse(x.DiskSortQuantity, out int qty) ? qty : 0).ToString();
-        TodayDiskSortCount = ReportDataItems.Count(x => x.DateTime.StartsWith(DateTime.Today.ToString("yyyy-MM-dd"))).ToString();
-        MonthDiskSortCount = ReportDataItems.Count(x => x.DateTime.StartsWith(DateTime.Today.ToString("yyyy-MM"))).ToString();
+        TotalQuantity = Enumerable.Sum<ReportDataItem>(ReportDataItems, x => int.TryParse((string?)x.DiskSortQuantity, out int qty) ? qty : 0).ToString();
+        TodayDiskSortCount = Enumerable.Count<ReportDataItem>(ReportDataItems, x => x.DateTime.StartsWith(DateTime.Today.ToString("yyyy-MM-dd"))).ToString();
+        MonthDiskSortCount = Enumerable.Count<ReportDataItem>(ReportDataItems, x => x.DateTime.StartsWith(DateTime.Today.ToString("yyyy-MM"))).ToString();
     }
 
     [RelayCommand]

@@ -2,8 +2,12 @@
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Views.Curves;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
+using DiskSortMachine.APP.Views.Dialogs;
 using DiskSortMachine.APP.Views.Query;
 using DiskSortMachine.APP.Views.SystemConfig;
+using INET.Tools;
+using ZC.IOC;
+using AlarmRecordViewModel = DiskSortMachine.APP.Views.Query.AlarmRecordViewModel;
 
 namespace DiskSortMachine.APP.Views.AA_Main;
 
@@ -22,7 +26,7 @@ public partial class SortMainViewModel : ViewModelBase
     private Printer.ProductConfigViewModel _curProductConfigViewModel;
     
     [ObservableProperty]
-    private PlcSignalViewModel _curPlcSignalViewModel;
+    private PLCIO.PlcSignalViewModel _curPlcSignalViewModel;
     
     [ObservableProperty]
     private ModelSelectorViewModel _curModelSelectorViewModel;
@@ -46,6 +50,9 @@ public partial class SortMainViewModel : ViewModelBase
     
     [ObservableProperty]
     private PnViewModel _curPnViewModel;
+    
+    [ObservableProperty]
+    private DiskWorkRecordQueryPage  _curDiskWorkRecordViewModel;
 	
     public object CurMainContent
     {
@@ -60,14 +67,17 @@ public partial class SortMainViewModel : ViewModelBase
                 SystemConfigViewModel=>CurSystemConfigViewModel,
                 Printer.ProductConfigViewModel =>CurProductConfigViewModel,
                 DataRecordViewModel =>CurDataRecordViewModel,
-                PlcSignalViewModel =>CurPlcSignalViewModel,
+                PLCIO.PlcSignalViewModel =>CurPlcSignalViewModel,
                 AlarmRecordViewModel=>CurAlarmRecordViewModel,
                 MesModeViewModel=>CurMesModeViewModel,
                 PnViewModel=>CurPnViewModel,
+                DiskWorkRecordQueryPage =>CurDiskWorkRecordViewModel,
                 _ => CurUnifiedModeViewModel != null ? (object)CurUnifiedModeViewModel : CurAutoTestViewModel
             };
         }
     }
+    
+    private readonly AppLogger _logger;
     
     public SortMainViewModel()
     {
@@ -80,13 +90,17 @@ public partial class SortMainViewModel : ViewModelBase
         SystemConfigViewModel systemConfigViewModel,
         DataRecordViewModel  dataRecordViewModel,
         Printer.ProductConfigViewModel productConfigViewModel,
-        PlcSignalViewModel plcSignalViewModel,
+        PLCIO.PlcSignalViewModel plcSignalViewModel,
         AlarmRecordViewModel alarmRecordViewModel,
         MesModeViewModel mesModeViewModel,
         UnifiedModeViewModel unifiedModeViewModel,
-        PnViewModel pnViewModel
+        PnViewModel pnViewModel,
+        DiskWorkRecordQueryPage diskworkRecordViewModel,
+        [Inject(Name = "主界面框架")]AppLogger logger
         )
     {
+        CurDiskWorkRecordViewModel = diskworkRecordViewModel;
+        _logger = logger;
         CurPnViewModel = pnViewModel;
         CurAlarmRecordViewModel = alarmRecordViewModel;
         CurDataRecordViewModel = dataRecordViewModel;
@@ -121,9 +135,25 @@ public partial class SortMainViewModel : ViewModelBase
     }
     
     [RelayCommand]
-    public void ShowSystemConfigPage()
+    public async Task ShowSystemConfigPage()
     {
-        CurMainViewModel = CurSystemConfigViewModel;
+        try
+        {
+            // 请求管理员权限（使用静态方法，可从ViewModel调用）
+            var hasPermission = await AdminPermissionExtensions.RequestAdminPermissionAsync("操作需要管理员权限");
+        
+            if (!hasPermission)
+            {
+                await MessageDialogExtensions.ShowWarningAsync("权限验证失败，操作已取消");
+                return;
+            }
+            CurMainViewModel = CurSystemConfigViewModel;
+        }
+        catch (Exception e)
+        {
+            _logger.Error("切换系统配置界面错误");
+            _logger.Error(e);
+        }
     }
     
     [RelayCommand]
@@ -135,13 +165,28 @@ public partial class SortMainViewModel : ViewModelBase
     [RelayCommand]
     public void ShowDataRecordPage()
     {
-        CurMainViewModel = CurDataRecordViewModel;
+        CurMainViewModel = CurDiskWorkRecordViewModel;
     }
     
     [RelayCommand]
-    public void ShowProdConfigPage()
+    private async Task ShowProdConfigPage()
     {
-        CurMainViewModel = CurProductConfigViewModel;
+        try
+        {
+            // 请求管理员权限（使用静态方法，可从ViewModel调用）
+            var hasPermission = await AdminPermissionExtensions.RequestAdminPermissionAsync("操作需要管理员权限");
+            if (!hasPermission)
+            {
+                await MessageDialogExtensions.ShowWarningAsync("权限验证失败，操作已取消");
+                return;
+            }
+            CurMainViewModel = CurProductConfigViewModel;
+        }
+        catch (Exception e)
+        {
+            _logger.Error("切换产品配方界面错误");
+            _logger.Error(e);
+        }
     }
     
     [RelayCommand]

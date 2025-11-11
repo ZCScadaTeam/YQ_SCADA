@@ -3,6 +3,7 @@ using AppZC.MgnDu.Core.Models.Cfg;
 using AppZC.MgnDu.Core.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DiskSortMachine.APP.Models;
+using DiskSortMachine.APP.Serives;
 using DiskSortMachine.APP.Views.Curves.Model;
 using SqlSugar;
 using ZC.App;
@@ -59,6 +60,7 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 		});
 
 		IOC.AddTransient<KeyValueStorage>();
+		IOC.AddSingleton<AdminPermissionService>();
 		
 		return base.OnInitialize(context);
 	}
@@ -69,6 +71,7 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 		dbClient.CodeFirst.InitTables<SubDiskData>();
 		dbClient.CodeFirst.InitTables<MasterDiskData>();
 		dbClient.CodeFirst.InitTables<PnData>();
+		dbClient.CodeFirst.InitTables<DiskWorkRecord>();
 	}
 }
 

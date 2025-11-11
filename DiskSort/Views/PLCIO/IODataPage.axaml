@@ -3,11 +3,12 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:views="clr-namespace:DiskSortMachine.APP.Views"
+             xmlns:plcio="clr-namespace:DiskSortMachine.APP.Views.PLCIO"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:DataType="views:PlcSignalViewModel"
+             x:DataType="plcio:PlcSignalViewModel"
              x:Class="DiskSortMachine.APP.Views.IODataPage">
 	<Design.DataContext>
-		<views:PlcSignalViewModel></views:PlcSignalViewModel>
+		<plcio:PlcSignalViewModel></plcio:PlcSignalViewModel>
 	</Design.DataContext>
 	
 	<DataGrid ItemsSource="{Binding Signals}" AutoGenerateColumns="False" IsReadOnly="True">

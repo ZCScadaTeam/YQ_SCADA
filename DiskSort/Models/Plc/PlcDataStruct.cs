@@ -49,6 +49,9 @@ public partial class PlcDataStruct:IPlcAddressStruct
     [DataPoint(Offset = 18)]
     public short MasterExist { get; set; }
     
+    
+    public bool IsMasterExist => MasterExist==1;
+    
     [DataDisplay("子盘感应有料","4020")]
     [DataPoint(Offset = 20)]
     public short SubExist { get; set; }

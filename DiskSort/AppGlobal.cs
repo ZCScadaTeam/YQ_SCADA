@@ -24,4 +24,35 @@ public class Global
     
     public  const string UserLogName ="UserLog";
 
+    public static bool IsYwh => MyPCName == PCName;
+    
+    public static string DefaultMasterBtwPath {
+        get
+        {
+            if (IsYwh)
+            {
+                return Path.Combine("E:\\中昌项目\\0001芯凯杰项目\\分盘机软件\\标签模板", "REEL_DEFAULT_Master.btw");
+            }
+            else
+            {
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "YWH");
+            }
+        }
+    }
+    
+    public static string DefaultSubBtwPath {
+    get
+    {
+        if (IsYwh)
+        {
+            return Path.Combine("E:\\中昌项目\\0001芯凯杰项目\\分盘机软件\\标签模板", "REEL_DEFAULT_Sub.btw.btw");
+        }
+        else
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "YWH");
+        }
+    }
+}
+
+
 }

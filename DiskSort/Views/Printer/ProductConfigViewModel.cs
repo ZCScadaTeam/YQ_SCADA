@@ -8,8 +8,10 @@ using DiskSortMachine.APP.Extensions;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Serives;
 using DiskSortMachine.APP.Views.Config;
+using DiskSortMachine.APP.Views.Dialogs;
 using DiskSortMachine.APP.Views.Query;
 using INET.Tools;
+using Microsoft.IdentityModel.Tokens;
 using Ursa.Controls;
 using ZC;
 using ZC.IOC;
@@ -111,8 +113,19 @@ public partial class ProductConfigViewModel : ViewModelBase
 	[RelayCommand]
 	public async void RemoveConfig()
 	{
+	
 		if (Formula!=null)
 		{
+			//先进行权限验证
+			// 请求管理员权限（使用静态方法，可从ViewModel调用）
+			var hasPermission = await AdminPermissionExtensions.RequestAdminPermissionAsync("删除操作需要管理员权限");
+        
+			if (!hasPermission)
+			{
+				await MessageDialogExtensions.ShowWarningAsync("权限验证失败，删除操作已取消");
+				return;
+			}
+			
 			var result = await App.MainWindow.ShowConfirmAsync(
 				"删除配方", "是否确认要删除此配方？该操作不可撤销。");
 
@@ -194,6 +207,12 @@ public partial class ProductConfigViewModel : ViewModelBase
 		{
 			Formula.WorkFormula.Name =SelectedFormulaName;
 		}
+
+		if (!await BtwPathCheckAsync(Formula))
+		{
+			return;
+		}
+		
 		string filePath = Path.Combine(FormulasPath,Formula.Name);
 		var result = _formulaService.Save(Formula,filePath);
 		
@@ -204,6 +223,37 @@ public partial class ProductConfigViewModel : ViewModelBase
 		}
 
 		MainWindow.ShowNotification("保存成功");
+	}
+
+	/// <summary>
+	/// 标签路径检查
+	/// </summary>
+	/// <param name="formula"></param>
+	/// <returns></returns>
+	private async Task<bool> BtwPathCheckAsync(Formula formula)
+	{
+		if (formula.MasterPrintFormula.BtwPath.IsNullOrEmpty())
+		{
+			formula.MasterPrintFormula.BtwPath = Global.DefaultMasterBtwPath;
+		}
+		
+		if (File.Exists(formula.MasterPrintFormula.BtwPath)==false)
+		{
+			await MessageBox.ShowAsync($"母盘标签模板路径不存在!:[{formula.MasterPrintFormula.BtwPath}]");
+			return false;
+		}
+		
+		if (formula.SubPrintFormula.BtwPath.IsNullOrEmpty())
+		{
+			formula.SubPrintFormula.BtwPath = Global.DefaultSubBtwPath;
+		}
+		
+		if (File.Exists(formula.SubPrintFormula.BtwPath)==false)
+		{
+			await MessageBox.ShowAsync($"子盘标签模板路径不存在!:[{formula.SubPrintFormula.BtwPath}]");
+			return false;
+		}
+		return true;
 	}
 
 	[RelayCommand]
@@ -232,6 +282,12 @@ public partial class ProductConfigViewModel : ViewModelBase
 		{
 			return;
 		}
+
+		if (!await BtwPathCheckAsync(Formula))
+		{
+			return;
+		}
+		
 		var fullPath = $"{_formulaService.BasePath}/{vm.Name}.json";
 		var result = _formulaService.SaveAs(Formula,fullPath);
 		if (result.IsError())

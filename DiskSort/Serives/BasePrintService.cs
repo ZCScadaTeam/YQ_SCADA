@@ -101,6 +101,7 @@ public abstract class BasePrintService : IDisposable
                             {
                                 Printer.Path = printFormula.BtwPath;
                                 Printer.OpenFormat();
+                                _logger.Info($"切换{GetServiceName()}打印模版:{Printer.Path}");
                             }
                         }
                         catch (Exception e)
@@ -124,6 +125,7 @@ public abstract class BasePrintService : IDisposable
     {
         Printer.Path = path;
         var stateEnum = Printer.OpenFormat();
+        _logger.Info($"刷新{GetServiceName()}打印模版:{Printer.Path}");
         return stateEnum == PrintStateEnum.就绪;
     }
     

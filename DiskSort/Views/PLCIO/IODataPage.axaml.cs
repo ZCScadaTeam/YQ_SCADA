@@ -10,7 +10,7 @@ public partial class IODataPage : UserControl
         InitializeComponent();
         this.AttachedToVisualTree += (_, _) =>
         {
-            if (DataContext is PlcSignalViewModel vm)
+            if (DataContext is PLCIO.PlcSignalViewModel vm)
             {
                 this.GetObservable(IsVisibleProperty).Subscribe(visible =>
                 {
@@ -20,7 +20,7 @@ public partial class IODataPage : UserControl
         };
         this.DetachedFromVisualTree += (_, _) =>
         {
-            if (DataContext is PlcSignalViewModel vm)
+            if (DataContext is PLCIO.PlcSignalViewModel vm)
             {
                 vm.MarkViewReady(false);
             }

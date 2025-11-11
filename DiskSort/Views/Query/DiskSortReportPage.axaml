@@ -2,10 +2,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:viewmodels="clr-namespace:DiskSortMachine.APP.ViewModels"
+             xmlns:query="clr-namespace:DiskSortMachine.APP.Views.Query"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
-             x:Class="DiskSortMachine.APP.Views.DiskSortReportPage"
-             x:DataType="viewmodels:DiskSortReportViewModel">
+             x:Class="DiskSortMachine.APP.Views.Query.DiskSortReportPage"
+             x:DataType="query:DiskSortReportViewModel">
     
     <UserControl.Styles>
         <Style Selector="Button">

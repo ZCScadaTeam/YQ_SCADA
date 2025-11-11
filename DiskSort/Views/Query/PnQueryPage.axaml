@@ -172,6 +172,7 @@
 					        Width="90" />
 					<Button Content=" 删除" 
 					        Command="{Binding RemoveCommand}"
+					        IsVisible="False"
 					        Classes="query-button secondary-button"
 					        Width="90" />
 					

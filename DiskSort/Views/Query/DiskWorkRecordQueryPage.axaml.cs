@@ -1,19 +1,16 @@
 using Avalonia.Controls;
-using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 using ClosedXML.Excel;
-using DiskSortMachine.APP.Views.SystemConfig;
 using Ursa.Controls;
-using System.Globalization;
 using ZC.IOC;
 
-namespace DiskSortMachine.APP.Views.Curves;
+namespace DiskSortMachine.APP.Views.Query;
 
 /// <summary>
 /// 报警记录查询页面
 /// </summary>
-public partial class AlarmRecordQueryPage : UserControl
+public partial class DiskWorkRecordQueryPage : UserControl
 {
     // 静态转换器：将bool转换为文本
     public static readonly IValueConverter IsHandledToTextConverter = 
@@ -23,17 +20,17 @@ public partial class AlarmRecordQueryPage : UserControl
     public static readonly IValueConverter IsHandledToBrushConverter = 
         new FuncValueConverter<bool, IBrush>(isHandled => 
             isHandled ? new SolidColorBrush(Color.Parse("#28a745")) : new SolidColorBrush(Color.Parse("#dc3545")));
-    public AlarmRecordQueryPage()
+    public DiskWorkRecordQueryPage()
     {
         InitializeComponent();
         
         // 配置DataGrid
-        MyDataGrid.FrozenColumnCount = 1;
-        MyDataGrid.CanUserResizeColumns = true;
+        ReportDataGrid.FrozenColumnCount = 1;
+        ReportDataGrid.CanUserResizeColumns = true;
         
         this.AttachedToVisualTree += (_, e) =>
         {
-            if (DataContext is AlarmRecordViewModel vm)
+            if (DataContext is Query.DiskWorkRecordViewModel vm)
             {
                 vm.AttachView(this);
             }
@@ -79,7 +76,7 @@ public partial class AlarmRecordQueryPage : UserControl
             if (file is null)
                 return;
 
-            if (DataContext is not AlarmRecordViewModel vm || vm.AllRecords is not { } items || items.Count == 0)
+            if (DataContext is not Query.DiskWorkRecordViewModel vm || vm.AllRecords is not { } items || items.Count == 0)
             {
                 await MessageBox.ShowAsync("没有可导出的数据!");
                 return;
@@ -110,29 +107,29 @@ public partial class AlarmRecordQueryPage : UserControl
             int row = 2;
             foreach (var item in items)
             {
-                sheet.Cell(row, 1).Value = item.ID;
-                sheet.Cell(row, 2).Value = item.AlarmDateStr;
-                sheet.Cell(row, 3).Value = item.AlarmTime.ToString("yyyy-MM-dd HH:mm:ss");
-                sheet.Cell(row, 4).Value = item.AlarmTypeDisplay;
-                sheet.Cell(row, 5).Value = item.AlarmLevel;
-                sheet.Cell(row, 6).Value = item.AlarmMessage;
-                sheet.Cell(row, 7).Value = item.IsHandled ? "已处理" : "未处理";
-                sheet.Cell(row, 8).Value = item.HandleTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? "";
-                sheet.Cell(row, 9).Value = item.HandlePerson ?? "";
-                sheet.Cell(row, 10).Value = item.HandleRemark ?? "";
+                sheet.Cell(row, 1).Value = item.UseDateStr;
+                sheet.Cell(row, 2).Value = item.TotalCount;
+                sheet.Cell(row, 3).Value = item.UseCount;
+                sheet.Cell(row, 4).Value = item.LeftCount;
+                sheet.Cell(row, 5).Value = item.FinishDate.ToString("yyyy-MM-dd HH:mm:ss") ?? "";
+                sheet.Cell(row, 6).Value = item.OpUser;
+                sheet.Cell(row, 7).Value = item.Pn;
+                sheet.Cell(row, 8).Value = item.Lot;
+                sheet.Cell(row, 9).Value = item.LotNo;
+                sheet.Cell(row, 10).Value = item.MasterBarcode;
 
-                // 根据报警级别设置行颜色
+                /*// 根据报警级别设置行颜色
                 var rowColor = item.AlarmLevel switch
                 {
                     4 => XLColor.LightPink,      // 严重 - 浅粉色
                     3 => XLColor.LightYellow,    // 高 - 浅黄色
                     _ => XLColor.White           // 其他 - 白色
-                };
+                };*/
 
                 for (int col = 1; col <= headers.Length; col++)
                 {
                     var cell = sheet.Cell(row, col);
-                    cell.Style.Fill.BackgroundColor = rowColor;
+                    cell.Style.Fill.BackgroundColor = XLColor.White;
                     cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
                     cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                 }

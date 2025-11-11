@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Avalonia.Threading;
 using Avalonia.Controls;
 using DiskSortMachine.APP.Extensions;
+using DiskSortMachine.APP.Views.Dialogs;
 
 namespace DiskSortMachine.APP.Views.AA_Main;
 
@@ -149,10 +150,12 @@ public partial class UnifiedModeViewModel : ViewModelBase
         // 订阅新模式的事件
         if (newIndex == 0 && MesModeViewModel is BaseModeViewModel newMesVm)
         {
+            newMesVm.IsMesMode = true;
             newMesVm.SubscribeEvents();
         }
         else if (newIndex == 1 && ManualModeViewModel is BaseModeViewModel newManualVm)
         {
+            newManualVm.IsMesMode = false;
             newManualVm.SubscribeEvents();
         }
     }
@@ -167,19 +170,19 @@ public partial class UnifiedModeViewModel : ViewModelBase
             // 获取模式名称
             string currentMode = _previousTabIndex == 0 ? "MES模式" : "手动模式";
             string targetMode = newIndex == 0 ? "MES模式" : "手动模式";
-            
+
             // 如果目标模式和当前模式相同，不需要切换
             if (currentMode == targetMode)
             {
                 return;
             }
-            
+
             // 获取主窗口
-            var mainWindow = Avalonia.Application.Current?.ApplicationLifetime is 
+            var mainWindow = Avalonia.Application.Current?.ApplicationLifetime is
                 Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
                 ? desktop.MainWindow
                 : null;
-            
+
             if (mainWindow == null)
             {
                 // 如果无法获取主窗口，直接切换
@@ -188,19 +191,29 @@ public partial class UnifiedModeViewModel : ViewModelBase
                 OnPropertyChanged(nameof(IsManualMode));
                 return;
             }
-            
+
+            // 请求管理员权限（使用静态方法，可从ViewModel调用）
+            var hasPermission = await AdminPermissionExtensions.RequestAdminPermissionAsync("操作需要管理员权限");
+
+            if (!hasPermission)
+            {
+                await MessageDialogExtensions.ShowWarningAsync("权限验证失败");
+                return;
+            }
+
             // 显示确认对话框
             bool confirmed = await mainWindow.ShowConfirmAsync(
-                "切换模式确认", 
+                "切换模式确认",
                 $"确定要切换到{targetMode}吗？"
             );
-            
+
             if (confirmed)
             {
+                //TODO 切换模式的日志
                 // 用户确认，更新索引
                 Dispatcher.UIThread.Post(() =>
                 {
-                    _selectedTabIndex = newIndex;
+                    SelectedTabIndex = newIndex;
                     _previousTabIndex = newIndex;
                     OnPropertyChanged(nameof(SelectedTabIndex));
                     OnPropertyChanged(nameof(CurrentViewModel));
@@ -218,12 +231,16 @@ public partial class UnifiedModeViewModel : ViewModelBase
             // 如果出现异常，恢复原索引
             Dispatcher.UIThread.Post(() =>
             {
-                _selectedTabIndex = _previousTabIndex;
+                SelectedTabIndex = _previousTabIndex;
                 OnPropertyChanged(nameof(SelectedTabIndex));
             }, DispatcherPriority.Normal);
-            
+
             // 记录错误（如果有日志服务）
             System.Diagnostics.Debug.WriteLine($"Tab切换确认失败: {ex.Message}");
+        }
+        finally
+        {
+           
         }
     }
 }

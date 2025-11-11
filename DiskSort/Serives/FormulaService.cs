@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using ZC;
 using ZC.Config;
 
-namespace AppZC.MgnDu.Core.Services;
+namespace DiskSortMachine.APP.Serives;
 
 public class FormulaServiceCache
 {

@@ -31,18 +31,13 @@ namespace DiskSortMachine.APP.Serives;
 public partial class SortDeviceService : OpStationServiceBase
 {
 	public bool isCanWork { get; set; }
+
+
+	private long triggerID = 0;
 	
-	private readonly ISqlSugarClient _dbClient;
-	private readonly AppConfig _appConfig;
-	
-	private readonly LogViewModel  _logViewModel;
-	
-	
-	private readonly ProductService _productService;
 	
 	private readonly SubPrintService _subPrintService;
 	
-	private readonly InputSelectorViewModel _inputSelectorViewModel;
 	public required MainPlcService PlcService { get; init; }
 	
 	
@@ -77,22 +72,15 @@ public partial class SortDeviceService : OpStationServiceBase
 	private readonly AlarmService _alarmService;
 	
 	private readonly AppLogger _userLogger;
-	
-	public void SetViewModel(AA_Main_AutoTestViewModel vm)
-	{
-		_autoTestViewModel = vm;
-	}
 
 	public SortDeviceService(
 		[Inject(Name = "@SortDeviceService")] AppLogger logger,
-		ISqlSugarClient dbClient,
-		LogViewModel logViewModel,
+
 		ModelSelectorViewModel modelSelectorViewModel,
 		DeviceStateViewModel deviceStateViewModel,
 		YieldViewModel yieldViewModel,
-		ProductService productService,
+	
 		SubPrintService  subPrintService,
-		InputSelectorViewModel inputSelectorViewModel,
 		AlarmService  alarmService,
 		[Inject(Name = Global.UserLogName)] AppLogger userLogger,
 		AppConfig appConfig) : base(logger)
@@ -102,14 +90,8 @@ public partial class SortDeviceService : OpStationServiceBase
 		_logger = logger;
 		CurFormula = modelSelectorViewModel.Selectedformula;
 		_deviceStateViewModel = deviceStateViewModel;
-		_inputSelectorViewModel = inputSelectorViewModel;
 		_subPrintService = subPrintService;
 		YieldViewModel = yieldViewModel;
-		_productService = productService;
-	
-		_dbClient = dbClient;
-		_appConfig = appConfig;
-		_logViewModel = logViewModel;
 	}
 	
 	private static readonly Dictionary<PlcStateEnum, string> StateDescriptions = new()
@@ -135,14 +117,16 @@ public partial class SortDeviceService : OpStationServiceBase
 		}
 	}
 	
-	
 	protected override async Task Main(CancellationTokenSource cts)
 	{
 		var data = PlcService.Data;
 		var plc = PlcService.Plc;
 		short lastState = 0;
+		
+		bool isFirstRecieved = true;
 		_logger.Debug("SortDeviceService...");
 		_alarmService.Start();
+		bool isExistMasterDisk = false;//母盘是否放置
 		while (cts.IsCancellationRequested == false)
 		{
 			await PlcService.WaitNextCycleAsync();
@@ -200,18 +184,22 @@ public partial class SortDeviceService : OpStationServiceBase
 			
 			if (data.SubFinishSignal==1)
 			{
-				_logger.Debug("收到PLC子盘作业完成信号...");
-				//TODO 业务逻辑处理
-				_subPrintService.IsNeedPrint = true;
-				//_subPrintService.Print();
-				//TODO 界面更新一条记录
-				SubDiskData subData = new SubDiskData();
-				subData.PN = "12345";
-				//SubDataList.Add(subData);
-				OnSubFinished?.Invoke();
-				//_autoTestViewModel?.AddSubDataSafe(subData);
-				OperateResult writeResult = await	plc.WriteAsync(PlcWriteAddr.SubFinish,(short)0);
-				_logger.Debug($"复位PLC自盘作业完成信号:[{writeResult.IsSuccess}]...");
+				if (isFirstRecieved)
+				{
+					_logger.Debug($".....................第[{++triggerID}]次收到PLC子盘作业完成信号.......................................");
+					_logger.Debug("等待取走母盘...");
+					isFirstRecieved = false;
+				}
+			
+				if (data.IsMasterExist==false)
+				{
+					_logger.Debug("感应到母盘移走 开始打印标签...");
+					_subPrintService.IsNeedPrint = true;
+					OnSubFinished?.Invoke();
+					OperateResult writeResult = await	plc.WriteAsync(PlcWriteAddr.SubFinish,(short)0);
+					_logger.Debug($"......................处理完成 复位PLC子盘作业完成信号:[{writeResult.IsSuccess}].......................");
+					isFirstRecieved = true;
+				}
 			}
 			await Task.Delay(200);
 		}

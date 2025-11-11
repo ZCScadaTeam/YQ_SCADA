@@ -7,6 +7,7 @@ using DiskSortMachine.APP.Views.Curves.CustomCtrl;
 using INET.Tools;
 using ZC.IOC;
 using ZC.TaskService;
+using PlcSignalViewModel = DiskSortMachine.APP.Views.PLCIO.PlcSignalViewModel;
 
 namespace DiskSortMachine.APP.Serives.MianService.Base;
 

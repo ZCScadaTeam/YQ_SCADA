@@ -7,7 +7,6 @@
         xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
         x:Class="DiskSortMachine.APP.Views.AA_Main.SortMainView"
-      
         x:CompileBindings="True"
         x:DataType="aaMain:SortMainViewModel">
     

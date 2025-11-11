@@ -3,7 +3,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="450"
-             xmlns:viewModels="clr-namespace:DiskSortMachine.APP.ViewModels"
              xmlns:converters="clr-namespace:DiskSortMachine.APP.Converters"
              xmlns:cus="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
              xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
@@ -11,7 +10,7 @@
              xmlns:logger="clr-namespace:DiskSortMachine.APP.Views.Curves.logger"
              x:DataType="aaMain:MesModeViewModel"
              x:Name="AutoTestMainCtrl"
-             x:Class="DiskSortMachine.APP.Views.AA_Main.MesModeView">
+             x:Class="DiskSortMachine.APP.Views.AA_Main.Old.MesModeView">
 	<UserControl.Resources>
 		<converters:BoolToColorConverter x:Key="BoolToColorConverter" />
 		<!-- Theme Brushes -->

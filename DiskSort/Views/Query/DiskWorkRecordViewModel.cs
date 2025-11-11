@@ -6,34 +6,28 @@ using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
 using DiskSortMachine.APP.Serives;
+using DiskSortMachine.APP.Views.Curves;
 
-namespace DiskSortMachine.APP.Views.Curves
+namespace DiskSortMachine.APP.Views.Query
 {
     /// <summary>
     /// 报警记录查询ViewModel
     /// </summary>
-    public partial class AlarmRecordViewModel : ViewModelBase
+    public partial class DiskWorkRecordViewModel : ViewModelBase
     {
-        private AlarmRecordQueryPage? _view;
-        public void AttachView(AlarmRecordQueryPage view) => _view = view;
+        private DiskWorkRecordQueryPage? _view;
+        public void AttachView(DiskWorkRecordQueryPage view) => _view = view;
 
         private readonly ProductService _productService;
 
-        public AlarmRecordViewModel()
+        public DiskWorkRecordViewModel()
         {
             // 设计时构造函数
         }
 
-        public AlarmRecordViewModel(ProductService productService)
+        public DiskWorkRecordViewModel(ProductService productService)
         {
             _productService = productService;
-            
-            // 初始化报警类型列表
-            AlarmTypes = new ObservableCollection<string>(
-                Enum.GetNames(typeof(AlarmType)).ToList()
-            );
-            AlarmTypes.Insert(0, "全部");
-            SelectedAlarmType = "全部";
 
             // 初始化时间范围 - 默认查询最近7天
             StartTime = DateTime.Now.AddDays(-7).Date;
@@ -46,10 +40,10 @@ namespace DiskSortMachine.APP.Views.Curves
         #region 属性
 
         [ObservableProperty] 
-        private List<AlarmRecord> _allRecords = new List<AlarmRecord>(); // 所有记录
+        private List<DiskWorkRecord> _allRecords = new List<DiskWorkRecord>(); // 所有记录
 
         [ObservableProperty] 
-        private ObservableCollection<AlarmRecord> _records = new ObservableCollection<AlarmRecord>(); // 当前页记录
+        private ObservableCollection<DiskWorkRecord> _records = new ObservableCollection<DiskWorkRecord>(); // 当前页记录
 
         [ObservableProperty] 
         private ObservableCollection<string> _alarmTypes = new ObservableCollection<string>();
@@ -67,13 +61,7 @@ namespace DiskSortMachine.APP.Views.Curves
         private DateTime? _selectedDate = null;
 
         [ObservableProperty] 
-        private string _alarmMessage = string.Empty; // 报警信息搜索
-
-        [ObservableProperty] 
-        private bool _isHandledFilter = false; // 是否只显示已处理
-
-        [ObservableProperty] 
-        private bool _isUnhandledFilter = false; // 是否只显示未处理
+        private string _pn = string.Empty; // 报警信息搜索
 
         // 分页相关属性
         [ObservableProperty]
@@ -118,50 +106,31 @@ namespace DiskSortMachine.APP.Views.Curves
         {
             try
             {
-                Expression<Func<AlarmRecord, bool>> predicate = r => true;
+                Expression<Func<DiskWorkRecord, bool>> predicate = r => true;
 
                 // 如果选择了特定日期，优先使用日期查询
                 if (SelectedDate.HasValue)
                 {
                     var dateStr = SelectedDate.Value.ToString("yyyy-MM-dd");
-                    predicate = predicate.AndAlso(r => r.AlarmDateStr == dateStr);
+                    predicate = predicate.AndAlso(r => r.UseDateStr == dateStr);
                 }
                 else
                 {
                     // 否则使用时间范围查询
                     predicate = predicate.AndAlso(r => 
-                        r.AlarmTime >= StartTime && r.AlarmTime <= EndTime);
-                }
-
-                // 报警类型筛选
-                if (!string.IsNullOrWhiteSpace(SelectedAlarmType) && SelectedAlarmType != "全部")
-                {
-                    if (Enum.TryParse<AlarmType>(SelectedAlarmType, out var alarmType))
-                    {
-                        predicate = predicate.AndAlso(r => r.AlarmType == alarmType);
-                    }
+                        r.FinishDate >= StartTime && r.FinishDate <= EndTime);
                 }
 
                 // 报警信息模糊搜索
-                if (!string.IsNullOrWhiteSpace(AlarmMessage))
+                if (!string.IsNullOrWhiteSpace(Pn))
                 {
-                    predicate = predicate.AndAlso(r => r.AlarmMessage.Contains(AlarmMessage));
-                }
-
-                // 处理状态筛选
-                if (IsHandledFilter)
-                {
-                    predicate = predicate.AndAlso(r => r.IsHandled == true);
-                }
-                else if (IsUnhandledFilter)
-                {
-                    predicate = predicate.AndAlso(r => r.IsHandled == false);
+                    predicate = predicate.AndAlso(r => r.Pn.Contains(Pn));
                 }
 
                 var result = await _productService.GetRecordsAsync(predicate);
 
                 // 按时间倒序排列（最新的在前面）
-                AllRecords = result.OrderByDescending(r => r.AlarmTime).ToList();
+                AllRecords = result.OrderByDescending(r => r.FinishDate).ToList();
                 TotalCount = AllRecords.Count;
                 TotalPages = (int)Math.Ceiling((double)TotalCount / PageSize);
 
@@ -195,13 +164,10 @@ namespace DiskSortMachine.APP.Views.Curves
         [RelayCommand]
         private void ResetFilters()
         {
-            SelectedAlarmType = "全部";
             StartTime = DateTime.Now.AddDays(-7).Date;
             EndTime = DateTime.Now.Date.AddDays(1).AddSeconds(-1);
             SelectedDate = null;
-            AlarmMessage = string.Empty;
-            IsHandledFilter = false;
-            IsUnhandledFilter = false;
+            Pn = string.Empty;
         }
 
         /// <summary>
@@ -344,7 +310,7 @@ namespace DiskSortMachine.APP.Views.Curves
             }
 
             var startIndex = (CurrentPage - 1) * PageSize;
-            var pagedRecords = AllRecords.Skip(startIndex).Take(PageSize).ToList();
+            var pagedRecords = Enumerable.Take(Enumerable.Skip<DiskWorkRecord>(AllRecords, startIndex), (int)PageSize).ToList();
 
             Records.Clear();
             foreach (var record in pagedRecords)

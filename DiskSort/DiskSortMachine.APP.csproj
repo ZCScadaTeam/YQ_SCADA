@@ -140,16 +140,8 @@
 		  <DependentUpon>SortMainWindow.axaml</DependentUpon>
 		  <SubType>Code</SubType>
 		</Compile>
-		<Compile Update="Views\AA_Main\AutoTestView.axaml.cs">
-		  <DependentUpon>AutoTestView.axaml</DependentUpon>
-		  <SubType>Code</SubType>
-		</Compile>
 		<Compile Update="Views\Config\WorkFormulaView.axaml.cs">
 		  <DependentUpon>WorkFormulaView.axaml</DependentUpon>
-		  <SubType>Code</SubType>
-		</Compile>
-		<Compile Update="Views\AA_Main\MesModeView.axaml.cs">
-		  <DependentUpon>MesModeView.axaml</DependentUpon>
 		  <SubType>Code</SubType>
 		</Compile>
 		<Compile Update="Views\UserCtrl\ScanInputCtrl.axaml.cs">
@@ -170,6 +162,35 @@
 		</Compile>
 		<Compile Update="Views\Curves\logger\UserLogCtrl.axaml.cs">
 		  <DependentUpon>LogCtrl.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Dialogs\PasswordInputDialog.axaml.cs">
+		  <DependentUpon>PasswordInputDialog.axaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\Dialogs\ChangePasswordDialog.axaml.cs">
+		  <DependentUpon>ChangePasswordDialog.axaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\Dialogs\AdminPermissionWindowExample.axaml.cs">
+		  <DependentUpon>AdminPermissionWindowExample.axaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\Query\DiskSortReportPage.axaml.cs">
+		  <DependentUpon>DiskSortReportPage.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Query\AlarmRecordQueryPage.axaml.cs">
+		  <DependentUpon>AlarmRecordQueryPage.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Query\DiskWorkRecordQueryPage.axaml.cs">
+		  <DependentUpon>DiskWorkRecordQueryPage.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\AA_Main\Old\AutoTestView.axaml.cs">
+		  <DependentUpon>AutoTestView.axaml</DependentUpon>
+		  <SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\AA_Main\Old\MesModeView.axaml.cs">
+		  <DependentUpon>MesModeView.axaml</DependentUpon>
 		  <SubType>Code</SubType>
 		</Compile>
 	</ItemGroup>

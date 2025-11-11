@@ -3,16 +3,15 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:ursa="clr-namespace:Ursa.Controls;assembly=Ursa"
-             xmlns:curves="clr-namespace:DiskSortMachine.APP.Views.Curves"
              xmlns:controls="clr-namespace:DiskSortMachine.APP.Views.Controls"
              xmlns:query="clr-namespace:DiskSortMachine.APP.Views.Query"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
-             x:DataType="curves:AlarmRecordViewModel"
+             x:DataType="query:DiskWorkRecordViewModel"
              x:CompileBindings="True"
-             x:Class="DiskSortMachine.APP.Views.Curves.AlarmRecordQueryPage">
+             x:Class="DiskSortMachine.APP.Views.Query.DiskWorkRecordQueryPage">
 
 	<Design.DataContext>
-		<curves:AlarmRecordViewModel />
+		<query:DiskWorkRecordViewModel />
 	</Design.DataContext>
 
 	<UserControl.Resources>
@@ -102,7 +101,7 @@
 		        Margin="0,0,0,10">
 			<StackPanel Orientation="Horizontal" Spacing="10">
 				<TextBlock Text="🔔" FontSize="20" VerticalAlignment="Center" />
-				<TextBlock Text="报警记录查询" 
+				<TextBlock Text="分盘记录查询" 
 				           FontSize="18" 
 				           FontWeight="Bold" 
 				           Foreground="#212529"
@@ -169,35 +168,19 @@
 		        Margin="0,0,0,10">
 			<Grid ColumnDefinitions="*,Auto">
 				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15">
-					<!--<TextBlock Text="⚠️ 报警类型：" 
-					           VerticalAlignment="Center" 
-					           FontWeight="SemiBold"
-					           FontSize="13" />
-					<ComboBox Classes="ClearButton" 
-					          ItemsSource="{Binding AlarmTypes}" 
-					          SelectedItem="{Binding SelectedAlarmType}"
-					          Width="130" />-->
 
 					<Separator Width="1" Height="25" Background="#dee2e6" />
 
-					<TextBlock Text="🔍 报警信息：" 
+					<TextBlock Text="🔍 PN料号：" 
 					           VerticalAlignment="Center" 
 					           FontWeight="SemiBold"
 					           FontSize="13" />
 					<TextBox Classes="clearButton" 
-					         Text="{Binding AlarmMessage}" 
+					         Text="{Binding Pn}" 
 					         Width="200"
-					         Watermark="输入关键字搜索" />
+					         Watermark="输入PN关键字搜索" />
 
 					<Separator Width="1" Height="25" Background="#dee2e6" />
-
-					<!--
-					<CheckBox Content="仅显示已处理" 
-					          IsChecked="{Binding IsHandledFilter}"
-					          VerticalAlignment="Center" />
-					<CheckBox Content="仅显示未处理" 
-					          IsChecked="{Binding IsUnhandledFilter}"
-					          VerticalAlignment="Center" />-->
 				</StackPanel>
 
 				<!-- 操作按钮 -->
@@ -224,75 +207,29 @@
 		</Border>
 
 		<!-- 数据表格 -->
-		<Border Grid.Row="3" 
-		        Background="White"
-		        BorderBrush="#dee2e6" 
-		        BorderThickness="1"
-		        CornerRadius="6"
-		        
-		        Padding="0">
-			<DataGrid x:Name="MyDataGrid" 
-			          ItemsSource="{Binding Records}"
-			          AutoGenerateColumns="False"
-			          CanUserResizeColumns="True"
-			          CanUserSortColumns="True"
-			          GridLinesVisibility="All"
-			          HeadersVisibility="Column"
-			          FontSize="20"
-			          ScrollViewer.HorizontalScrollBarVisibility="Auto"
-			          ScrollViewer.VerticalScrollBarVisibility="Auto">
-				<DataGrid.Columns>
-					<DataGridTextColumn Header="序号" 
-					                    Binding="{Binding ID}" 
-					                    Width="80" />
-					<DataGridTextColumn Header="报警日期" 
-					                    Binding="{Binding AlarmDateStr}" 
-					                    Width="120" />
-					<DataGridTextColumn Header="报警时间" 
-					                    Binding="{Binding AlarmTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" 
-					                    Width="170" />
-					<!--<DataGridTextColumn Header="报警类型" 
-					                    Binding="{Binding AlarmTypeDisplay}" 
-					                    Width="110" />
-					<DataGridTextColumn Header="报警级别" 
-					                    Binding="{Binding AlarmLevel}" 
-					                    Width="90" />-->
-					<DataGridTextColumn Header="报警信息" 
-					                    Binding="{Binding AlarmMessage}" 
-					                    Width="*"
-					                    Foreground="IndianRed"
-					                    FontWeight="Bold"
-					                    MinWidth="300" />
-					<!--<DataGridTemplateColumn Header="处理状态" Width="90">
-						<DataGridTemplateColumn.CellTemplate>
-							<DataTemplate>
-								<Border Background="{Binding IsHandled, Converter={x:Static curves:AlarmRecordQueryPage.IsHandledToBrushConverter}}"
-								        CornerRadius="3"
-								        Padding="5,2"
-								        Margin="5,2"
-								        HorizontalAlignment="Center">
-									<TextBlock Text="{Binding IsHandled, Converter={x:Static curves:AlarmRecordQueryPage.IsHandledToTextConverter}}"
-									           FontSize="11"
-									           FontWeight="SemiBold"
-									           Foreground="White"
-									           HorizontalAlignment="Center"
-									           VerticalAlignment="Center" />
-								</Border>
-							</DataTemplate>
-						</DataGridTemplateColumn.CellTemplate>
-					</DataGridTemplateColumn>
-					<DataGridTextColumn Header="处理时间" 
-					                    Binding="{Binding HandleTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" 
-					                    Width="170" />
-					<DataGridTextColumn Header="处理人" 
-					                    Binding="{Binding HandlePerson}" 
-					                    Width="100" />
-					<DataGridTextColumn Header="处理备注" 
-					                    Binding="{Binding HandleRemark}" 
-					                    Width="200" />-->
-				</DataGrid.Columns>
-			</DataGrid>
-		</Border>
+	    <!-- 数据表格区域 -->
+        <Border Grid.Row="3" Background="#E8F5E8" CornerRadius="8" Padding="20">
+            <StackPanel Spacing="15">
+                <TextBlock Text="分盘数据明细" FontSize="18" FontWeight="Bold" Foreground="#2E7D32"/>
+                <DataGrid Name="ReportDataGrid" Height="300" AutoGenerateColumns="False" 
+                          ItemsSource="{Binding Records}">
+                    <DataGrid.Columns>
+                        <!--<DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="60"/>-->
+                        <DataGridTextColumn Header="分盘日期" Binding="{Binding UseDateStr}" Width="150"/>
+                        <DataGridTextColumn Header="母盘数量" Binding="{Binding TotalCount}" Width="100"/>
+                        <DataGridTextColumn Header="子盘数量" Binding="{Binding SubBarcode}" Width="100"/>
+                        <DataGridTextColumn Header="分盘后数量" Binding="{Binding LeftCount}" Width="100"/>
+                        <DataGridTextColumn Header="分盘时间" Binding="{Binding FinishDate}" Width="150"/>
+                        <DataGridTextColumn Header="操作人" Binding="{Binding OpUser}" Width="150"/>
+                        <DataGridTextColumn Header="料号" Binding="{Binding Pn}" Width="120"/>
+                        <DataGridTextColumn Header="Lot" Binding="{Binding Lot}" Width="120"/>
+                        <DataGridTextColumn Header="LotNo" Binding="{Binding LotNo}" Width="100"/>
+                        <DataGridTextColumn Header="母盘码" Binding="{Binding MasterBarcode}" Width="80"/>
+                       
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
 
 		<!-- 分页控件 -->
 		<controls:PaginationControl Grid.Row="4" 

@@ -9,6 +9,7 @@ using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
 using DiskSortMachine.APP.Serives;
 using DiskSortMachine.APP.Views.Config;
+using DiskSortMachine.APP.Views.Dialogs;
 using Ursa.Controls;
 
 namespace DiskSortMachine.APP.Views.Query
@@ -204,6 +205,14 @@ namespace DiskSortMachine.APP.Views.Query
         {
             try
             {
+                // 请求管理员权限（使用静态方法，可从ViewModel调用）
+                var hasPermission = await AdminPermissionExtensions.RequestAdminPermissionAsync("操作需要管理员权限");
+        
+                if (!hasPermission)
+                {
+                    await MessageDialogExtensions.ShowWarningAsync("权限验证失败，操作已取消");
+                    return;
+                }
                 //弹框  输入料号和对应的配方
                 var options = new DialogOptions()
                 {

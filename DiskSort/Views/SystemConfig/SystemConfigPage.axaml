@@ -193,6 +193,21 @@
 								          IsChecked="{Binding IsPrintEnabled,Mode=TwoWay}" />
 							</StackPanel>
 						</Border>
+						<TextBlock Text="安全配置"
+						           FontSize="16"
+						           FontWeight="Bold"
+						           Foreground="#444"
+						           Margin="0,0,0,10" />
+						<Border Background="#F8F8F8"
+						        BorderBrush="#CCC"
+						        BorderThickness="1"
+						        CornerRadius="6"
+						        Padding="10">
+							<StackPanel Spacing="10">
+								<Button Content="重置密码" FontWeight="SemiBold" Classes="Danger" Width="100"  HorizontalAlignment="Left"
+								          Command="{Binding ResetPasswordCommand }" />
+							</StackPanel>
+						</Border>
 
 						<!-- 保存按钮 -->
 						<Button Content="保存配置"
