@@ -418,7 +418,7 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
         data.Lot=subData.Lot;
         data.VC = subData.VC;
         data.Reelno = subData.ReelNo;
-        
+        data.QTY = subData.QtyValue;
         return data;
     }
 
