@@ -35,7 +35,7 @@ public class Global
             }
             else
             {
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "YWH");
+                return Path.Combine("D:\\models", "REEL_DEFAULT_Master.btw");
             }
         }
     }
@@ -49,7 +49,7 @@ public class Global
         }
         else
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "YWH");
+            return Path.Combine("D:\\models", "REEL_DEFAULT_Sub.btw.btw");
         }
     }
 }

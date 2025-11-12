@@ -578,7 +578,8 @@ public partial class MesModeViewModel : BaseModeViewModel
         }
         finally
         {
-            
+            //清空输入
+            ClearInput();
         }
     }
 
