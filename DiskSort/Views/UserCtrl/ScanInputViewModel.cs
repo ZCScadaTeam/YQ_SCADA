@@ -29,7 +29,16 @@ public partial class ScanInputViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool isFocused = false;
-    
+
+
+
+    public void SetFocus()
+    {
+        IsFocused = false;
+        IsFocused = true;
+    }
+
+
     [ObservableProperty]
     private string err;
     

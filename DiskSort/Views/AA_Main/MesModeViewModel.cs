@@ -207,7 +207,7 @@ public partial class MesModeViewModel : BaseModeViewModel
                     retryScan = false;
                     await MessageDialogExtensions.ShowErrorAsync($"请先完成工号验证!");
                     ShowReadyInfo("请扫描工号");
-                    UserNoInputViewModel.IsFocused = true;
+                    UserNoInputViewModel.SetFocus(); 
                     return;
                 }
 
@@ -215,7 +215,7 @@ public partial class MesModeViewModel : BaseModeViewModel
                 {
                     retryScan = false;
                     await MessageDialogExtensions.ShowErrorAsync($"工号验证失效，请重新验证!");
-                    UserNoInputViewModel.IsFocused = true;
+                    UserNoInputViewModel.SetFocus();
                     ShowReadyInfo("请扫描工号");
                     return;
                 }
@@ -352,6 +352,7 @@ public partial class MesModeViewModel : BaseModeViewModel
                     }
 
                     await MessageDialogExtensions.ShowErrorAsync("条码格式错误");
+                    DiskCodeInputViewModel.SetFocus();
                 }
             }
             catch (Exception e)
@@ -369,13 +370,13 @@ public partial class MesModeViewModel : BaseModeViewModel
                 {
                     
                     ShowDoingInfo("请重新扫描母盘");
-                    DiskCodeInputViewModel.IsFocused = true;
+                    DiskCodeInputViewModel.SetFocus();
                 }
 
                 if (IsScanOK)
                 {
                     ShowDoingInfo("请放料后再次扫描母盘");
-                    DiskCodeConfirmViewModel.IsFocused = true;
+                    DiskCodeConfirmViewModel.SetFocus();
                 }
             }
         }
@@ -435,14 +436,14 @@ public partial class MesModeViewModel : BaseModeViewModel
                 await MessageDialogExtensions.ShowErrorAsync($"工号:[{userCode}] 验证失败,{result.Message}");
                 _userLogger.Error($"工号:[{userCode}] 验证失败,{result.Message}");
                 ShowErrInfo("工号验证失败");
-                UserNoInputViewModel.IsFocused = true;
+                UserNoInputViewModel.SetFocus();
                 return;
             }
 
             CheckOKUser = userCode;
             IsOpCheckSuccess = true;
             UserNoInputViewModel.IsError = false;
-            DiskCodeInputViewModel.IsFocused = true;
+            DiskCodeInputViewModel.SetFocus();
             _userLogger.Info($"工号:[{userCode}] 验证成功");
             ShowReadyInfo("请扫描母盘");
         }
