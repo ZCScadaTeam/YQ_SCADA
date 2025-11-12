@@ -191,7 +191,7 @@ public partial class SortDeviceService : OpStationServiceBase
 					isFirstRecieved = false;
 				}
 			
-				if (data.IsMasterExist==false)
+				if (data.IsMasterExist==false ||true)
 				{
 					_logger.Debug("感应到母盘移走 开始打印标签...");
 					_subPrintService.IsNeedPrint = true;

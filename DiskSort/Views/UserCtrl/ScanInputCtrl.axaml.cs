@@ -107,6 +107,15 @@ public partial class ScanInputCtrl : UserControl
                             ResetInputDetection();
                         }
                     }
+                    
+                    if (args.PropertyName == nameof(vm.IsFocused))
+                    {
+                        // 如果允许键盘输入，重置检测状态
+                        if (vm.IsFocused)
+                        {
+                            FocusOn();
+                        }
+                    }
                 };
             }
         };
@@ -264,6 +273,11 @@ public partial class ScanInputCtrl : UserControl
             _focusTimer?.Stop();
             _focusTimer = null;
         }
+    }
+
+    public void FocusOn()
+    {
+        ScanInputBox.Focus();
     }
 
     /// <summary>

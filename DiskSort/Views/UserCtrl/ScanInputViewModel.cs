@@ -26,6 +26,9 @@ public partial class ScanInputViewModel : ViewModelBase
     
     [ObservableProperty]
     private bool isEnabled = true;
+
+    [ObservableProperty]
+    private bool isFocused = false;
     
     [ObservableProperty]
     private string err;
