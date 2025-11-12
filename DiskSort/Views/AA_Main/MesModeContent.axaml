@@ -53,7 +53,11 @@
 				</ContextMenu>
 			</Border.ContextMenu>
 			<StackPanel Spacing="6">
-				<TextBlock Text="扫码区: 母盘码" Classes="sectionTitle" />
+				<StackPanel Orientation="Horizontal" Spacing="10">
+					<TextBlock Text="扫码区: 母盘码" Classes="sectionTitle" />
+					<Button Command="{Binding ClearInputCommand}" Classes="Danger">清空信息</Button>
+				</StackPanel>
+		
 				<Grid >
 					<Grid.ColumnDefinitions >Auto,*</Grid.ColumnDefinitions>
 					<StackPanel Grid.Column="0">

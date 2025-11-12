@@ -55,7 +55,7 @@
 			<Setter Property="Fill" Value="#F8F9FA" />
 		</Style>
 
-		<!-- DataGrid单元格样式 -->
+	<!-- DataGrid单元格样式 -->
 		<Style Selector="DataGridCell">
 			<Setter Property="HorizontalContentAlignment" Value="Center" />
 			<Setter Property="VerticalContentAlignment" Value="Center" />
@@ -209,26 +209,28 @@
 		<!-- 数据表格 -->
 	    <!-- 数据表格区域 -->
         <Border Grid.Row="3" Background="#E8F5E8" CornerRadius="8" Padding="20">
-            <StackPanel Spacing="15">
-                <TextBlock Text="分盘数据明细" FontSize="18" FontWeight="Bold" Foreground="#2E7D32"/>
-                <DataGrid Name="ReportDataGrid" Height="300" AutoGenerateColumns="False" 
-                          ItemsSource="{Binding Records}">
-                    <DataGrid.Columns>
-                        <!--<DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="60"/>-->
-                        <DataGridTextColumn Header="分盘日期" Binding="{Binding UseDateStr}" Width="150"/>
-                        <DataGridTextColumn Header="母盘数量" Binding="{Binding TotalCount}" Width="100"/>
-                        <DataGridTextColumn Header="子盘数量" Binding="{Binding SubBarcode}" Width="100"/>
-                        <DataGridTextColumn Header="分盘后数量" Binding="{Binding LeftCount}" Width="100"/>
-                        <DataGridTextColumn Header="分盘时间" Binding="{Binding FinishDate}" Width="150"/>
-                        <DataGridTextColumn Header="操作人" Binding="{Binding OpUser}" Width="150"/>
-                        <DataGridTextColumn Header="料号" Binding="{Binding Pn}" Width="120"/>
-                        <DataGridTextColumn Header="Lot" Binding="{Binding Lot}" Width="120"/>
-                        <DataGridTextColumn Header="LotNo" Binding="{Binding LotNo}" Width="100"/>
-                        <DataGridTextColumn Header="母盘码" Binding="{Binding MasterBarcode}" Width="80"/>
-                       
-                    </DataGrid.Columns>
-                </DataGrid>
-            </StackPanel>
+	        <Grid>
+		        <Grid.RowDefinitions>
+			        Auto,*
+		        </Grid.RowDefinitions>
+		        <TextBlock Grid.Row="0" Text="分盘数据明细" FontSize="18" FontWeight="Bold" Foreground="#2E7D32"/>
+		        <DataGrid Grid.Row="1" Name="ReportDataGrid" HorizontalScrollBarVisibility="Auto" HorizontalAlignment="Stretch" VerticalScrollBarVisibility="Auto"  AutoGenerateColumns="False" 
+		                  ItemsSource="{Binding Records}">
+			        <DataGrid.Columns>
+				        <!--<DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="60"/>-->
+				        <DataGridTextColumn Header="分盘日期" Binding="{Binding UseDateStr}" Width="150"/>
+				        <DataGridTextColumn Header="母盘数量" Binding="{Binding TotalCount}" Width="100"/>
+				        <DataGridTextColumn Header="子盘数量" Binding="{Binding UseCount}" Width="100"/>
+				        <DataGridTextColumn Header="分盘后数量" Binding="{Binding LeftCount}" Width="100"/>
+				        <DataGridTextColumn Header="分盘时间" Binding="{Binding FinishDate}" Width="150"/>
+				        <DataGridTextColumn Header="操作人" Binding="{Binding OpUser}" Width="150"/>
+				        <DataGridTextColumn Header="料号" Binding="{Binding Pn}" Width="120"/>
+				        <DataGridTextColumn Header="Lot" Binding="{Binding Lot}" Width="120"/>
+				        <DataGridTextColumn Header="LotNo" Binding="{Binding LotNo}" Width="100"/>
+				        <DataGridTextColumn Header="母盘码" Binding="{Binding MasterBarcode}" Width="80"/>
+			        </DataGrid.Columns>
+		        </DataGrid>
+	        </Grid>
         </Border>
 
 		<!-- 分页控件 -->

@@ -368,7 +368,6 @@ public partial class MesModeViewModel : BaseModeViewModel
                 DiskCodeInputViewModel.NotifyEventCompleted();
                 if (retryScan&& IsScanOK==false)
                 {
-                    
                     ShowDoingInfo("请重新扫描母盘");
                     DiskCodeInputViewModel.SetFocus();
                 }
@@ -411,6 +410,8 @@ public partial class MesModeViewModel : BaseModeViewModel
         }
     }
 
+    
+    
    
     /// <summary>
     /// 工号验证
@@ -636,8 +637,23 @@ public partial class MesModeViewModel : BaseModeViewModel
         }
         catch (Exception e)
         {
-               
+            _logger.Error("添加料号失败...");
+            _logger.Error(e);
         }
+    }
+    
+    [RelayCommand]
+    private void ClearInput()
+    {
+        DiskCodeInputViewModel.InputText = "";
+        DiskCodeInputViewModel.IsError = true;
+        DiskCodeConfirmViewModel.InputText = "";
+        DiskCodeConfirmViewModel.IsError = true;
+        
+        UserNoInputViewModel.IsError = true;
+        UserNoInputViewModel.InputText = "";
+        UserNoInputViewModel.SetFocus();
+        _logger.Debug("清空输入信息成功...");
     }
     
     [RelayCommand]
