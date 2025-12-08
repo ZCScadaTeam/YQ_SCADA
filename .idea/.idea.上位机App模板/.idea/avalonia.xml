@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AvaloniaProject">
+    <option name="projectPerEditor">
+      <map>
+        <entry key="DiskSort/App.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Assets/Icons/Icons.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Assets/Styles/Index.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/AutoTestView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/ManualModeContent.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/MesModeContent.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/MesModeView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/Old/AutoTestView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/Old/MesModeView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/SharedControlPanel.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/SortMainView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/UnifiedModeView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AboutUsPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Config/FormulaSaveAsOtherDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Config/MarkPrintFormulaView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Config/PnConfigView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Config/WorkFormulaView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Curves/AlarmRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Curves/CustomCtrl/DeviceStateCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Curves/CustomCtrl/InputSelectorControl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Curves/CustomCtrl/LogCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Curves/DataRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Curves/logger/LogCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Curves/logger/UserLogCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Dialogs/AdminPermissionWindowExample.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Dialogs/ChangePasswordDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Dialogs/ConfirmDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Dialogs/PasswordInputDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Dialogs/PlcDisconnectDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/DiskSortConfigPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/DiskSortReportPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/HomePage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Internal/MainWindow.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Internal/SplashWindow.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Printer/ProductConfigView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Query/AlarmRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Query/DiskSortReportPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Query/DiskWorkRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Query/PnAddDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Query/PnQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/SystemConfig/SystemConfigPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Tools/ServiceMangerView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/UserCtrl/InputSelectorControl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/UserCtrl/ScanInputCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+      </map>
+    </option>
+  </component>
+</project>
