@@ -44,45 +44,6 @@
 	</UserControl.Styles>
 
 	<StackPanel Spacing="10">
-		<!-- 扫码区域 - 更紧凑 -->
-		<Border Classes="card" Padding="10">
-			<Border.ContextMenu>
-				<ContextMenu>
-					<MenuItem Header="复制测试条码" Command="{Binding CopyTestBarcodeCommand}" />
-					<MenuItem Header="测试完成打印标签" Command="{Binding TestFinishCommand}" />
-				</ContextMenu>
-			</Border.ContextMenu>
-			<StackPanel Spacing="6">
-				<StackPanel Orientation="Horizontal" Spacing="10">
-					<TextBlock Text="扫码区: 母盘码" Classes="sectionTitle" />
-					<Button Command="{Binding ClearInputCommand}" Classes="Danger">清空信息</Button>
-				</StackPanel>
-		
-				<Grid >
-					<Grid.ColumnDefinitions >Auto,*</Grid.ColumnDefinitions>
-					<StackPanel Grid.Column="0">
-						<StackPanel Spacing="4" Orientation="Horizontal">
-							<TextBlock Text="  工号:             " FontWeight="Bold"  />
-							<userCtrl:ScanInputCtrl DataContext="{Binding UserNoInputViewModel }" />
-						</StackPanel>
-						<StackPanel Spacing="4" Orientation="Horizontal">
-							<TextBlock  FontWeight="Bold" Text="  母盘码:          "  />
-							<userCtrl:ScanInputCtrl DataContext="{Binding DiskCodeInputViewModel}" />
-						</StackPanel>
-						<StackPanel Spacing="4" Orientation="Horizontal">
-							<TextBlock Text="  母盘二次扫码:"    FontWeight="Bold"   />
-							<userCtrl:ScanInputCtrl DataContext="{Binding DiskCodeConfirmViewModel}" />
-						</StackPanel>
-					</StackPanel>
-					
-					<Border Padding="10" Margin="10" Grid.Column="1" Background="{Binding DisplayInfoBrush}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" >
-						<TextBlock FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" 
-						           Foreground="Black" Text="{Binding DisplayInfo}"
-						          ></TextBlock>
-					</Border>
-				</Grid>
-			</StackPanel>
-		</Border>
 
 		<Border Classes="card" Padding="10" VerticalAlignment="Stretch">
 			<StackPanel Spacing="8">

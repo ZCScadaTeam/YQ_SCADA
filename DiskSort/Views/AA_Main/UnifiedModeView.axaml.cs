@@ -65,6 +65,7 @@ public partial class UnifiedModeView : UserControl
     
     private void TabControl_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
+        return;
         // 如果是内部更新，只更新最后已知的索引，不处理确认逻辑
         if (_isInternalChange)
         {

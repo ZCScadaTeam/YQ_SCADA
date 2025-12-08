@@ -195,7 +195,7 @@ void AddViewSpecial<TView, TViewModel>(string key) where TView : Control where T
 
 public partial class Program
 {
-	private static string mainWindowTitle = "分盘机自动化系统";
+	private static string mainWindowTitle = "收包机自动化系统";
 	
 	private static Mutex? _mutex;
 	private int a = 1;

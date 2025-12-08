@@ -80,20 +80,7 @@ public partial class UnifiedModeViewModel : ViewModelBase
     /// </summary>
     public void RequestTabSwitch(int newIndex)
     {
-        // 确保索引在有效范围内
-        if (newIndex < 0 || newIndex > 1)
-        {
-            return;
-        }
-        
-        // 如果索引没有变化，不需要处理
-        if (newIndex == _previousTabIndex)
-        {
-            return;
-        }
-        
-        // 异步显示确认对话框
-        _ = ConfirmTabSwitchAsync(newIndex);
+        return;
     }
     
     partial void OnSelectedTabIndexChanged(int value)

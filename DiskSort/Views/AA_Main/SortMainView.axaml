@@ -42,7 +42,7 @@
         <Border Grid.Row="0" Background="{StaticResource Brush.Primary}" Padding="16,12" BorderBrush="{StaticResource Brush.PrimaryDark}" BorderThickness="0,0,0,2">
             <Grid ColumnDefinitions="*,Auto,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15">
-                    <TextBlock Text="分盘机自动化系统" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="收包机自动化系统" FontSize="22" FontWeight="Bold" Foreground="White"/>
                 </StackPanel>
             </Grid>
         </Border>
