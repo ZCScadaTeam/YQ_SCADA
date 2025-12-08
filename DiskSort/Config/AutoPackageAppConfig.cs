@@ -1,0 +1,131 @@
+using AppZC.MgnDu.Core.Models.Cfg;
+
+namespace DiskSortMachine.APP.Config;
+
+/// <summary>
+/// 自动收包机应用配置
+/// </summary>
+public class AutoPackageAppConfig : AppConfig
+{
+    /// <summary>
+    /// WE包装线PLC配置
+    /// </summary>
+    public PlcConnectionConfig WePlc { get; set; } = new();
+    
+    /// <summary>
+    /// 自动收包机PLC配置
+    /// </summary>
+    public PlcConnectionConfig AutoPlc { get; set; } = new();
+    
+    /// <summary>
+    /// RFID1配置
+    /// </summary>
+    public RfidConnectionConfig Rfid1 { get; set; } = new();
+    
+    /// <summary>
+    /// RFID2配置
+    /// </summary>
+    public RfidConnectionConfig Rfid2 { get; set; } = new();
+    
+    /// <summary>
+    /// 扫码器配置
+    /// </summary>
+    public ScannerConnectionConfig Scanner { get; set; } = new();
+    
+    /// <summary>
+    /// MES配置
+    /// </summary>
+    public MesApiConfig Mes { get; set; } = new();
+    
+    /// <summary>
+    /// 处理配置
+    /// </summary>
+    public ProcessingConfig Processing { get; set; } = new();
+    
+    public override string OPName { get; set; } = "自动收包机";
+}
+
+/// <summary>
+/// PLC连接配置
+/// </summary>
+public class PlcConnectionConfig
+{
+    public string Name { get; set; } = string.Empty;
+    public string IpAddress { get; set; } = "127.0.0.1";
+    public int Port { get; set; } = 102;
+    public string PlcType { get; set; } = "S1200";
+    public int HeartbeatInterval { get; set; } = 1400;
+    public int ReconnectAttempts { get; set; } = 99;
+    public int ReconnectDelay { get; set; } = 1000;
+}
+
+/// <summary>
+/// RFID连接配置
+/// </summary>
+public class RfidConnectionConfig
+{
+    public string Name { get; set; } = string.Empty;
+    public string IpAddress { get; set; } = "127.0.0.1";
+    public int Port { get; set; } = 502;
+    public int SlaveId { get; set; } = 1;
+    public int Timeout { get; set; } = 3000;
+}
+
+/// <summary>
+/// 扫码器连接配置
+/// </summary>
+public class ScannerConnectionConfig
+{
+    public string Name { get; set; } = "德利捷扫码器";
+    public string IpAddress { get; set; } = "127.0.0.1";
+    public int Port { get; set; } = 102;
+    public int RetryCount { get; set; } = 3;
+    public int RetryDelay { get; set; } = 500;
+    public int Timeout { get; set; } = 5000;
+}
+
+/// <summary>
+/// MES API配置
+/// </summary>
+public class MesApiConfig
+{
+    public string BaseUrl { get; set; } = "http://10.187.40.38:8022/maxwell-mes-wms";
+    public int Timeout { get; set; } = 30000;
+    public int RetryCount { get; set; } = 3;
+    public int RetryDelay { get; set; } = 1000;
+    
+    public string AutoSendPrintUrl => $"{BaseUrl}/YFPrint/autoSendPrint";
+    public string PacketPrintResultUrl => $"{BaseUrl}/autoPackage/packetPrintResult";
+    public string AutoPackLineInterceptionUrl => $"{BaseUrl}/oqc/autoPackLineInterception";
+}
+
+/// <summary>
+/// 处理配置
+/// </summary>
+public class ProcessingConfig
+{
+    /// <summary>
+    /// 最小处理间隔（毫秒）
+    /// </summary>
+    public int MinProcessInterval { get; set; } = 1000;
+    
+    /// <summary>
+    /// 最大队列大小
+    /// </summary>
+    public int MaxQueueSize { get; set; } = 120;
+    
+    /// <summary>
+    /// 最大记录数
+    /// </summary>
+    public int MaxRecordCount { get; set; } = 100;
+    
+    /// <summary>
+    /// 扫码重试次数
+    /// </summary>
+    public int ScanRetryCount { get; set; } = 3;
+    
+    /// <summary>
+    /// 扫码重试延迟（毫秒）
+    /// </summary>
+    public int ScanRetryDelay { get; set; } = 500;
+}

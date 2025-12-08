@@ -23,16 +23,7 @@ public class HttpClientHelper
     private readonly AppConfig _config;
     
     private readonly AppLogger _logger;
-
-
-    public string UrlBase
-    {
-        get
-        {
-            if (_config?.UrlBase != null) return _config.UrlBase;
-            return "";
-        }
-    }
+    
 
     public HttpClientHelper(RestClient client
     , [Inject(Name = "HttpClientHelper")]AppLogger logger,

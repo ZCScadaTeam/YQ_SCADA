@@ -18,12 +18,12 @@ namespace DiskSortMachine.APP.HttpDemo
         /// <summary>
         /// 物料拆分接口URL
         /// </summary>
-        public string MaterialSplitUrl => _httpClientHelper.UrlBase + UrlConstants.MaterialSplitAdd;
+        public string MaterialSplitUrl =>UrlConstants.MaterialSplitAdd;
 
         /// <summary>
         /// 工号检查接口URL
         /// </summary>
-        public string UserCheckUrl => _httpClientHelper.UrlBase + UrlConstants.UserCheckAndRoleCheck;
+        public string UserCheckUrl => UrlConstants.UserCheckAndRoleCheck;
 
         public MesMaterialSplitService(
             HttpClientHelper httpClientHelper,

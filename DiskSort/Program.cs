@@ -65,8 +65,6 @@ var appConfig = new AppConfig()
 	PlcPort = 502,
 	StationNum = 1,
 	PlcCycleTime = 200,
-	CodeScanner = new SerialPortCodeScannerConfig("COM4", 9600),
-	MarkPrinter = new KeyenceMarkPrinterConfig("192.168.250.25", 50002)
 };
 var app = App.Core = new AppCore();
 app.IOC.AddSingleton(app).AddSingleton(appConfig).AddAliasMap<AppConfig, IAppConfigBase>();

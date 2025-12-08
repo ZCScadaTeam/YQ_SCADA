@@ -3,7 +3,6 @@ using ZC.Config;
 
 
 namespace AppZC.MgnDu.Core.Models.Cfg;
-
 public abstract class OPStationAppConfigBase : ConfigBase, IAppConfigBase
 {
 	public abstract string OPName { get; set; }
