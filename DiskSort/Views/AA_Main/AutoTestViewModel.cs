@@ -36,12 +36,10 @@ public partial class AutoTestViewModel : BaseModeViewModel
         DeviceStateViewModel deviceStateViewModel,
         MainPlcService plcService,
         SortDeviceService sortDeviceService,
-        SubPrintService  subPrintService,
-        MasterPrintService masterPrintService,
         ProductService productService,
         ISqlSugarClient dbClient
     ) : base(logger, logViewModel, modelSelectorViewModel, deviceStateViewModel, 
-             plcService, sortDeviceService, subPrintService, masterPrintService, productService, dbClient)
+             plcService, sortDeviceService, productService, dbClient)
     {
         IsManualMode = true;
         InputSelectorViewModel = inputSelectorViewModel;
@@ -140,16 +138,7 @@ public partial class AutoTestViewModel : BaseModeViewModel
     [RelayCommand]
     private void RePrint(PrintConfigDto  item)
     {
-        _logger?.Info($"RePrint方法被调用，参数: {(item == null ? "null" : item.PN)}");
-        if (item==null)
-        {
-            MainWindow.ShowToast($"选择数据为空",NotificationType.Error);
-        }
-        else
-        {
-            MainWindow.ShowToast($"开始补打: {item.PN}", NotificationType.Information);
-            _subPrintService.PrintByMes(item);
-        }
+       
     }
 
     [RelayCommand]

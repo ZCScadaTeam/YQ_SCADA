@@ -141,15 +141,12 @@ public partial class MesModeViewModel : BaseModeViewModel
     public MesModeViewModel(
        [Inject(Name = "主界面")] AppLogger logger,
        [Inject(SpecialName = "工号输入")] ScanInputViewModel scanInputViewModel,
-       [Inject(SpecialName = "母盘输入")] ScanInputViewModel diskInputViewModel,
-       [Inject(SpecialName = "母盘确认")] ScanInputViewModel diskInputConfirmViewModel,
         LogViewModel logViewModel,
         ModelSelectorViewModel modelSelectorViewModel,
         DeviceStateViewModel deviceStateViewModel,
         MainPlcService plcService,
         SortDeviceService sortDeviceService,
-        SubPrintService  subPrintService,
-        MasterPrintService masterPrintService,
+      
         ProductService productService,
         ISqlSugarClient dbClient,
         MesMaterialSplitService mesService,
@@ -159,12 +156,11 @@ public partial class MesModeViewModel : BaseModeViewModel
         UserLogViewModel userLogViewModel,
         [Inject(Name = Global.UserLogName)] AppLogger userLogger
     ) : base(logger, logViewModel, modelSelectorViewModel, deviceStateViewModel, 
-             plcService, sortDeviceService, subPrintService, masterPrintService, productService, dbClient)
+             plcService, sortDeviceService, productService, dbClient)
     {
          ShowReadyInfo("启动程序");
         _userLogger = userLogger;
-        UserLogViewModel = userLogViewModel;
-        DiskCodeConfirmViewModel = diskInputConfirmViewModel;
+        UserLogViewModel = userLogViewModel; 
         _formulaService = formulaService;
         _addViewModel = pnAddViewModel;
         _pnDbService = pnDbService;
@@ -177,7 +173,6 @@ public partial class MesModeViewModel : BaseModeViewModel
         #endregion
         
         _userLogger.Debug("启动程序");
-        DiskCodeInputViewModel = diskInputViewModel;
         DiskCodeInputViewModel.WaterMark = "请扫码母盘码";
         DiskCodeInputViewModel.OnInputBarcodeFinish += InputSelectorViewModelOnOnInputBarcodeFinish;
         
@@ -666,16 +661,7 @@ public partial class MesModeViewModel : BaseModeViewModel
     [RelayCommand]
     private void RePrint(PrintConfigDto  item)
     {
-        _logger?.Info($"RePrint方法被调用，参数: {(item == null ? "null" : item.PN)}");
-        if (item==null)
-        {
-            MainWindow.ShowToast($"选择数据为空",NotificationType.Error);
-        }
-        else
-        {
-            MainWindow.ShowToast($"开始补打: {item.PN}", NotificationType.Information);
-            _subPrintService.PrintByMes(item);
-        }
+      
     }
     
     [RelayCommand]

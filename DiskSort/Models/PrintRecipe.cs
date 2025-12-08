@@ -43,7 +43,6 @@ public partial class PrintRecipe:ObservableObject
     [ObservableProperty] private string? _分割符号;
     [ObservableProperty] private bool _启用参数设置;
     
-    public SubPrintService SubPrintService;
     public ObservableCollection<PrintParameter> Parameters { get; set; } = new();
     
     public PrintRecipe()
@@ -89,15 +88,6 @@ public partial class PrintRecipe:ObservableObject
     [RelayCommand]
     public void ReflashBtw()
     {
-        var printService = App.Core.IOC.Get<SubPrintService>();
-       bool flag = printService.ReflashTemplate(BtwPath);
-       if (flag == true)
-       {
-           MainWindow.ShowToast("刷新模版成功...");
-       }
-       else
-       {
-           MainWindow.ShowToast("刷新模版失败...",NotificationType.Error);
-       }
+     
     }
 }

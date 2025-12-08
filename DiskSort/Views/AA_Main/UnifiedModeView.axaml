@@ -41,16 +41,16 @@
 
 	<ScrollViewer Padding="10" Background="{StaticResource Brush.Surface}">
 		<StackPanel Spacing="10">
-			<!-- 公共控制面板 -->
-			<aaMain:SharedControlPanel x:Name="SharedPanel" 
-			                            DataContext="{Binding CurrentViewModel}" />
 
 			<!-- Tab 切换区域 -->
 			<TabControl x:Name="ModeTabControl">
-				<TabItem Header="MES模式">
+				<TabItem Header="分流线数据">
 					<aaMain:MesModeContent DataContext="{Binding MesModeViewModel}" />
 				</TabItem>
-				<TabItem Header="手动模式">
+				<TabItem Header="收包机">
+					<aaMain:ManualModeContent DataContext="{Binding ManualModeViewModel}" />
+				</TabItem>
+				<TabItem Header="扫码枪">
 					<aaMain:ManualModeContent DataContext="{Binding ManualModeViewModel}" />
 				</TabItem>
 			</TabControl>

@@ -3,24 +3,18 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using AppZC.MgnDu.Core.Devices;
-using AppZC.MgnDu.Core.Extensions;
 using AppZC.MgnDu.Core.Models.Cfg;
-using AppZC.MgnDu.Core.Services;
 using Avalonia;
 using Avalonia.Controls;
-using DiskSortMachine.APP;
-using DiskSortMachine.APP.BartenderPrint;
 using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Extensions;
 using DiskSortMachine.APP.HttpDemo;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Serives;
-using DiskSortMachine.APP.Serives.Base;
 using DiskSortMachine.APP.Serives.MianService;
 using DiskSortMachine.APP.Serives.MianService.Base;
 using DiskSortMachine.APP.Tools;
 using DiskSortMachine.APP.UIInterface;
-using DiskSortMachine.APP.ViewModels;
 using DiskSortMachine.APP.Views;
 using DiskSortMachine.APP.Views.AA_Main;
 using DiskSortMachine.APP.Views.Curves;
@@ -40,7 +34,6 @@ using AutoTestView = DiskSortMachine.APP.Views.AA_Main.Old.AutoTestView;
 using AutoTestViewModel = DiskSortMachine.APP.Views.AA_Main.AutoTestViewModel;
 using Global = DiskSortMachine.APP.Global;
 using PlcSignalViewModel = DiskSortMachine.APP.Views.PLCIO.PlcSignalViewModel;
-using ProductConfigViewModel = DiskSortMachine.APP.Views.Printer.ProductConfigViewModel;
 using SortMainViewModel = DiskSortMachine.APP.Views.AA_Main.SortMainViewModel;
 
 /*ReflectionUtils.CreateStaticVoidMethodDelegate<string[]>(Assembly.Load("INET.CLI").EntryPoint!)
@@ -121,7 +114,6 @@ AddViewSpecial<ScanInputCtrl,ScanInputViewModel>("母盘输入");
 AddViewSpecial<ScanInputCtrl,ScanInputViewModel>("母盘确认");
 
 AddView<AlarmRecordQueryPage,AlarmRecordViewModel>();
-AddView<ProductConfigView,ProductConfigViewModel>();
 AddView<InputSelectorControl,InputSelectorViewModel>();
 AddView<DiskSortReportPage, DiskSortReportViewModel>();
 
@@ -152,13 +144,6 @@ app.IOC.AddSingleton<RestClient>(
 
 app.IOC.AddSingleton<PnDbService>();
 
-app.IOC.AddSingleton<PrinterApp>(specialName:"子盘打印机");
-
-app.IOC.AddSingleton<PrinterApp>(specialName:"母盘打印机");
-//app.IOC.AddSingleton<PrinterApp>();
-
-app.IOC.AddSingleton<SubPrintService>();
-app.IOC.AddSingleton<MasterPrintService>();
 app.IOC.AddSingleton<AutoTestUiProxy>(creator: (ioc) =>
 	{
 		var viewModel =ioc.Get<AutoTestViewModel>();
@@ -182,11 +167,6 @@ AppDomain.CurrentDomain.UnhandledException += (s, e) =>
 
 AppDomain.CurrentDomain.ProcessExit += (sender, args) =>
 {
-	SubPrintService subPrintService = app.IOC.Get<SubPrintService>();
-	subPrintService?.Dispose();
-	
-	MasterPrintService printService = app.IOC.Get<MasterPrintService>();
-	printService?.Dispose();
 	
 	logger.Debug("程序退出....");			
 };

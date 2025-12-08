@@ -23,9 +23,6 @@ public partial class SortMainViewModel : ViewModelBase
     private DataRecordViewModel _curDataRecordViewModel;
     
     [ObservableProperty]
-    private Printer.ProductConfigViewModel _curProductConfigViewModel;
-    
-    [ObservableProperty]
     private PLCIO.PlcSignalViewModel _curPlcSignalViewModel;
     
     [ObservableProperty]
@@ -65,7 +62,6 @@ public partial class SortMainViewModel : ViewModelBase
                 UnifiedModeViewModel => CurUnifiedModeViewModel,
                 LogViewModel =>CurLogViewModel,
                 SystemConfigViewModel=>CurSystemConfigViewModel,
-                Printer.ProductConfigViewModel =>CurProductConfigViewModel,
                 DataRecordViewModel =>CurDataRecordViewModel,
                 PLCIO.PlcSignalViewModel =>CurPlcSignalViewModel,
                 AlarmRecordViewModel=>CurAlarmRecordViewModel,
@@ -89,7 +85,6 @@ public partial class SortMainViewModel : ViewModelBase
         LogViewModel logViewModel,
         SystemConfigViewModel systemConfigViewModel,
         DataRecordViewModel  dataRecordViewModel,
-        Printer.ProductConfigViewModel productConfigViewModel,
         PLCIO.PlcSignalViewModel plcSignalViewModel,
         AlarmRecordViewModel alarmRecordViewModel,
         MesModeViewModel mesModeViewModel,
@@ -107,7 +102,6 @@ public partial class SortMainViewModel : ViewModelBase
         CurLogViewModel = logViewModel;
         CurAutoTestViewModel = autoTestViewModel;
         CurSystemConfigViewModel = systemConfigViewModel;
-       CurProductConfigViewModel = productConfigViewModel;
        CurPlcSignalViewModel = plcSignalViewModel;
        CurMesModeViewModel = mesModeViewModel;
        CurUnifiedModeViewModel = unifiedModeViewModel;
@@ -180,7 +174,6 @@ public partial class SortMainViewModel : ViewModelBase
                 await MessageDialogExtensions.ShowWarningAsync("权限验证失败，操作已取消");
                 return;
             }
-            CurMainViewModel = CurProductConfigViewModel;
         }
         catch (Exception e)
         {

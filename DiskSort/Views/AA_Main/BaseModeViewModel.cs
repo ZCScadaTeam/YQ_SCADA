@@ -120,8 +120,6 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     
     protected readonly MainPlcService plcService;
     protected readonly SortDeviceService _sortDeviceService;
-    protected readonly SubPrintService _subPrintService;
-    protected readonly MasterPrintService _masterPrintService;
     protected readonly ProductService _productService;
     protected readonly ISqlSugarClient _dbClient;
     protected readonly AppLogger _logger;
@@ -144,8 +142,6 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
         DeviceStateViewModel deviceStateViewModel,
         MainPlcService plcService,
         SortDeviceService sortDeviceService,
-        SubPrintService subPrintService,
-        MasterPrintService masterPrintService,
         ProductService productService,
         ISqlSugarClient dbClient)
     {
@@ -153,8 +149,6 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
         _dbClient = dbClient;
         _productService = productService;
         _sortDeviceService = sortDeviceService;
-        _masterPrintService = masterPrintService;
-        _subPrintService = subPrintService;
         CurDeviceStateViewModel = deviceStateViewModel;
         ModelSelectorViewModel = modelSelectorViewModel;
         CurFormula = ModelSelectorViewModel.Selectedformula;
@@ -330,24 +324,7 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     /// </summary>
     protected virtual async Task PrintAndSave(PrintConfigDto subData,PrintConfigDto masterData)
     {
-        _logger.Debug("开始调度打印...");
-        var taskA = Task.Run( () =>
-        {
-            _subPrintService.IsNeedPrint = true;
-            _subPrintService.PrintByMes(subData);
-            _logger.Debug("子盘打印完成");
-        });
-
-      var  taskB = Task.Run( () =>
-      {
-          _masterPrintService.IsNeedPrint = true;
-          _masterPrintService.PrintByMes(masterData);
-          _logger.Debug("新母盘打印完成");
-      });
-        await Task.WhenAll(taskA, taskB);
-        _logger.Debug("两个打印完成!!!");
-        
-        await plcService.WriteMasterCountAsync((short)CurMasterDiskData.QTY);
+      
     }
     
     /// <summary>
@@ -355,17 +332,7 @@ public abstract partial class BaseModeViewModel : ViewModelBase, IAutoTestUiUpda
     /// </summary>
     protected virtual async Task OnSubFinishedCustom(PrintConfigDto diskData)
     {
-        // 默认实现：打印和保存
-        _subPrintService.IsNeedPrint = true;
-        _subPrintService.PrintByMes(diskData);
-        
-        /*await Task.Run(async () =>
-        {
-            await _productService.SaveRecordAsync(diskData);
-            await _productService.SaveRecordAsync(CurMasterDiskData);
-        });*/
-        
-        await plcService.WriteMasterCountAsync((short)CurMasterDiskData.QTY);
+       
     }
     
     /*/// <summary>

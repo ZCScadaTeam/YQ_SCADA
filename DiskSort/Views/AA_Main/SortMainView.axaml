@@ -56,16 +56,16 @@
                         <TextBlock Text="导航" Foreground="#607D8B" FontSize="12"/>
                         <Separator Background="{StaticResource Brush.Border}"/>
                     </StackPanel>
-                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowUnifiedModePageCommand }">
+                    <!--<Button FontSize="16" Classes="sidebar" Command="{Binding ShowUnifiedModePageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="Run" Width="20" Height="20" />
                             <TextBlock Text="分盘作业"/>
                         </StackPanel>
-                    </Button>
-                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowPnQueryPageCommand  }">
+                    </Button>-->
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowUnifiedModePageCommand  }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="TuneVariant" Width="20" Height="20" />
-                            <TextBlock Text="Pn料号维护"/>
+                            <TextBlock Text="主界面"/>
                         </StackPanel>
                     </Button>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowProdConfigPageCommand  }">

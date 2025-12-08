@@ -36,8 +36,6 @@ public partial class SortDeviceService : OpStationServiceBase
 	private long triggerID = 0;
 	
 	
-	private readonly SubPrintService _subPrintService;
-	
 	public required MainPlcService PlcService { get; init; }
 	
 	
@@ -79,8 +77,7 @@ public partial class SortDeviceService : OpStationServiceBase
 		ModelSelectorViewModel modelSelectorViewModel,
 		DeviceStateViewModel deviceStateViewModel,
 		YieldViewModel yieldViewModel,
-	
-		SubPrintService  subPrintService,
+		
 		AlarmService  alarmService,
 		[Inject(Name = Global.UserLogName)] AppLogger userLogger,
 		AppConfig appConfig) : base(logger)
@@ -90,7 +87,6 @@ public partial class SortDeviceService : OpStationServiceBase
 		_logger = logger;
 		CurFormula = modelSelectorViewModel.Selectedformula;
 		_deviceStateViewModel = deviceStateViewModel;
-		_subPrintService = subPrintService;
 		YieldViewModel = yieldViewModel;
 	}
 	
@@ -174,33 +170,7 @@ public partial class SortDeviceService : OpStationServiceBase
 				await Task.Delay(200);
 				continue;
 			}
-			
-			short count =(short)Math.Round(data.CurFinishCount);
-			if (lastCount!=count)
-			{
-				lastCount = count;
-				OnSubCountChanged?.Invoke(lastCount);
-			}
-			
-			if (data.SubFinishSignal==1)
-			{
-				if (isFirstRecieved)
-				{
-					_logger.Debug($".....................第[{++triggerID}]次收到PLC子盘作业完成信号.......................................");
-					_logger.Debug("等待取走母盘...");
-					isFirstRecieved = false;
-				}
-			
-				if (data.IsMasterExist==false ||true)
-				{
-					_logger.Debug("感应到母盘移走 开始打印标签...");
-					_subPrintService.IsNeedPrint = true;
-					OnSubFinished?.Invoke();
-					OperateResult writeResult = await	plc.WriteAsync(PlcWriteAddr.SubFinish,(short)0);
-					_logger.Debug($"......................处理完成 复位PLC子盘作业完成信号:[{writeResult.IsSuccess}].......................");
-					isFirstRecieved = true;
-				}
-			}
+	
 			await Task.Delay(200);
 		}
 	}
