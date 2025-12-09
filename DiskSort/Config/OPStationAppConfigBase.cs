@@ -21,7 +21,7 @@ public abstract class OPStationAppConfigBase : ConfigBase, IAppConfigBase
 	public int PlcErrorSleepTimeMs { get; set; } = 1000;
 	
 	public int PlcDisConnectSleepTimeMs { get; set; } = 5000;
-	public int PlcCycleTime { get; set; } = 200;
+	public int PlcCycleTime { get; set; } = 500;
 
 	public string DbConnectionString { get; set; } = @"Data Source=00DB/SortDisk.db";
 

@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DiskSortMachine.APP.Services.Communication;
 using DiskSortMachine.APP.Views.Curves;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
 using DiskSortMachine.APP.Views.Dialogs;
@@ -13,6 +14,18 @@ namespace DiskSortMachine.APP.Views.AA_Main;
 
 public partial class SortMainViewModel : ViewModelBase
 {
+    private readonly AutoPlcService _autoPlcService;
+    private readonly WePlcService _wePlcService;
+    
+    #region PLC连接状态
+    
+    [ObservableProperty]
+    private string _autoPlcStatus = "未连接";
+    
+    [ObservableProperty]
+    private string _wePlcStatus = "未连接";
+    
+    #endregion
     [ObservableProperty]
     private LogViewModel _curLogViewModel;
     
@@ -96,12 +109,16 @@ public partial class SortMainViewModel : ViewModelBase
         PnViewModel pnViewModel,
         DiskWorkRecordQueryPage diskworkRecordViewModel,
         ViewModels.GearMappingViewModel gearMappingViewModel,
+        AutoPlcService autoPlcService,
+        WePlcService wePlcService,
         [Inject(Name = "主界面框架")]AppLogger logger
         )
     {
         CurDiskWorkRecordViewModel = diskworkRecordViewModel;
         CurGearMappingViewModel = gearMappingViewModel;
         _logger = logger;
+        _autoPlcService = autoPlcService;
+        _wePlcService = wePlcService;
         CurPnViewModel = pnViewModel;
         CurAlarmRecordViewModel = alarmRecordViewModel;
         CurDataRecordViewModel = dataRecordViewModel;
@@ -112,7 +129,47 @@ public partial class SortMainViewModel : ViewModelBase
         CurMesModeViewModel = mesModeViewModel;
         CurUnifiedModeViewModel = unifiedModeViewModel;
        
+        // 订阅PLC连接状态变化
+        SubscribePlcStatus();
+        
         ShowUnifiedModePage();
+    }
+    
+    /// <summary>
+    /// 订阅PLC连接状态
+    /// </summary>
+    private void SubscribePlcStatus()
+    {
+        // AutoPLC状态变化
+        _autoPlcService.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == nameof(_autoPlcService.IsConnected))
+            {
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+                });
+            }
+        };
+        
+        // WePLC状态变化
+        _wePlcService.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == nameof(_wePlcService.IsConnected))
+            {
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+                });
+            }
+        };
+        
+        // 初始化状态
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+            WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+        });
     }
 
     [RelayCommand]

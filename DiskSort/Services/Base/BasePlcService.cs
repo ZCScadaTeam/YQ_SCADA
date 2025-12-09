@@ -208,7 +208,7 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
 
             CycleStartTime = DateTime.Now;
 
-            // 读取PLC数据 - 由子类实现具体逻辑
+            /*// 读取PLC数据 - 由子类实现具体逻辑
             readResult = await ReadPlcData();
             IsConnected = readResult.IsSuccess;
             if (readResult.IsSuccess == false)
@@ -218,17 +218,7 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
             }
 
             // 处理PLC数据 - 由子类实现
-            await ProcessPlcData(readResult.Content);
-
-            heartbeatValue = (short)((heartbeatValue == 1)?0:1);
-            var writeResult = Plc.Write(heartbeatAddress, heartbeatValue);
-            if (writeResult.IsSuccess == false)
-            {
-                Logger.Error("心跳写入失败 ADDR={heartbeatAddress} {Code}:{Msg}",
-                    heartbeatAddress, writeResult.ErrorCode, writeResult.Message);
-                goto ErrorSleep;
-            }
-
+            await ProcessPlcData(readResult.Content);*/
             CycleTotalTime = DateTime.Now - CycleStartTime;
             InternalCycleTaskCompletionSource?.TrySetResult();
             unchecked

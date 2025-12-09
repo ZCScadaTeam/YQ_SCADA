@@ -21,6 +21,9 @@
         <SolidColorBrush x:Key="Brush.Sidebar" Color="#F5F5F5" />
         <SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF" />
         <SolidColorBrush x:Key="Brush.Border" Color="#DFE3E8" />
+        
+        <!-- 状态转换器 -->
+        <aaMain:StatusToBrushConverter x:Key="StatusToBrushConverter"/>
     </UserControl.Resources>
     <UserControl.Styles>
         <!-- Sidebar button (use class selector + Classes) -->
@@ -40,9 +43,32 @@
     <Grid RowDefinitions="Auto,*,Auto" Background="{StaticResource Brush.Surface}">
         <!-- 顶部标题栏 -->
         <Border Grid.Row="0" Background="{StaticResource Brush.Primary}" Padding="16,12" BorderBrush="{StaticResource Brush.PrimaryDark}" BorderThickness="0,0,0,2">
-            <Grid ColumnDefinitions="*,Auto,Auto">
+            <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15">
                     <TextBlock Text="收包机自动化系统" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                </StackPanel>
+                
+                <!-- PLC连接状态 -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="20">
+                    <!-- AutoPLC状态 -->
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <iconPacks:PackIconMaterial Kind="Cpu64Bit" Width="20" Height="20" Foreground="White" VerticalAlignment="Center"/>
+                        <TextBlock Text="自动PLC:" FontSize="14" Foreground="White" VerticalAlignment="Center"/>
+                        <Border Background="{Binding AutoPlcStatus, Converter={StaticResource StatusToBrushConverter}}" 
+                                CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding AutoPlcStatus}" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                        </Border>
+                    </StackPanel>
+                    
+                    <!-- WePLC状态 -->
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <iconPacks:PackIconMaterial Kind="Cpu64Bit" Width="20" Height="20" Foreground="White" VerticalAlignment="Center"/>
+                        <TextBlock Text="分流PLC:" FontSize="14" Foreground="White" VerticalAlignment="Center"/>
+                        <Border Background="{Binding WePlcStatus, Converter={StaticResource StatusToBrushConverter}}" 
+                                CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding WePlcStatus}" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                        </Border>
+                    </StackPanel>
                 </StackPanel>
             </Grid>
         </Border>
