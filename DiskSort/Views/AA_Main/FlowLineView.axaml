@@ -57,15 +57,18 @@
                     <DataGrid ItemsSource="{Binding FlowRecords}" 
                               AutoGenerateColumns="False" 
                               IsReadOnly="True"
-                              GridLinesVisibility="Horizontal"
-                              Height="250">
+                              GridLinesVisibility="All"
+                              HeadersVisibility="Column"
+                              RowHeight="40"
+                              FontSize="14"
+                              Height="400">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Width="100"/>
-                            <DataGridTextColumn Header="工位" Binding="{Binding Station}" Width="120"/>
-                            <DataGridTextColumn Header="Bin号" Binding="{Binding GearNumber}" Width="80"/>
-                            <DataGridTextColumn Header="设备ID" Binding="{Binding DeviceId}" Width="150"/>
+                            <DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="180"/>
+                            <DataGridTextColumn Header="索引" Binding="{Binding Index}" Width="80"/>
+                            <DataGridTextColumn Header="Bin" Binding="{Binding GearNumber}" Width="80"/>
+                            <DataGridTextColumn Header="条码" Binding="{Binding DeviceId}" Width="150"/>
                             <DataGridTextColumn Header="数量" Binding="{Binding Quantity}" Width="80"/>
-                            <DataGridTextColumn Header="方向" Binding="{Binding Direction}" Width="*"/>
+                            <DataGridTextColumn Header="分流方向" Binding="{Binding Direction}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>

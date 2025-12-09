@@ -22,6 +22,9 @@ public partial class PackageMachineViewModel : ViewModelBase
     private readonly MesPrintService _mesPrint;
     private readonly MesInterceptionService _mesInterception;
 
+    // 累计索引计数器（不会在清除记录时重置）
+    private int _mesRecordIndex = 0;
+
     #region 可观察属性
 
     [ObservableProperty]
@@ -135,6 +138,7 @@ public partial class PackageMachineViewModel : ViewModelBase
     private void ClearMesRecords()
     {
         MesRecords.Clear();
+        // 注意：不重置 _mesRecordIndex，保持累计计数
         AddLog("清除MES记录", LogLevel.Info);
     }
 
@@ -150,6 +154,7 @@ public partial class PackageMachineViewModel : ViewModelBase
         TodayProcessedCount = 0;
         TodaySuccessCount = 0;
         TodayFailCount = 0;
+        _mesRecordIndex = 0; // 重置统计时才重置索引
         AddLog("重置统计数据", LogLevel.Info);
     }
 
@@ -157,6 +162,9 @@ public partial class PackageMachineViewModel : ViewModelBase
     {
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
+            // 递增索引并赋值
+            record.Index = ++_mesRecordIndex;
+            
             MesRecords.Insert(0, record);
             while (MesRecords.Count > 100)
             {
@@ -188,10 +196,13 @@ public partial class PackageMachineViewModel : ViewModelBase
 /// </summary>
 public class MesRecord
 {
+    public int Index { get; set; }
     public DateTime Timestamp { get; set; }
     public string Barcode { get; set; } = string.Empty;
     public string BinNumber { get; set; } = string.Empty;
     public int Quantity { get; set; }
+    public string PipelineName { get; set; } = string.Empty; // 线别
+    public string SideCode { get; set; } = string.Empty; // 侧边
     public string Status { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;
 }

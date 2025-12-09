@@ -68,13 +68,15 @@
                     <DataGrid ItemsSource="{Binding ScanRecords}" 
                               AutoGenerateColumns="False" 
                               IsReadOnly="True"
-                              GridLinesVisibility="Horizontal"
-                              Height="200">
+                              GridLinesVisibility="All"
+                              HeadersVisibility="Column"
+                              RowHeight="40"
+                              FontSize="14"
+                              Height="400">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Width="100"/>
-                            <DataGridTextColumn Header="条码" Binding="{Binding Barcode}" Width="200"/>
-                            <DataGridTextColumn Header="状态" Binding="{Binding Success}" Width="80"/>
-                            <DataGridTextColumn Header="消息" Binding="{Binding Message}" Width="*"/>
+                            <DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="180"/>
+                            <DataGridTextColumn Header="索引" Binding="{Binding Index}" Width="80"/>
+                            <DataGridTextColumn Header="扫码内容" Binding="{Binding Barcode}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>

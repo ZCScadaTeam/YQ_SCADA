@@ -18,6 +18,9 @@ public partial class ScannerViewModel : ViewModelBase
     private readonly PackageProcessingService _packageProcessing;
     private readonly ScannerService _scannerService;
 
+    // 累计索引计数器（不会在清除记录时重置）
+    private int _scanRecordIndex = 0;
+
     #region 可观察属性
 
     [ObservableProperty]
@@ -128,6 +131,7 @@ public partial class ScannerViewModel : ViewModelBase
     private void ClearScanRecords()
     {
         ScanRecords.Clear();
+        // 注意：不重置 _scanRecordIndex，保持累计计数
         AddLog("清除扫码记录", LogLevel.Info);
     }
 
@@ -143,6 +147,7 @@ public partial class ScannerViewModel : ViewModelBase
         TodayScanCount = 0;
         TodaySuccessCount = 0;
         TodayFailCount = 0;
+        _scanRecordIndex = 0; // 重置统计时才重置索引
         AddLog("重置统计数据", LogLevel.Info);
     }
 
@@ -150,6 +155,9 @@ public partial class ScannerViewModel : ViewModelBase
     {
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
+            // 递增索引并赋值
+            record.Index = ++_scanRecordIndex;
+            
             ScanRecords.Insert(0, record);
             while (ScanRecords.Count > 100)
             {
@@ -181,6 +189,7 @@ public partial class ScannerViewModel : ViewModelBase
 /// </summary>
 public class ScanRecord
 {
+    public int Index { get; set; }
     public DateTime Timestamp { get; set; }
     public string Barcode { get; set; } = string.Empty;
     public bool Success { get; set; }

@@ -55,7 +55,7 @@ public class MesInterceptionService
                 BinUId = binUId,
                 DeviceTime = DateTime.Now,
                 Station = station,
-                Pipeline = "11",
+                Pipeline = "1",
                 Side = "A",
                 Sum = sum.ToString(),
                 Count = "10"

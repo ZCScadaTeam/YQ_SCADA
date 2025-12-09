@@ -21,6 +21,9 @@ public partial class FlowLineViewModel : ViewModelBase
     private readonly Station3Service _station3;
     private readonly WePlcService _wePlcService;
 
+    // 累计索引计数器（不会在清除记录时重置）
+    private int _flowRecordIndex = 0;
+
     #region 可观察属性
 
     [ObservableProperty]
@@ -151,6 +154,7 @@ public partial class FlowLineViewModel : ViewModelBase
     private void ClearFlowRecords()
     {
         FlowRecords.Clear();
+        // 注意：不重置 _flowRecordIndex，保持累计计数
         AddLog("清除分流记录", LogLevel.Info);
     }
 
@@ -167,6 +171,7 @@ public partial class FlowLineViewModel : ViewModelBase
         Station1Count = 0;
         Station2Count = 0;
         Station3Count = 0;
+        _flowRecordIndex = 0; // 重置统计时才重置索引
         AddLog("重置统计数据", LogLevel.Info);
     }
 
@@ -174,6 +179,9 @@ public partial class FlowLineViewModel : ViewModelBase
     {
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
+            // 递增索引并赋值
+            record.Index = ++_flowRecordIndex;
+            
             FlowRecords.Insert(0, record);
             while (FlowRecords.Count > 100)
             {
@@ -205,6 +213,7 @@ public partial class FlowLineViewModel : ViewModelBase
 /// </summary>
 public class FlowRecord
 {
+    public int Index { get; set; }
     public DateTime Timestamp { get; set; }
     public string Station { get; set; } = string.Empty;
     public byte GearNumber { get; set; }

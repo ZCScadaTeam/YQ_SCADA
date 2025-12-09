@@ -70,15 +70,19 @@
                     <DataGrid ItemsSource="{Binding MesRecords}" 
                               AutoGenerateColumns="False" 
                               IsReadOnly="True"
-                              GridLinesVisibility="Horizontal"
-                              Height="200">
+                              GridLinesVisibility="All"
+                              HeadersVisibility="Column"
+                              RowHeight="40"
+                              FontSize="14"
+                              Height="400">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Width="100"/>
+                            <DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="180"/>
+                            <DataGridTextColumn Header="索引" Binding="{Binding Index}" Width="80"/>
+                            <DataGridTextColumn Header="Bin" Binding="{Binding BinNumber}" Width="80"/>
                             <DataGridTextColumn Header="条码" Binding="{Binding Barcode}" Width="150"/>
-                            <DataGridTextColumn Header="Bin号" Binding="{Binding BinNumber}" Width="80"/>
                             <DataGridTextColumn Header="数量" Binding="{Binding Quantity}" Width="80"/>
-                            <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="100"/>
-                            <DataGridTextColumn Header="消息" Binding="{Binding Message}" Width="*"/>
+                            <DataGridTextColumn Header="线别" Binding="{Binding PipelineName}" Width="80"/>
+                            <DataGridTextColumn Header="侧边" Binding="{Binding SideCode}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>
