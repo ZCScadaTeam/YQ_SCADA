@@ -127,12 +127,15 @@ public partial class AutoPackageMainViewModel : ObservableObject
         // 工位三事件
         _station3.Station3Completed += OnStation3Completed;
 
-        // PLC状态变化
+        // PLC状态变化（必须在UI线程上更新）
         _autoPlcService.PropertyChanged += (s, e) =>
         {
             if (e.PropertyName == nameof(_autoPlcService.IsConnected))
             {
-                AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+                });
             }
         };
 
@@ -140,7 +143,10 @@ public partial class AutoPackageMainViewModel : ObservableObject
         {
             if (e.PropertyName == nameof(_wePlcService.IsConnected))
             {
-                WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+                });
             }
         };
     }
@@ -152,10 +158,14 @@ public partial class AutoPackageMainViewModel : ObservableObject
     /// </summary>
     private void OnPackageProcessed(object? sender, PackageInfo package)
     {
-        TodayProcessedCount++;
-        CurrentPackageBarcode = package.Barcode;
-        CurrentPackageBin = package.BinNumber.ToString();
-        CurrentPackageQuantity = package.Quantity.ToString();
+        // 必须在UI线程上更新ObservableProperty
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            TodayProcessedCount++;
+            CurrentPackageBarcode = package.Barcode;
+            CurrentPackageBin = package.BinNumber.ToString();
+            CurrentPackageQuantity = package.Quantity.ToString();
+        });
 
         AddLog($"包裹处理: {package.Barcode}, Bin: {package.BinNumber}", LogLevel.Info);
 
@@ -176,14 +186,25 @@ public partial class AutoPackageMainViewModel : ObservableObject
     /// </summary>
     private void OnScanCompleted(object? sender, ScanResult result)
     {
+        // 必须在UI线程上更新ObservableProperty
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (result.Success)
+            {
+                TodaySuccessCount++;
+            }
+            else
+            {
+                TodayFailCount++;
+            }
+        });
+
         if (result.Success)
         {
-            TodaySuccessCount++;
             AddLog($"扫码成功: {result.Data}", LogLevel.Success);
         }
         else
         {
-            TodayFailCount++;
             AddLog($"扫码失败: {result.ErrorMessage}", LogLevel.Error);
         }
 

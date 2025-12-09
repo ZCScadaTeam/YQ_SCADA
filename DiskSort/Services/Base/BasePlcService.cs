@@ -86,8 +86,8 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
         OperateResult<byte[]> readResult;
         byte[] dataBytes;
         
-        // UI线程安全设置初始状态
-        await Dispatcher.UIThread.InvokeAsync(() => 
+        // UI线程安全设置初始状态（使用Post避免死锁）
+        Dispatcher.UIThread.Post(() => 
             DeviceStateViewModel.DeviceStatus = "未连接");
 
         while (cts.IsCancellationRequested == false)

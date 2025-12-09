@@ -85,14 +85,20 @@ public partial class ScannerViewModel : ViewModelBase
         // 扫码完成事件
         _packageProcessing.ScanCompleted += OnScanCompleted;
 
-        // 扫码器连接状态变化
+        // 扫码器连接状态变化（必须在UI线程上更新）
         _scannerService.ConnectionStateChanged += (s, connected) =>
         {
-            ScannerStatus = connected ? "已连接" : "未连接";
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                ScannerStatus = connected ? "已连接" : "未连接";
+            });
         };
         
-        // 初始化状态
-        ScannerStatus = _scannerService.IsConnected ? "已连接" : "未连接";
+        // 初始化状态（必须在UI线程上）
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            ScannerStatus = _scannerService.IsConnected ? "已连接" : "未连接";
+        });
     }
 
     public void UnsubscribeEvents()
@@ -102,19 +108,30 @@ public partial class ScannerViewModel : ViewModelBase
 
     private void OnScanCompleted(object? sender, ScanResult result)
     {
-        TodayScanCount++;
-        LastScanTime = DateTime.Now.ToString("HH:mm:ss");
+        // 必须在UI线程上更新ObservableProperty
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            TodayScanCount++;
+            LastScanTime = DateTime.Now.ToString("HH:mm:ss");
+
+            if (result.Success)
+            {
+                TodaySuccessCount++;
+                LastScanData = result.Data ?? "-";
+            }
+            else
+            {
+                TodayFailCount++;
+                LastScanData = "扫码失败";
+            }
+        });
 
         if (result.Success)
         {
-            TodaySuccessCount++;
-            LastScanData = result.Data ?? "-";
             AddLog($"扫码成功: {result.Data}", LogLevel.Success);
         }
         else
         {
-            TodayFailCount++;
-            LastScanData = "扫码失败";
             AddLog($"扫码失败: {result.ErrorMessage}", LogLevel.Error);
         }
 

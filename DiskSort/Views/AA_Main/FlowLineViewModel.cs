@@ -90,17 +90,23 @@ public partial class FlowLineViewModel : ViewModelBase
         // 订阅工位三事件
         _station3.Station3Completed += OnStation3Completed;
 
-        // PLC状态变化
+        // PLC状态变化（必须在UI线程上更新）
         _wePlcService.PropertyChanged += (s, e) =>
         {
             if (e.PropertyName == nameof(_wePlcService.IsConnected))
             {
-                WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+                });
             }
         };
         
-        // 初始化状态
-        WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+        // 初始化状态（必须在UI线程上）
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+        });
     }
 
     public void UnsubscribeEvents()
@@ -111,12 +117,16 @@ public partial class FlowLineViewModel : ViewModelBase
 
     private void OnFlowCompleted(object? sender, FlowCompletedEventArgs e)
     {
-        TodayFlowCount++;
+        // 必须在UI线程上更新ObservableProperty
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            TodayFlowCount++;
 
-        if (e.Station == WorkStationType.Station1)
-            Station1Count++;
-        else if (e.Station == WorkStationType.Station2)
-            Station2Count++;
+            if (e.Station == WorkStationType.Station1)
+                Station1Count++;
+            else if (e.Station == WorkStationType.Station2)
+                Station2Count++;
+        });
 
         AddLog($"{e.Station}分流: {e.Direction}, Bin: {e.GearNumber}", LogLevel.Info);
 
@@ -133,8 +143,12 @@ public partial class FlowLineViewModel : ViewModelBase
 
     private void OnStation3Completed(object? sender, Station3CompletedEventArgs e)
     {
-        TodayFlowCount++;
-        Station3Count++;
+        // 必须在UI线程上更新ObservableProperty
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            TodayFlowCount++;
+            Station3Count++;
+        });
 
         var signal = e.ControlSignal == 1 ? "直流" : "侧流";
         AddLog($"工位三位置{e.Position}: {signal}, Bin: {e.GearNumber}", LogLevel.Info);

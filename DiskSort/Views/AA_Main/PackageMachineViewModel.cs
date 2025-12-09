@@ -96,17 +96,23 @@ public partial class PackageMachineViewModel : ViewModelBase
         // 包裹处理事件
         _packageProcessing.PackageProcessed += OnPackageProcessed;
 
-        // PLC状态变化
+        // PLC状态变化（必须在UI线程上更新）
         _autoPlcService.PropertyChanged += (s, e) =>
         {
             if (e.PropertyName == nameof(_autoPlcService.IsConnected))
             {
-                AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+                });
             }
         };
         
-        // 初始化状态
-        AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+        // 初始化状态（必须在UI线程上）
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+        });
     }
 
     public void UnsubscribeEvents()
@@ -116,10 +122,14 @@ public partial class PackageMachineViewModel : ViewModelBase
 
     private void OnPackageProcessed(object? sender, PackageInfo package)
     {
-        TodayProcessedCount++;
-        CurrentPackageBarcode = package.Barcode;
-        CurrentPackageBin = package.BinNumber.ToString();
-        CurrentPackageQuantity = package.Quantity.ToString();
+        // 必须在UI线程上更新ObservableProperty
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            TodayProcessedCount++;
+            CurrentPackageBarcode = package.Barcode;
+            CurrentPackageBin = package.BinNumber.ToString();
+            CurrentPackageQuantity = package.Quantity.ToString();
+        });
 
         AddLog($"包裹处理: {package.Barcode}, Bin: {package.BinNumber}", LogLevel.Info);
 
