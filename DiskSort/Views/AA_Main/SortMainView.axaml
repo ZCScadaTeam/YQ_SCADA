@@ -98,6 +98,12 @@
                             <TextBlock Text="PLC监控"/>
                         </StackPanel>
                     </Button>
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowGearMappingPageCommand }">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="Cog" Width="20" Height="20" />
+                            <TextBlock Text="档位配置"/>
+                        </StackPanel>
+                    </Button>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowSystemConfigPageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="CogOutline" Width="20" Height="20" />

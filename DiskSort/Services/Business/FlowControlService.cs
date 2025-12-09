@@ -9,9 +9,8 @@ using DiskSortMachine.APP.Services.Communication;
 using ZC;
 using ZC.IOC;
 using ZC.TaskService;
-using RfidService = DiskSortMachine.APP.Serives.Communication.RfidService;
 
-namespace DiskSortMachine.APP.Serives.Business;
+namespace DiskSortMachine.APP.Services.Business;
 
 /// <summary>
 /// 分流控制服务
@@ -97,18 +96,19 @@ public class FlowControlService : OpStationServiceBase
 
             _logger.Info("收到DB1000.0地址等于1，开始处理工位一");
 
-            // 读取RFID1数据
-            var rfidData = await _rfidService.ReadRfid1Async(ct);
-            if (rfidData == null)
+            // 读取RFID1数据（工位一数据从偏移2开始，读取80字节）
+            var rfidBytes = await _rfidService.ReadRfid1DataAsync(0, 80);
+            if (rfidBytes == null || rfidBytes.Length < 20)
             {
                 _logger.Warn("工位一RFID读取失败");
                 await HandleRfidError("DB1000.0", "DB1000.8", ct);
                 return;
             }
 
-            var gearNumber = rfidData.GearNumber;
-            var quantity = rfidData.Quantity;
-            var deviceId = rfidData.DeviceId;
+            // 解析RFID数据（偏移2）
+            var gearNumber = rfidBytes[2];
+            var quantity = rfidBytes[3];
+            var deviceId = System.Text.Encoding.ASCII.GetString(rfidBytes, 10, 10).Trim('\0', ' ');
 
             // 检查挡位号是否有效
             if (gearNumber == 0)
@@ -171,18 +171,19 @@ public class FlowControlService : OpStationServiceBase
 
             _logger.Info("收到DB1000.24地址等于1，开始处理工位二");
 
-            // 读取RFID2数据
-            var rfidData = await _rfidService.ReadRfid2Async(ct);
-            if (rfidData == null)
+            // 读取RFID2数据（工位二数据从偏移42开始，读取80字节）
+            var rfidBytes = await _rfidService.ReadRfid2DataAsync(0, 80);
+            if (rfidBytes == null || rfidBytes.Length < 60)
             {
                 _logger.Warn("工位二RFID读取失败");
                 await HandleRfidError("DB1000.24", "DB1000.32", ct);
                 return;
             }
 
-            var gearNumber = rfidData.GearNumber;
-            var quantity = rfidData.Quantity;
-            var deviceId = rfidData.DeviceId;
+            // 解析RFID数据（偏移42）
+            var gearNumber = rfidBytes[42];
+            var quantity = rfidBytes[43];
+            var deviceId = System.Text.Encoding.ASCII.GetString(rfidBytes, 50, 10).Trim('\0', ' ');
 
             // 检查挡位号是否有效
             if (gearNumber == 0)

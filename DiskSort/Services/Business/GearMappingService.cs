@@ -105,7 +105,13 @@ public class GearMappingService
                 
                 foreach (var gear in station.Value)
                 {
-                    stationConfig[gear.Key.ToString()] = gear.Value == FlowDirection.Direct ? "直流" : "侧流";
+                    var directionText = gear.Value switch
+                    {
+                        FlowDirection.Straight => "直流",
+                        FlowDirection.Side => "侧流",
+                        _ => "直流"
+                    };
+                    stationConfig[gear.Key.ToString()] = directionText;
                 }
                 
                 config[station.Key] = stationConfig;
@@ -169,6 +175,40 @@ public class GearMappingService
         
         _mappings[stationName][gearNumber] = direction;
         _logger.Info($"设置 {stationName} Bin{gearNumber} -> {direction}");
+        
+        // 自动保存配置
+        SaveMappings();
+    }
+    
+    /// <summary>
+    /// 添加或更新映射（兼容方法）
+    /// </summary>
+    public void AddOrUpdateMapping(string stationName, byte gearNumber, FlowDirection direction)
+    {
+        SetDirection(stationName, gearNumber, direction);
+    }
+    
+    /// <summary>
+    /// 删除映射
+    /// </summary>
+    public void RemoveMapping(string stationName, byte gearNumber)
+    {
+        if (_mappings.ContainsKey(stationName) && _mappings[stationName].ContainsKey(gearNumber))
+        {
+            _mappings[stationName].Remove(gearNumber);
+            _logger.Info($"删除 {stationName} Bin{gearNumber} 的映射");
+            
+            // 自动保存配置
+            SaveMappings();
+        }
+    }
+    
+    /// <summary>
+    /// 获取所有映射（兼容方法）
+    /// </summary>
+    public Dictionary<byte, FlowDirection> GetAllMappings(string stationName)
+    {
+        return GetStationMappings(stationName);
     }
     
     /// <summary>

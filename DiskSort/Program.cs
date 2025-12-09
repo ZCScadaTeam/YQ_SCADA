@@ -12,6 +12,7 @@ using DiskSortMachine.APP.HttpDemo;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Services.Business;
+using DiskSortMachine.APP.Services.Communication;
 using DiskSortMachine.APP.Services.MES;
 using DiskSortMachine.APP.Services.MianService;
 using DiskSortMachine.APP.Services.MianService.Base;
@@ -43,6 +44,8 @@ using PackageMachineView = DiskSortMachine.APP.Views.AA_Main.PackageMachineView;
 using PackageMachineViewModel = DiskSortMachine.APP.Views.AA_Main.PackageMachineViewModel;
 using ScannerView = DiskSortMachine.APP.Views.AA_Main.ScannerView;
 using ScannerViewModel = DiskSortMachine.APP.Views.AA_Main.ScannerViewModel;
+using GearMappingView = DiskSortMachine.APP.Views.GearMapping.GearMappingView;
+using GearMappingViewModel = DiskSortMachine.APP.ViewModels.GearMappingViewModel;
 
 /*ReflectionUtils.CreateStaticVoidMethodDelegate<string[]>(Assembly.Load("INET.CLI").EntryPoint!)
 	(args.Concat(["Desktop"]).ToArray());*/
@@ -132,6 +135,10 @@ AddView<InputSelectorControl,InputSelectorViewModel>();
 AddView<DiskSortReportPage, DiskSortReportViewModel>();
 
 AddView<IODataPage,PlcSignalViewModel>();
+
+// 档位配置界面
+AddView<GearMappingView, GearMappingViewModel>();
+
 app.IOC.AddSingleton<AppService>();
 
 app.IOC.AddSingleton<IAutoTestUiUpdater, AutoTestViewModel>();
@@ -169,7 +176,7 @@ app.IOC.AddSingleton<AutoTestUiProxy>(creator: (ioc) =>
 // ========== 通信服务注册 ==========
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.AutoPlcService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.WePlcService>();
-app.IOC.AddSingleton<DiskSortMachine.APP.Serives.Communication.RfidService>();
+app.IOC.AddSingleton<RfidService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.ScannerService>();
 
 // ========== MES服务注册 ==========
@@ -179,8 +186,8 @@ app.IOC.AddSingleton<DiskSortMachine.APP.Serives.MES.MesInterceptionService>();
 // ========== 业务服务注册 ==========
 app.IOC.AddSingleton<GearMappingService>();
 app.IOC.AddSingleton<PackageProcessingService>();
-app.IOC.AddSingleton<DiskSortMachine.APP.Serives.Business.FlowControlService>();
-app.IOC.AddSingleton<DiskSortMachine.APP.Serives.Business.Station3Service>();
+app.IOC.AddSingleton<FlowControlService>();
+app.IOC.AddSingleton<Station3Service>();
 
 #endregion
 	
@@ -191,16 +198,16 @@ try
 {
 	logger.Info("正在注册自动收包机服务到ServiceManager...");
 	
-	Core.ServiceManager!
+	App.Core.ServiceManager!
 		// 通信服务
 		.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.AutoPlcService>())
 		.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.WePlcService>())
-		.AddService(app.IOC.Get<DiskSortMachine.APP.Serives.Communication.RfidService>())
+		.AddService(app.IOC.Get<RfidService>())
 		.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.ScannerService>())
 		// 业务服务
 		.AddService(app.IOC.Get<PackageProcessingService>())
-		.AddService(app.IOC.Get<DiskSortMachine.APP.Serives.Business.FlowControlService>())
-		.AddService(app.IOC.Get<DiskSortMachine.APP.Serives.Business.Station3Service>());
+		.AddService(app.IOC.Get<FlowControlService>())
+		.AddService(app.IOC.Get<Station3Service>());
 	
 	logger.Info("自动收包机服务注册完成");
 }

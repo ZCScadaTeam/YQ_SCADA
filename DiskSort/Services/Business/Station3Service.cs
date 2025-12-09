@@ -1,19 +1,11 @@
 using DiskSortMachine.APP.Config;
-using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
-using DiskSortMachine.APP.Serives.Communication;
 using DiskSortMachine.APP.Serives.MES;
-using INET.Tools;
-using System.Text;
-using DiskSortMachine.APP.Services;
-using DiskSortMachine.APP.Services.Business;
 using DiskSortMachine.APP.Services.Communication;
-using ZC;
+using INET.Tools;
 using ZC.IOC;
-using ZC.TaskService;
-using RfidService = DiskSortMachine.APP.Serives.Communication.RfidService;
 
-namespace DiskSortMachine.APP.Serives.Business;
+namespace DiskSortMachine.APP.Services.Business;
 
 /// <summary>
 /// 工位三服务
@@ -174,9 +166,9 @@ public class Station3Service : OpStationServiceBase
                 return;
             }
 
-            var gearNumber = rfidData.GearNumber;
-            var quantity = rfidData.Quantity;
-            var deviceId = rfidData.DeviceId;
+            var gearNumber = rfidData.Value.GearNumber;
+            var quantity = rfidData.Value.Quantity;
+            var deviceId = rfidData.Value.DeviceId;
 
             // 检查挡位号是否有效
             if (gearNumber == 0)
@@ -258,7 +250,7 @@ public class Station3Service : OpStationServiceBase
     /// 根据偏移量读取RFID数据
     /// 工位三使用RFID1，但数据在不同的偏移位置
     /// </summary>
-    private async Task<RfidData?> ReadRfidDataByOffset(int offset, CancellationToken ct)
+    private async Task<(byte GearNumber, byte Quantity, string DeviceId)?> ReadRfidDataByOffset(int offset, CancellationToken ct)
     {
         try
         {
@@ -268,9 +260,20 @@ public class Station3Service : OpStationServiceBase
             // 位置3: offset=62
             // 位置4: offset=22
             
-            // 使用RfidService的通用方法，传入RFID编号和偏移量
-            var rfidData = await _rfidService.ReadRfidDataAsync(1, offset, ct);
-            return rfidData;
+            // 读取RFID1数据（读取足够的字节以包含offset位置的数据）
+            var rfidBytes = await _rfidService.ReadRfid1DataAsync(0, offset + 20);
+            if (rfidBytes == null || rfidBytes.Length < offset + 18)
+            {
+                _logger.Error($"RFID数据长度不足，offset={offset}");
+                return null;
+            }
+            
+            // 解析RFID数据
+            var gearNumber = rfidBytes[offset];
+            var quantity = rfidBytes[offset + 1];
+            var deviceId = System.Text.Encoding.ASCII.GetString(rfidBytes, offset + 8, 10).Trim('\0', ' ');
+            
+            return (gearNumber, quantity, deviceId);
         }
         catch (Exception ex)
         {

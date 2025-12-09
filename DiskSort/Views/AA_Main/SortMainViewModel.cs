@@ -50,6 +50,9 @@ public partial class SortMainViewModel : ViewModelBase
     
     [ObservableProperty]
     private DiskWorkRecordQueryPage  _curDiskWorkRecordViewModel;
+    
+    [ObservableProperty]
+    private ViewModels.GearMappingViewModel _curGearMappingViewModel;
 	
     public object CurMainContent
     {
@@ -68,6 +71,7 @@ public partial class SortMainViewModel : ViewModelBase
                 MesModeViewModel=>CurMesModeViewModel,
                 PnViewModel=>CurPnViewModel,
                 DiskWorkRecordQueryPage =>CurDiskWorkRecordViewModel,
+                ViewModels.GearMappingViewModel=>CurGearMappingViewModel,
                 _ => CurUnifiedModeViewModel != null ? (object)CurUnifiedModeViewModel : CurAutoTestViewModel
             };
         }
@@ -91,10 +95,12 @@ public partial class SortMainViewModel : ViewModelBase
         UnifiedModeViewModel unifiedModeViewModel,
         PnViewModel pnViewModel,
         DiskWorkRecordQueryPage diskworkRecordViewModel,
+        ViewModels.GearMappingViewModel gearMappingViewModel,
         [Inject(Name = "主界面框架")]AppLogger logger
         )
     {
         CurDiskWorkRecordViewModel = diskworkRecordViewModel;
+        CurGearMappingViewModel = gearMappingViewModel;
         _logger = logger;
         CurPnViewModel = pnViewModel;
         CurAlarmRecordViewModel = alarmRecordViewModel;
@@ -208,5 +214,28 @@ public partial class SortMainViewModel : ViewModelBase
     public void ShowPnQueryPage()
     {
         CurMainViewModel = CurPnViewModel;
+    }
+    
+    [RelayCommand]
+    public async Task ShowGearMappingPage()
+    {
+        try
+        {
+            // 请求管理员权限
+            var hasPermission = await AdminPermissionExtensions.RequestAdminPermissionAsync("档位配置需要管理员权限");
+            
+            if (!hasPermission)
+            {
+                await MessageDialogExtensions.ShowWarningAsync("权限验证失败，操作已取消");
+                return;
+            }
+            
+            CurMainViewModel = CurGearMappingViewModel;
+        }
+        catch (Exception e)
+        {
+            _logger.Error("切换档位配置界面错误");
+            _logger.Error(e);
+        }
     }
 }

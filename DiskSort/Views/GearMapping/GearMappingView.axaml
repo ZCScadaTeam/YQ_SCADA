@@ -1,0 +1,196 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:DiskSortMachine.APP.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             x:Class="DiskSortMachine.APP.Views.GearMapping.GearMappingView"
+             x:DataType="vm:GearMappingViewModel">
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- 标题 -->
+            <RowDefinition Height="Auto"/>  <!-- 工位和方向选择 -->
+            <RowDefinition Height="*"/>     <!-- 主内容区 -->
+            <RowDefinition Height="Auto"/>  <!-- 操作按钮 -->
+        </Grid.RowDefinitions>
+        
+        <!-- 标题 -->
+        <TextBlock Grid.Row="0" 
+                   Text="档位配置管理" 
+                   FontSize="24" 
+                   FontWeight="Bold"
+                   Margin="0,0,0,20"/>
+        
+        <!-- 工位和方向选择 -->
+        <Grid Grid.Row="1" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="40"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="200"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- 工位选择 -->
+            <TextBlock Grid.Column="0" 
+                       Text="选择工位:" 
+                       VerticalAlignment="Center"
+                       FontSize="16"
+                       Margin="0,0,10,0"/>
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding Workstations}"
+                      SelectedItem="{Binding SelectedWorkstation}"
+                      FontSize="16"
+                      Height="40"/>
+            
+            <!-- 方向输入 -->
+            <TextBlock Grid.Column="3" 
+                       Text="方向:" 
+                       VerticalAlignment="Center"
+                       FontSize="16"
+                       Margin="0,0,10,0"/>
+            <ComboBox Grid.Column="4"
+                      ItemsSource="{Binding Directions}"
+                      SelectedItem="{Binding DirectionInput}"
+                      FontSize="16"
+                      Height="40"/>
+        </Grid>
+        
+        <!-- 主内容区 -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- 左侧：档位选择 -->
+            <Border Grid.Column="0" 
+                    BorderBrush="#CCCCCC" 
+                    BorderThickness="1" 
+                    CornerRadius="4"
+                    Padding="10">
+                <TabControl>
+                    <!-- Tab1: 单个选择 -->
+                    <TabItem Header="单个选择">
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding GearSelections}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding DisplayText}"
+                                                  IsChecked="{Binding IsSelected}"
+                                                  Margin="5"
+                                                  MinWidth="60"
+                                                  FontSize="14"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </TabItem>
+                    
+                    <!-- Tab2: 分组选择 -->
+                    <TabItem Header="分组选择">
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding GroupSelections}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Vertical"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding DisplayText}"
+                                                  IsChecked="{Binding IsChecked}"
+                                                  Margin="5"
+                                                  FontSize="14"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </Border>
+            
+            <!-- 右侧：配置列表 -->
+            <Border Grid.Column="2" 
+                    BorderBrush="#CCCCCC" 
+                    BorderThickness="1" 
+                    CornerRadius="4"
+                    Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    
+                    <TextBlock Grid.Row="0" 
+                               Text="已配置档位" 
+                               FontSize="16" 
+                               FontWeight="Bold"
+                               Margin="0,0,0,10"/>
+                    
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding MappingList}"
+                             SelectedItem="{Binding SelectedMappingItem}"
+                             FontSize="14">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayText}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+        
+        <!-- 操作按钮 -->
+        <StackPanel Grid.Row="3" 
+                    Orientation="Horizontal" 
+                    HorizontalAlignment="Center"
+                    Margin="0,20,0,0"
+                    Spacing="10">
+            <Button Content="设置方向" 
+                    Command="{Binding SetMappingCommand}"
+                    Width="120"
+                    Height="40"
+                    FontSize="16"
+                    Background="#4CAF50"
+                    Foreground="White"/>
+            <Button Content="删除配置" 
+                    Command="{Binding DeleteMappingCommand}"
+                    Width="120"
+                    Height="40"
+                    FontSize="16"
+                    Background="#F44336"
+                    Foreground="White"/>
+            <Button Content="反选" 
+                    Command="{Binding InvertSelectionCommand}"
+                    Width="120"
+                    Height="40"
+                    FontSize="16"/>
+            <Button Content="全选" 
+                    Command="{Binding SelectAllCommand}"
+                    Width="120"
+                    Height="40"
+                    FontSize="16"/>
+            <Button Content="清空选择" 
+                    Command="{Binding ClearSelectionCommand}"
+                    Width="120"
+                    Height="40"
+                    FontSize="16"/>
+            <Button Content="刷新" 
+                    Command="{Binding RefreshMappingListCommand}"
+                    Width="120"
+                    Height="40"
+                    FontSize="16"
+                    Background="#2196F3"
+                    Foreground="White"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

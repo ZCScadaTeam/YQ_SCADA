@@ -3,8 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
-using DiskSortMachine.APP.Serives.Business;
-using DiskSortMachine.APP.Serives.Communication;
 using INET.Tools;
 using System.Collections.ObjectModel;
 using DiskSortMachine.APP.Services.Business;

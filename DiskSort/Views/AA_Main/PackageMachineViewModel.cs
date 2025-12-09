@@ -1,8 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Models;
-using DiskSortMachine.APP.Serives.Business;
-using DiskSortMachine.APP.Serives.Communication;
 using DiskSortMachine.APP.Serives.MES;
 using INET.Tools;
 using System.Collections.ObjectModel;

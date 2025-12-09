@@ -45,8 +45,8 @@ public static class ConfigLoader
     {
         return new AutoPackageAppConfig
         {
-            PlcAddress = "192.168.1.3",
-            PlcPort = 502,
+            PlcAddress = "192.168.180.42",
+            PlcPort = 102,
             StationNum = 1,
             PlcCycleTime = 200,
             OPName = "自动收包机",
@@ -54,8 +54,8 @@ public static class ConfigLoader
             AutoPlc = new PlcConnectionConfig
             {
                 Name = "自动收包机PLC",
-                IpAddress = "192.168.1.3",
-                Port = 502,
+                IpAddress = "192.168.180.42",
+                Port = 102,
                 PlcType = "SiemensS7_1200",
                 HeartbeatInterval = 1400,
                 ReconnectAttempts = 99,
@@ -65,8 +65,8 @@ public static class ConfigLoader
             WePlc = new PlcConnectionConfig
             {
                 Name = "WE包装线PLC",
-                IpAddress = "192.168.1.4",
-                Port = 502,
+                IpAddress = "192.168.180.20",
+                Port = 102,
                 PlcType = "SiemensS7_1200",
                 HeartbeatInterval = 1400,
                 ReconnectAttempts = 99,
@@ -76,7 +76,7 @@ public static class ConfigLoader
             Rfid1 = new RfidConnectionConfig
             {
                 Name = "RFID读写器1",
-                IpAddress = "192.168.1.110",
+                IpAddress = "192.168.180.204",
                 Port = 502,
                 SlaveId = 1,
                 Timeout = 3000
@@ -85,7 +85,7 @@ public static class ConfigLoader
             Rfid2 = new RfidConnectionConfig
             {
                 Name = "RFID读写器2",
-                IpAddress = "192.168.1.111",
+                IpAddress = "192.168.180.202",
                 Port = 502,
                 SlaveId = 1,
                 Timeout = 3000
@@ -94,8 +94,8 @@ public static class ConfigLoader
             Scanner = new ScannerConnectionConfig
             {
                 Name = "德利捷扫码器",
-                IpAddress = "192.168.1.120",
-                Port = 51236,
+                IpAddress = "192.168.180.47",
+                Port = 102,
                 RetryCount = 3,
                 RetryDelay = 500,
                 Timeout = 5000
@@ -115,7 +115,7 @@ public static class ConfigLoader
                 MaxQueueSize = 120,
                 MaxRecordCount = 100,
                 ScanRetryCount = 3,
-                ScanRetryDelay = 500
+                ScanRetryDelay = 1000
             }
         };
     }

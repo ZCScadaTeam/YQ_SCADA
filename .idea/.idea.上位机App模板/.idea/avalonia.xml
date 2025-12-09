@@ -35,6 +35,7 @@
         <entry key="DiskSort/Views/Dialogs/PlcDisconnectDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/DiskSortConfigPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/DiskSortReportPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/GearMapping/GearMappingView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/HomePage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Internal/MainWindow.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Internal/SplashWindow.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />

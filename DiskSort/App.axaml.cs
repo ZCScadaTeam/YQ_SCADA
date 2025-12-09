@@ -47,12 +47,12 @@ public partial class App :Avalonia. Application
 		{
 			Core.ServiceManager!
 				.AddService(Core.IOC.Get<AppService>())
-				.AddService(Core.IOC.Get<BasePlcIOService>())
+				//.AddService(Core.IOC.Get<BasePlcIOService>())
 				;
 
-			Core.ServiceManager!
+			/*Core.ServiceManager!
 				.AddService(Core.IOC.Get<MainPlcService>())
-				.AddService(Core.IOC.Get<SortDeviceService>());
+				.AddService(Core.IOC.Get<SortDeviceService>());*/
 		}
 	}
 
