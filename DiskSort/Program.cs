@@ -169,7 +169,7 @@ app.IOC.AddSingleton<AutoTestUiProxy>(creator: (ioc) =>
 // ========== 通信服务注册 ==========
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.AutoPlcService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.WePlcService>();
-app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.RfidService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.Serives.Communication.RfidService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.ScannerService>();
 
 // ========== MES服务注册 ==========
@@ -185,6 +185,29 @@ app.IOC.AddSingleton<DiskSortMachine.APP.Serives.Business.Station3Service>();
 #endregion
 	
 (await app.Initialize()).Unwrap("App初始化失败！");
+
+// 添加自动收包机服务到ServiceManager
+try
+{
+	logger.Info("正在注册自动收包机服务到ServiceManager...");
+	
+	Core.ServiceManager!
+		// 通信服务
+		.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.AutoPlcService>())
+		.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.WePlcService>())
+		.AddService(app.IOC.Get<DiskSortMachine.APP.Serives.Communication.RfidService>())
+		.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.ScannerService>())
+		// 业务服务
+		.AddService(app.IOC.Get<PackageProcessingService>())
+		.AddService(app.IOC.Get<DiskSortMachine.APP.Serives.Business.FlowControlService>())
+		.AddService(app.IOC.Get<DiskSortMachine.APP.Serives.Business.Station3Service>());
+	
+	logger.Info("自动收包机服务注册完成");
+}
+catch (Exception ex)
+{
+	logger.Error(ex, "自动收包机服务注册失败");
+}
 _ = app.Start().ContinueWith((t) =>
 {
 	if (t.IsFaulted || t.Result.IsError())
