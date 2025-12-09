@@ -25,6 +25,11 @@ public partial class SortMainViewModel : ViewModelBase
     [ObservableProperty]
     private string _wePlcStatus = "未连接";
     
+    [ObservableProperty]
+    private string _statusMessage = "系统就绪";
+    
+    private System.Timers.Timer? _statusUpdateTimer;
+    
     #endregion
     [ObservableProperty]
     private LogViewModel _curLogViewModel;
@@ -140,35 +145,67 @@ public partial class SortMainViewModel : ViewModelBase
     /// </summary>
     private void SubscribePlcStatus()
     {
-        // AutoPLC状态变化
+        // AutoPLC状态变化事件
         _autoPlcService.PropertyChanged += (s, e) =>
         {
             if (e.PropertyName == nameof(_autoPlcService.IsConnected))
             {
-                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                {
-                    AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
-                });
+                UpdatePlcStatus();
             }
         };
         
-        // WePLC状态变化
+        // WePLC状态变化事件
         _wePlcService.PropertyChanged += (s, e) =>
         {
             if (e.PropertyName == nameof(_wePlcService.IsConnected))
             {
-                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                {
-                    WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
-                });
+                UpdatePlcStatus();
             }
         };
         
         // 初始化状态
+        UpdatePlcStatus();
+        
+        // 启动定时器，每秒轮询一次状态（确保状态同步）
+        _statusUpdateTimer = new System.Timers.Timer(1000);
+        _statusUpdateTimer.Elapsed += (s, e) => UpdatePlcStatus();
+        _statusUpdateTimer.Start();
+    }
+    
+    /// <summary>
+    /// 更新PLC连接状态
+    /// </summary>
+    private void UpdatePlcStatus()
+    {
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
-            AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
-            WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+            try
+            {
+                // 直接读取PLC服务的IsConnected属性
+                var autoConnected = _autoPlcService.IsConnected;
+                var weConnected = _wePlcService.IsConnected;
+                
+                AutoPlcStatus = autoConnected ? "已连接" : "未连接";
+                WePlcStatus = weConnected ? "已连接" : "未连接";
+                
+                // 更新状态消息
+                if (autoConnected && weConnected)
+                {
+                    StatusMessage = "所有设备已连接";
+                }
+                else if (!autoConnected && !weConnected)
+                {
+                    StatusMessage = "设备未连接";
+                }
+                else
+                {
+                    StatusMessage = "部分设备未连接";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "更新PLC状态失败");
+            }
         });
     }
 

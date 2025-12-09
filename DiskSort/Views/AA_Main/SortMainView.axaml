@@ -43,34 +43,9 @@
     <Grid RowDefinitions="Auto,*,Auto" Background="{StaticResource Brush.Surface}">
         <!-- 顶部标题栏 -->
         <Border Grid.Row="0" Background="{StaticResource Brush.Primary}" Padding="16,12" BorderBrush="{StaticResource Brush.PrimaryDark}" BorderThickness="0,0,0,2">
-            <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15">
-                    <TextBlock Text="收包机自动化系统" FontSize="22" FontWeight="Bold" Foreground="White"/>
-                </StackPanel>
-                
-                <!-- PLC连接状态 -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="20">
-                    <!-- AutoPLC状态 -->
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <iconPacks:PackIconMaterial Kind="Cpu64Bit" Width="20" Height="20" Foreground="White" VerticalAlignment="Center"/>
-                        <TextBlock Text="自动PLC:" FontSize="14" Foreground="White" VerticalAlignment="Center"/>
-                        <Border Background="{Binding AutoPlcStatus, Converter={StaticResource StatusToBrushConverter}}" 
-                                CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding AutoPlcStatus}" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
-                        </Border>
-                    </StackPanel>
-                    
-                    <!-- WePLC状态 -->
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <iconPacks:PackIconMaterial Kind="Cpu64Bit" Width="20" Height="20" Foreground="White" VerticalAlignment="Center"/>
-                        <TextBlock Text="分流PLC:" FontSize="14" Foreground="White" VerticalAlignment="Center"/>
-                        <Border Background="{Binding WePlcStatus, Converter={StaticResource StatusToBrushConverter}}" 
-                                CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding WePlcStatus}" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
-                        </Border>
-                    </StackPanel>
-                </StackPanel>
-            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="15">
+                <TextBlock Text="收包机自动化系统" FontSize="22" FontWeight="Bold" Foreground="White"/>
+            </StackPanel>
         </Border>
 
         <!-- 主内容区域 -->
@@ -82,12 +57,6 @@
                         <TextBlock Text="导航" Foreground="#607D8B" FontSize="12"/>
                         <Separator Background="{StaticResource Brush.Border}"/>
                     </StackPanel>
-                    <!--<Button FontSize="16" Classes="sidebar" Command="{Binding ShowUnifiedModePageCommand }">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <iconPacks:PackIconMaterial Kind="Run" Width="20" Height="20" />
-                            <TextBlock Text="分盘作业"/>
-                        </StackPanel>
-                    </Button>-->
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowUnifiedModePageCommand  }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="TuneVariant" Width="20" Height="20" />
@@ -140,5 +109,35 @@
             </Border>
             <ContentControl  Grid.Column="1" Content="{Binding CurMainContent }" />
         </Grid>
+        
+        <!-- 底部状态栏 - PLC连接状态 -->
+        <Border Grid.Row="2" Background="#FFFFFF" Padding="12,8" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" FontSize="12" Foreground="#607D8B" VerticalAlignment="Center"/>
+                
+                <!-- PLC连接状态 -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="15">
+                    <!-- AutoPLC状态 -->
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <iconPacks:PackIconMaterial Kind="Cpu64Bit" Width="16" Height="16" Foreground="#607D8B" VerticalAlignment="Center"/>
+                        <TextBlock Text="自动PLC:" FontSize="12" Foreground="#607D8B" VerticalAlignment="Center"/>
+                        <Border Background="{Binding AutoPlcStatus, Converter={StaticResource StatusToBrushConverter}}" 
+                                CornerRadius="8" Padding="8,3" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding AutoPlcStatus}" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
+                        </Border>
+                    </StackPanel>
+                    
+                    <!-- WePLC状态 -->
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <iconPacks:PackIconMaterial Kind="Cpu64Bit" Width="16" Height="16" Foreground="#607D8B" VerticalAlignment="Center"/>
+                        <TextBlock Text="分流PLC:" FontSize="12" Foreground="#607D8B" VerticalAlignment="Center"/>
+                        <Border Background="{Binding WePlcStatus, Converter={StaticResource StatusToBrushConverter}}" 
+                                CornerRadius="8" Padding="8,3" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding WePlcStatus}" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl> 
