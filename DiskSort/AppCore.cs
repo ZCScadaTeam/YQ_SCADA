@@ -74,13 +74,15 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 		var logger = GetLogger("App");
 		try
 		{
-			logger.Info("主窗口已加载，开始启动设备服务...");
+			logger.Info($"主窗口已加载，开始启动设备服务... 线程ID: {Thread.CurrentThread.ManagedThreadId}");
+			logger.Debug("调用ServiceManager.Start()之前");
 			ServiceManager?.Start();
 			logger.Info("设备服务启动完成");
 		}
 		catch (Exception ex)
 		{
 			logger.Error(ex, "设备服务启动失败");
+			throw;
 		}
 	}
 

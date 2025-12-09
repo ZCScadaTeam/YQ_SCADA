@@ -32,13 +32,31 @@ public partial class MainWindow : UrsaWindow
 	/// </summary>
 	private async void OnMainWindowOpened(object? sender, EventArgs e)
 	{
-		// 延迟一小段时间，确保UI完全渲染
-		await Task.Delay(500);
-		
-		// 在UI线程上启动服务（因为服务内部会访问Dispatcher.UIThread）
-		if (App.Core is AppCore appCore)
+		var logger = App.Core.GetLogger("MainWindow");
+		try
 		{
-			appCore.StartDeviceServices();
+			logger.Info($"MainWindow.Opened事件触发，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+			
+			// 延迟一小段时间，确保UI完全渲染
+			logger.Debug("延迟500ms等待UI渲染...");
+			await Task.Delay(500);
+			logger.Debug("延迟完成，准备启动服务");
+			
+			// 在UI线程上启动服务（因为服务内部会访问Dispatcher.UIThread）
+			if (App.Core is AppCore appCore)
+			{
+				logger.Debug("调用AppCore.StartDeviceServices()");
+				appCore.StartDeviceServices();
+				logger.Info("服务启动调用完成");
+			}
+			else
+			{
+				logger.Error("App.Core不是AppCore类型");
+			}
+		}
+		catch (Exception ex)
+		{
+			logger.Error(ex, "OnMainWindowOpened失败");
 		}
 	}
 

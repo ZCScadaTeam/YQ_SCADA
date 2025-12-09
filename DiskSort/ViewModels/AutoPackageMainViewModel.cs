@@ -96,11 +96,23 @@ public partial class AutoPackageMainViewModel : ObservableObject
         _autoPlcService = autoPlcService;
         _wePlcService = wePlcService;
 
-        // 订阅事件
-        SubscribeEvents();
+        try
+        {
+            _logger.Info($"AutoPackageMainViewModel构造函数开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            
+            // 订阅事件
+            SubscribeEvents();
 
-        // 初始化
-        Initialize();
+            // 初始化
+            Initialize();
+            
+            _logger.Info("AutoPackageMainViewModel构造函数完成");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "AutoPackageMainViewModel构造函数失败");
+            throw;
+        }
     }
 
     /// <summary>
@@ -117,38 +129,63 @@ public partial class AutoPackageMainViewModel : ObservableObject
     /// </summary>
     private void SubscribeEvents()
     {
-        // 包裹处理事件
-        _packageProcessing.PackageProcessed += OnPackageProcessed;
-        _packageProcessing.ScanCompleted += OnScanCompleted;
-
-        // 分流控制事件
-        _flowControl.FlowCompleted += OnFlowCompleted;
-
-        // 工位三事件
-        _station3.Station3Completed += OnStation3Completed;
-
-        // PLC状态变化（必须在UI线程上更新）
-        _autoPlcService.PropertyChanged += (s, e) =>
+        try
         {
-            if (e.PropertyName == nameof(_autoPlcService.IsConnected))
-            {
-                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                {
-                    AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
-                });
-            }
-        };
+            _logger.Debug($"AutoPackageMainViewModel.SubscribeEvents开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            
+            // 包裹处理事件
+            _packageProcessing.PackageProcessed += OnPackageProcessed;
+            _packageProcessing.ScanCompleted += OnScanCompleted;
 
-        _wePlcService.PropertyChanged += (s, e) =>
-        {
-            if (e.PropertyName == nameof(_wePlcService.IsConnected))
+            // 分流控制事件
+            _flowControl.FlowCompleted += OnFlowCompleted;
+
+            // 工位三事件
+            _station3.Station3Completed += OnStation3Completed;
+
+            // PLC状态变化（必须在UI线程上更新）
+            _autoPlcService.PropertyChanged += (s, e) =>
             {
-                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                if (e.PropertyName == nameof(_autoPlcService.IsConnected))
                 {
-                    WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
-                });
-            }
-        };
+                    _logger.Debug($"AutoPLC状态变化事件触发(Main)，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    {
+                        _logger.Debug($"在UI线程更新AutoPLC状态(Main)，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                        AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+                    });
+                }
+            };
+
+            _wePlcService.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(_wePlcService.IsConnected))
+                {
+                    _logger.Debug($"WePLC状态变化事件触发(Main)，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    {
+                        _logger.Debug($"在UI线程更新WePLC状态(Main)，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                        WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+                    });
+                }
+            };
+            
+            // 初始化状态（必须在UI线程上）
+            _logger.Debug("准备初始化PLC状态(Main)");
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                _logger.Debug($"在UI线程初始化PLC状态(Main)，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+                WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+            });
+            
+            _logger.Debug("AutoPackageMainViewModel.SubscribeEvents完成");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "AutoPackageMainViewModel.SubscribeEvents失败");
+            throw;
+        }
     }
 
     #region 事件处理

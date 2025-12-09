@@ -82,8 +82,18 @@ public partial class PackageMachineViewModel : ViewModelBase
         _mesPrint = mesPrint;
         _mesInterception = mesInterception;
 
-        SubscribeEvents();
-        Initialize();
+        try
+        {
+            _logger.Info($"PackageMachineViewModel构造函数开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            SubscribeEvents();
+            Initialize();
+            _logger.Info("PackageMachineViewModel构造函数完成");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "PackageMachineViewModel构造函数失败");
+            throw;
+        }
     }
 
     private void Initialize()
@@ -93,26 +103,42 @@ public partial class PackageMachineViewModel : ViewModelBase
 
     private void SubscribeEvents()
     {
-        // 包裹处理事件
-        _packageProcessing.PackageProcessed += OnPackageProcessed;
+        try
+        {
+            _logger.Debug($"PackageMachineViewModel.SubscribeEvents开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            
+            // 包裹处理事件
+            _packageProcessing.PackageProcessed += OnPackageProcessed;
 
-        // PLC状态变化（必须在UI线程上更新）
-        _autoPlcService.PropertyChanged += (s, e) =>
-        {
-            if (e.PropertyName == nameof(_autoPlcService.IsConnected))
+            // PLC状态变化（必须在UI线程上更新）
+            _autoPlcService.PropertyChanged += (s, e) =>
             {
-                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                if (e.PropertyName == nameof(_autoPlcService.IsConnected))
                 {
-                    AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
-                });
-            }
-        };
-        
-        // 初始化状态（必须在UI线程上）
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    _logger.Debug($"AutoPLC状态变化事件触发，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    {
+                        _logger.Debug($"在UI线程更新AutoPLC状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                        AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+                    });
+                }
+            };
+            
+            // 初始化状态（必须在UI线程上）
+            _logger.Debug("准备初始化AutoPLC状态");
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                _logger.Debug($"在UI线程初始化AutoPLC状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+            });
+            
+            _logger.Debug("PackageMachineViewModel.SubscribeEvents完成");
+        }
+        catch (Exception ex)
         {
-            AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
-        });
+            _logger.Error(ex, "PackageMachineViewModel.SubscribeEvents失败");
+            throw;
+        }
     }
 
     public void UnsubscribeEvents()

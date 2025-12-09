@@ -71,8 +71,18 @@ public partial class ScannerViewModel : ViewModelBase
         _packageProcessing = packageProcessing;
         _scannerService = scannerService;
 
-        SubscribeEvents();
-        Initialize();
+        try
+        {
+            _logger.Info($"ScannerViewModel构造函数开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            SubscribeEvents();
+            Initialize();
+            _logger.Info("ScannerViewModel构造函数完成");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "ScannerViewModel构造函数失败");
+            throw;
+        }
     }
 
     private void Initialize()
@@ -82,23 +92,39 @@ public partial class ScannerViewModel : ViewModelBase
 
     private void SubscribeEvents()
     {
-        // 扫码完成事件
-        _packageProcessing.ScanCompleted += OnScanCompleted;
-
-        // 扫码器连接状态变化（必须在UI线程上更新）
-        _scannerService.ConnectionStateChanged += (s, connected) =>
+        try
         {
+            _logger.Debug($"ScannerViewModel.SubscribeEvents开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            
+            // 扫码完成事件
+            _packageProcessing.ScanCompleted += OnScanCompleted;
+
+            // 扫码器连接状态变化（必须在UI线程上更新）
+            _scannerService.ConnectionStateChanged += (s, connected) =>
+            {
+                _logger.Debug($"Scanner状态变化事件触发，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    _logger.Debug($"在UI线程更新Scanner状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                    ScannerStatus = connected ? "已连接" : "未连接";
+                });
+            };
+            
+            // 初始化状态（必须在UI线程上）
+            _logger.Debug("准备初始化Scanner状态");
             Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
-                ScannerStatus = connected ? "已连接" : "未连接";
+                _logger.Debug($"在UI线程初始化Scanner状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                ScannerStatus = _scannerService.IsConnected ? "已连接" : "未连接";
             });
-        };
-        
-        // 初始化状态（必须在UI线程上）
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            
+            _logger.Debug("ScannerViewModel.SubscribeEvents完成");
+        }
+        catch (Exception ex)
         {
-            ScannerStatus = _scannerService.IsConnected ? "已连接" : "未连接";
-        });
+            _logger.Error(ex, "ScannerViewModel.SubscribeEvents失败");
+            throw;
+        }
     }
 
     public void UnsubscribeEvents()

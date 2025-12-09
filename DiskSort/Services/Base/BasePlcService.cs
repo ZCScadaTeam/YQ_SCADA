@@ -86,9 +86,24 @@ public abstract partial class BasePlcService<TPlcStruct> : PlcServiceTcpBase, IB
         OperateResult<byte[]> readResult;
         byte[] dataBytes;
         
-        // UI线程安全设置初始状态（使用Post避免死锁）
-        Dispatcher.UIThread.Post(() => 
-            DeviceStateViewModel.DeviceStatus = "未连接");
+        try
+        {
+            Logger.Debug($"[{ServiceName}] Main方法开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            
+            // UI线程安全设置初始状态（使用Post避免死锁）
+            Logger.Debug($"[{ServiceName}] 准备设置初始状态");
+            Dispatcher.UIThread.Post(() => 
+            {
+                Logger.Debug($"[{ServiceName}] 在UI线程设置状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                DeviceStateViewModel.DeviceStatus = "未连接";
+            });
+            Logger.Debug($"[{ServiceName}] 初始状态设置完成");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, $"[{ServiceName}] Main方法初始化失败");
+            throw;
+        }
 
         while (cts.IsCancellationRequested == false)
         {

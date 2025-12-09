@@ -73,8 +73,18 @@ public partial class FlowLineViewModel : ViewModelBase
         _station3 = station3;
         _wePlcService = wePlcService;
 
-        SubscribeEvents();
-        Initialize();
+        try
+        {
+            _logger.Info($"FlowLineViewModel构造函数开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            SubscribeEvents();
+            Initialize();
+            _logger.Info("FlowLineViewModel构造函数完成");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "FlowLineViewModel构造函数失败");
+            throw;
+        }
     }
 
     private void Initialize()
@@ -84,29 +94,45 @@ public partial class FlowLineViewModel : ViewModelBase
 
     private void SubscribeEvents()
     {
-        // 订阅分流控制事件
-        _flowControl.FlowCompleted += OnFlowCompleted;
-
-        // 订阅工位三事件
-        _station3.Station3Completed += OnStation3Completed;
-
-        // PLC状态变化（必须在UI线程上更新）
-        _wePlcService.PropertyChanged += (s, e) =>
+        try
         {
-            if (e.PropertyName == nameof(_wePlcService.IsConnected))
+            _logger.Debug($"SubscribeEvents开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            
+            // 订阅分流控制事件
+            _flowControl.FlowCompleted += OnFlowCompleted;
+
+            // 订阅工位三事件
+            _station3.Station3Completed += OnStation3Completed;
+
+            // PLC状态变化（必须在UI线程上更新）
+            _wePlcService.PropertyChanged += (s, e) =>
             {
-                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                if (e.PropertyName == nameof(_wePlcService.IsConnected))
                 {
-                    WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
-                });
-            }
-        };
-        
-        // 初始化状态（必须在UI线程上）
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    _logger.Debug($"WePLC状态变化事件触发，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    {
+                        _logger.Debug($"在UI线程更新WePLC状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                        WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+                    });
+                }
+            };
+            
+            // 初始化状态（必须在UI线程上）
+            _logger.Debug("准备初始化WePLC状态");
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                _logger.Debug($"在UI线程初始化WePLC状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+                WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+            });
+            
+            _logger.Debug("SubscribeEvents完成");
+        }
+        catch (Exception ex)
         {
-            WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
-        });
+            _logger.Error(ex, "SubscribeEvents失败");
+            throw;
+        }
     }
 
     public void UnsubscribeEvents()
