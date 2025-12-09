@@ -71,7 +71,26 @@ if (!isNewInstance)
 }
 
 // 加载自动收包机配置
-var configPath = $"{Environment.CurrentDirectory}/Assets/Configs/AutoPackageConfig.json";
+// 支持三种方式切换配置：
+// 1. 环境变量: set APP_ENVIRONMENT=LocalTest
+// 2. 命令行参数: dotnet run -- --local-test
+// 3. 直接修改下面的代码
+
+// 方式1: 检查环境变量
+var environment = Environment.GetEnvironmentVariable("APP_ENVIRONMENT");
+
+// 方式2: 检查命令行参数
+var useLocalTest = args.Contains("--local-test") || args.Contains("-lt");
+
+// 方式3: 手动切换（开发时取消注释下面这行）
+ useLocalTest = true;
+
+// 选择配置文件
+var configFileName = (environment == "LocalTest" || useLocalTest) 
+    ? "AutoPackageConfig.LocalTest.json" 
+    : "AutoPackageConfig.json";
+
+var configPath = $"{Environment.CurrentDirectory}/Assets/Configs/{configFileName}";
 var autoPackageConfig = ConfigLoader.LoadFromFile(configPath);
 
 

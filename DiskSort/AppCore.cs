@@ -34,29 +34,10 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 		Events.OnStart += static (app) =>
 		{
 			// 添加自动收包机服务到ServiceManager（但不启动）
-			try
-			{
-				var logger = app.GetLogger("App");
-				logger.Info("正在注册自动收包机服务到ServiceManager...");
-				
-				app.ServiceManager!
-					// 通信服务
-					.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.AutoPlcService>())
-					.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.WePlcService>())
-					.AddService(app.IOC.Get<RfidService>())
-					.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.ScannerService>())
-					// 业务服务
-					.AddService(app.IOC.Get<PackageProcessingService>())
-					.AddService(app.IOC.Get<FlowControlService>())
-					.AddService(app.IOC.Get<Station3Service>());
-				
-				logger.Info("自动收包机服务注册完成（尚未启动）");
-			}
-			catch (Exception ex)
-			{
-				var logger = app.GetLogger("App");
-				logger.Error(ex, "自动收包机服务注册失败");
-			}
+			// 注意：不要在这里调用AddService，因为框架会自动启动它们
+			// 我们将在MainWindow.Opened事件中手动添加和启动服务
+			var logger = app.GetLogger("App");
+			logger.Info("OnStart事件触发，跳过服务注册（将在MainWindow.Opened中注册）");
 			
 			return Task.CompletedTask;
 		};
@@ -74,9 +55,26 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 		var logger = GetLogger("App");
 		try
 		{
-			logger.Info($"主窗口已加载，开始启动设备服务... 线程ID: {Thread.CurrentThread.ManagedThreadId}");
-			logger.Debug("调用ServiceManager.Start()之前");
-			ServiceManager?.Start();
+			logger.Info($"主窗口已加载，开始注册并启动设备服务... 线程ID: {Thread.CurrentThread.ManagedThreadId}");
+			
+			// 先注册服务到ServiceManager
+			logger.Debug("正在注册自动收包机服务到ServiceManager...");
+			ServiceManager!
+				// 通信服务
+				.AddService(IOC.Get<DiskSortMachine.APP.Services.Communication.AutoPlcService>())
+				.AddService(IOC.Get<DiskSortMachine.APP.Services.Communication.WePlcService>())
+				.AddService(IOC.Get<RfidService>())
+				.AddService(IOC.Get<DiskSortMachine.APP.Services.Communication.ScannerService>())
+				// 业务服务
+				.AddService(IOC.Get<PackageProcessingService>())
+				.AddService(IOC.Get<FlowControlService>())
+				.AddService(IOC.Get<Station3Service>());
+			
+			logger.Info("自动收包机服务注册完成");
+			
+			// 然后启动所有服务
+			logger.Debug("调用ServiceManager.Start()");
+			ServiceManager.Start();
 			logger.Info("设备服务启动完成");
 		}
 		catch (Exception ex)
