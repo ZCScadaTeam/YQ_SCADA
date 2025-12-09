@@ -6,8 +6,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
-using DiskSortMachine.APP.Serives;
-using DiskSortMachine.APP.Serives.MianService.Base;
+using DiskSortMachine.APP.Services;
+using DiskSortMachine.APP.Services.MianService.Base;
 using DiskSortMachine.APP.Views;
 using ZC.IOC;
 

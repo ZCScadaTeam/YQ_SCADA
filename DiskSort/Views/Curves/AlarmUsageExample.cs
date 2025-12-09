@@ -1,6 +1,6 @@
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
-using DiskSortMachine.APP.Serives;
+using DiskSortMachine.APP.Services;
 using ZC;
 
 namespace DiskSortMachine.APP.Views.Curves;

@@ -3,7 +3,7 @@ using AppZC.MgnDu.Core.Models.Cfg;
 using AppZC.MgnDu.Core.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DiskSortMachine.APP.Models;
-using DiskSortMachine.APP.Serives;
+using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Views.Curves.Model;
 using SqlSugar;
 using ZC.App;

@@ -37,7 +37,7 @@
 		<Folder Include="Models\Records\" />
 		<Folder Include="PLCCommunication\" />
 		<Folder Include="ScanControl\" />
-		<Folder Include="Serives\HttpService\" />
+		<Folder Include="Services\HttpService\" />
 		<Folder Include="Styles\" />
 		<Folder Include="Views\Windows\" />
 	</ItemGroup>

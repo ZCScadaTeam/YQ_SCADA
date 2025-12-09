@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
-using DiskSortMachine.APP.Serives;
+using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Views.Config;
 using DiskSortMachine.APP.Views.Dialogs;
 using Ursa.Controls;

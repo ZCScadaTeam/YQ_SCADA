@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
-using DiskSortMachine.APP.Serives;
+using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Views.Curves;
 
 namespace DiskSortMachine.APP.Views.Query

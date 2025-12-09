@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DiskSortMachine.APP.Serives;
+using DiskSortMachine.APP.Services;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.Views.Dialogs;

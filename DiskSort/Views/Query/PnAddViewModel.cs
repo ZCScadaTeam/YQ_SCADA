@@ -5,7 +5,7 @@ using AppZC.MgnDu.Core.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Models;
-using DiskSortMachine.APP.Serives;
+using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Views.Dialogs;
 using INET.Tools;
 using Irihi.Avalonia.Shared.Contracts;

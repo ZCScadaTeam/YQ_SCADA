@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DiskSortMachine.APP.Serives;
+using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Views;
 using ZC.IOC;
 
