@@ -1,0 +1,190 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using DiskSortMachine.APP.Models;
+using DiskSortMachine.APP.Serives.Business;
+using DiskSortMachine.APP.Serives.Communication;
+using INET.Tools;
+using System.Collections.ObjectModel;
+using DiskSortMachine.APP.Services.Business;
+using DiskSortMachine.APP.Services.Communication;
+using ZC.IOC;
+
+namespace DiskSortMachine.APP.Views.AA_Main;
+
+/// <summary>
+/// 扫码枪Tab - 显示扫码记录和统计
+/// </summary>
+public partial class ScannerViewModel : ViewModelBase
+{
+    private readonly AppLogger _logger;
+    private readonly PackageProcessingService _packageProcessing;
+    private readonly ScannerService _scannerService;
+
+    #region 可观察属性
+
+    [ObservableProperty]
+    private string _scannerStatus = "未连接";
+
+    [ObservableProperty]
+    private int _todayScanCount = 0;
+
+    [ObservableProperty]
+    private int _todaySuccessCount = 0;
+
+    [ObservableProperty]
+    private int _todayFailCount = 0;
+
+    [ObservableProperty]
+    private string _lastScanData = "-";
+
+    [ObservableProperty]
+    private string _lastScanTime = "-";
+
+    #endregion
+
+    #region 集合属性
+
+    /// <summary>
+    /// 扫码记录
+    /// </summary>
+    public ObservableCollection<ScanRecord> ScanRecords { get; } = new();
+
+    /// <summary>
+    /// 日志记录
+    /// </summary>
+    public ObservableCollection<LogRecord> LogRecords { get; } = new();
+
+    #endregion
+
+    public ScannerViewModel()
+    {
+        // 设计时构造函数
+    }
+
+    public ScannerViewModel(
+        [Inject(Name = "@Scanner")] AppLogger logger,
+        PackageProcessingService packageProcessing,
+        ScannerService scannerService)
+    {
+        _logger = logger;
+        _packageProcessing = packageProcessing;
+        _scannerService = scannerService;
+
+        SubscribeEvents();
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        AddLog("扫码枪界面初始化完成", LogLevel.Info);
+    }
+
+    private void SubscribeEvents()
+    {
+        // 扫码完成事件
+        _packageProcessing.ScanCompleted += OnScanCompleted;
+
+        // 扫码器连接状态变化
+        _scannerService.ConnectionStateChanged += (s, connected) =>
+        {
+            ScannerStatus = connected ? "已连接" : "未连接";
+        };
+        
+        // 初始化状态
+        ScannerStatus = _scannerService.IsConnected ? "已连接" : "未连接";
+    }
+
+    public void UnsubscribeEvents()
+    {
+        _packageProcessing.ScanCompleted -= OnScanCompleted;
+    }
+
+    private void OnScanCompleted(object? sender, ScanResult result)
+    {
+        TodayScanCount++;
+        LastScanTime = DateTime.Now.ToString("HH:mm:ss");
+
+        if (result.Success)
+        {
+            TodaySuccessCount++;
+            LastScanData = result.Data ?? "-";
+            AddLog($"扫码成功: {result.Data}", LogLevel.Success);
+        }
+        else
+        {
+            TodayFailCount++;
+            LastScanData = "扫码失败";
+            AddLog($"扫码失败: {result.ErrorMessage}", LogLevel.Error);
+        }
+
+        AddScanRecord(new ScanRecord
+        {
+            Timestamp = DateTime.Now,
+            Barcode = result.Data ?? "-",
+            Success = result.Success,
+            Message = result.Success ? "扫码成功" : result.ErrorMessage ?? "扫码失败"
+        });
+    }
+
+    [RelayCommand]
+    private void ClearScanRecords()
+    {
+        ScanRecords.Clear();
+        AddLog("清除扫码记录", LogLevel.Info);
+    }
+
+    [RelayCommand]
+    private void ClearLogs()
+    {
+        LogRecords.Clear();
+    }
+
+    [RelayCommand]
+    private void ResetStatistics()
+    {
+        TodayScanCount = 0;
+        TodaySuccessCount = 0;
+        TodayFailCount = 0;
+        AddLog("重置统计数据", LogLevel.Info);
+    }
+
+    private void AddScanRecord(ScanRecord record)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            ScanRecords.Insert(0, record);
+            while (ScanRecords.Count > 100)
+            {
+                ScanRecords.RemoveAt(ScanRecords.Count - 1);
+            }
+        });
+    }
+
+    private void AddLog(string message, LogLevel level)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            LogRecords.Insert(0, new LogRecord
+            {
+                Timestamp = DateTime.Now,
+                Level = level,
+                Message = message
+            });
+            while (LogRecords.Count > 200)
+            {
+                LogRecords.RemoveAt(LogRecords.Count - 1);
+            }
+        });
+    }
+}
+
+/// <summary>
+/// 扫码记录
+/// </summary>
+public class ScanRecord
+{
+    public DateTime Timestamp { get; set; }
+    public string Barcode { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Message { get; set; } = string.Empty;
+}

@@ -1,0 +1,108 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
+             x:DataType="aaMain:PackageMachineViewModel"
+             x:Class="DiskSortMachine.APP.Views.AA_Main.PackageMachineView">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="Brush.Surface" Color="#F4F6F8" />
+        <SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="Brush.Primary" Color="#1976D2" />
+        <SolidColorBrush x:Key="Brush.Border" Color="#DFE3E8" />
+        <SolidColorBrush x:Key="Brush.Success" Color="#4CAF50" />
+    </UserControl.Resources>
+    
+    <Design.DataContext>
+        <aaMain:PackageMachineViewModel />
+    </Design.DataContext>
+
+    <ScrollViewer Padding="16" Background="{StaticResource Brush.Surface}">
+        <StackPanel Spacing="16">
+            <!-- 状态卡片 -->
+            <Border Background="{StaticResource Brush.Card}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto">
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <TextBlock Text="AUTO PLC状态" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{Binding AutoPlcStatus}" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="今日处理总数" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{Binding TodayProcessedCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Brush.Primary}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="4">
+                        <TextBlock Text="成功" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{Binding TodaySuccessCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Brush.Success}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="4">
+                        <TextBlock Text="失败" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{Binding TodayFailCount}" FontSize="18" FontWeight="Bold" Foreground="#F44336"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="4" Margin="0,12,0,0">
+                        <Button Content="重置统计" Command="{Binding ResetStatisticsCommand}" Padding="12,6"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 当前包裹信息 -->
+            <Border Background="{StaticResource Brush.Card}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="当前包裹信息" FontSize="16" FontWeight="Bold"/>
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="条码:" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CurrentPackageBarcode}" FontSize="16"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Bin号:" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CurrentPackageBin}" FontSize="16"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="数量:" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CurrentPackageQuantity}" FontSize="16"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- MES记录 -->
+            <Border Background="{StaticResource Brush.Card}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="MES记录" FontSize="16" FontWeight="Bold"/>
+                        <Button Grid.Column="1" Content="清除记录" Command="{Binding ClearMesRecordsCommand}" Padding="8,4"/>
+                    </Grid>
+                    <DataGrid ItemsSource="{Binding MesRecords}" 
+                              AutoGenerateColumns="False" 
+                              IsReadOnly="True"
+                              GridLinesVisibility="Horizontal"
+                              Height="200">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Width="100"/>
+                            <DataGridTextColumn Header="条码" Binding="{Binding Barcode}" Width="150"/>
+                            <DataGridTextColumn Header="Bin号" Binding="{Binding BinNumber}" Width="80"/>
+                            <DataGridTextColumn Header="数量" Binding="{Binding Quantity}" Width="80"/>
+                            <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="100"/>
+                            <DataGridTextColumn Header="消息" Binding="{Binding Message}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 日志记录 -->
+            <Border Background="{StaticResource Brush.Card}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="日志记录" FontSize="16" FontWeight="Bold"/>
+                        <Button Grid.Column="1" Content="清除日志" Command="{Binding ClearLogsCommand}" Padding="8,4"/>
+                    </Grid>
+                    <ListBox ItemsSource="{Binding LogRecords}" Height="150">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Width="80" Foreground="#607D8B"/>
+                                    <TextBlock Text="{Binding Message}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -4,6 +4,7 @@ using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
 using DiskSortMachine.APP.Serives.Business;
+using DiskSortMachine.APP.Serives.Communication;
 using INET.Tools;
 using System.Collections.ObjectModel;
 using DiskSortMachine.APP.Services.Business;
@@ -155,7 +156,7 @@ public partial class AutoPackageMainViewModel : ObservableObject
     {
         TodayProcessedCount++;
         CurrentPackageBarcode = package.Barcode;
-        CurrentPackageBin = package.BinNumber;
+        CurrentPackageBin = package.BinNumber.ToString();
         CurrentPackageQuantity = package.Quantity.ToString();
 
         AddLog($"包裹处理: {package.Barcode}, Bin: {package.BinNumber}", LogLevel.Info);
@@ -165,7 +166,7 @@ public partial class AutoPackageMainViewModel : ObservableObject
         {
             Timestamp = DateTime.Now,
             Barcode = package.Barcode,
-            BinNumber = package.BinNumber,
+            BinNumber = package.BinNumber.ToString(),
             Quantity = package.Quantity,
             Status = "已上传",
             Message = "MES上传成功"

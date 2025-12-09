@@ -11,6 +11,8 @@ using DiskSortMachine.APP.Extensions;
 using DiskSortMachine.APP.HttpDemo;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services;
+using DiskSortMachine.APP.Services.Business;
+using DiskSortMachine.APP.Services.MES;
 using DiskSortMachine.APP.Services.MianService;
 using DiskSortMachine.APP.Services.MianService.Base;
 using DiskSortMachine.APP.Tools;
@@ -35,6 +37,12 @@ using AutoTestViewModel = DiskSortMachine.APP.Views.AA_Main.AutoTestViewModel;
 using Global = DiskSortMachine.APP.Global;
 using PlcSignalViewModel = DiskSortMachine.APP.Views.PLCIO.PlcSignalViewModel;
 using SortMainViewModel = DiskSortMachine.APP.Views.AA_Main.SortMainViewModel;
+using FlowLineView = DiskSortMachine.APP.Views.AA_Main.FlowLineView;
+using FlowLineViewModel = DiskSortMachine.APP.Views.AA_Main.FlowLineViewModel;
+using PackageMachineView = DiskSortMachine.APP.Views.AA_Main.PackageMachineView;
+using PackageMachineViewModel = DiskSortMachine.APP.Views.AA_Main.PackageMachineViewModel;
+using ScannerView = DiskSortMachine.APP.Views.AA_Main.ScannerView;
+using ScannerViewModel = DiskSortMachine.APP.Views.AA_Main.ScannerViewModel;
 
 /*ReflectionUtils.CreateStaticVoidMethodDelegate<string[]>(Assembly.Load("INET.CLI").EntryPoint!)
 	(args.Concat(["Desktop"]).ToArray());*/
@@ -59,26 +67,29 @@ if (!isNewInstance)
 	return;
 }
 
-var appConfig = new AppConfig()
-{
-	PlcAddress = "192.168.1.3",
-	PlcPort = 502,
-	StationNum = 1,
-	PlcCycleTime = 200,
-};
+// 加载自动收包机配置
+var configPath = $"{Environment.CurrentDirectory}/Assets/Configs/AutoPackageConfig.json";
+var autoPackageConfig = ConfigLoader.LoadFromFile(configPath);
+
+
 var app = App.Core = new AppCore();
-app.IOC.AddSingleton(app).AddSingleton(appConfig).AddAliasMap<AppConfig, IAppConfigBase>();
+app.IOC.AddSingleton(app)
+	.AddSingleton(autoPackageConfig)
+	.AddAliasMap<AutoPackageAppConfig, AppConfig>()
+	.AddAliasMap<AutoPackageAppConfig, IAppConfigBase>()
+	.AddAliasMap<AutoPackageAppConfig, OPStationAppConfigBase>();
 var filePath = $"{Environment.CurrentDirectory}/Assets/Configs/NLog.config";
 
 app.UseLogger("Assets/Configs/NLog.config");
 
 var logger = app.GetLogger("App");
 logger.Info("Starting app");
+logger.Info($"配置加载完成: {autoPackageConfig.OPName}");
 
+// 加载系统配置并合并
 SystemConfigModel systemConfigModel = SystemConfigManager.Load();
 Global.CurSystemConfig = systemConfigModel;
-appConfig.PlcAddress=Global.CurSystemConfig.PlcIp;
-appConfig.PlcPort=Global.CurSystemConfig.PlcPort;
+ConfigLoader.MergeSystemConfig(autoPackageConfig, systemConfigModel);
 
 #region Internal
 AddView<SplashWindow, SplashWindowViewModel>();
@@ -99,6 +110,11 @@ AddView<PnAddDialog, PnAddViewModel>();
 AddView<LogCtrl, LogViewModel>();
 AddView<UserLogCtrl, UserLogViewModel>();
 //AddView<MesModeView, MesModeViewModel>();
+
+// 新增：三个Tab的View注册（必须在UnifiedModeViewModel之前注册）
+AddView<FlowLineView, FlowLineViewModel>();
+AddView<PackageMachineView, PackageMachineViewModel>();
+AddView<ScannerView, ScannerViewModel>();
 
 // 统一模式视图注册
 AddView<UnifiedModeView, UnifiedModeViewModel>();
@@ -147,6 +163,26 @@ app.IOC.AddSingleton<AutoTestUiProxy>(creator: (ioc) =>
 		var viewModel =ioc.Get<AutoTestViewModel>();
 		return viewModel.UiProxy;
 	});
+
+#region 自动收包机服务注册
+
+// ========== 通信服务注册 ==========
+app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.AutoPlcService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.WePlcService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.RfidService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.ScannerService>();
+
+// ========== MES服务注册 ==========
+app.IOC.AddSingleton<MesPrintService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.Serives.MES.MesInterceptionService>();
+
+// ========== 业务服务注册 ==========
+app.IOC.AddSingleton<GearMappingService>();
+app.IOC.AddSingleton<PackageProcessingService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.Serives.Business.FlowControlService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.Serives.Business.Station3Service>();
+
+#endregion
 	
 (await app.Initialize()).Unwrap("App初始化失败！");
 _ = app.Start().ContinueWith((t) =>

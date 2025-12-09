@@ -1,0 +1,236 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using DiskSortMachine.APP.Config;
+using DiskSortMachine.APP.Models;
+using DiskSortMachine.APP.Models.Enums;
+using DiskSortMachine.APP.Serives.Business;
+using DiskSortMachine.APP.Serives.Communication;
+using INET.Tools;
+using System.Collections.ObjectModel;
+using DiskSortMachine.APP.Services.Communication;
+using ZC.IOC;
+
+namespace DiskSortMachine.APP.Views.AA_Main;
+
+/// <summary>
+/// 分流线数据Tab - 显示分流记录和统计
+/// </summary>
+public partial class FlowLineViewModel : ViewModelBase
+{
+    private readonly AppLogger _logger;
+    private readonly FlowControlService _flowControl;
+    private readonly Station3Service _station3;
+    private readonly WePlcService _wePlcService;
+
+    #region 可观察属性
+
+    [ObservableProperty]
+    private string _wePlcStatus = "未连接";
+
+    [ObservableProperty]
+    private int _todayFlowCount = 0;
+
+    [ObservableProperty]
+    private int _station1Count = 0;
+
+    [ObservableProperty]
+    private int _station2Count = 0;
+
+    [ObservableProperty]
+    private int _station3Count = 0;
+
+    #endregion
+
+    #region 集合属性
+
+    /// <summary>
+    /// 分流记录
+    /// </summary>
+    public ObservableCollection<FlowRecord> FlowRecords { get; } = new();
+
+    /// <summary>
+    /// 日志记录
+    /// </summary>
+    public ObservableCollection<LogRecord> LogRecords { get; } = new();
+
+    #endregion
+
+    public FlowLineViewModel()
+    {
+        // 设计时构造函数
+    }
+
+    public FlowLineViewModel(
+        [Inject(Name = "@FlowLine")] AppLogger logger,
+        FlowControlService flowControl,
+        Station3Service station3,
+        WePlcService wePlcService)
+    {
+        _logger = logger;
+        _flowControl = flowControl;
+        _station3 = station3;
+        _wePlcService = wePlcService;
+
+        SubscribeEvents();
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        AddLog("分流线数据界面初始化完成", LogLevel.Info);
+    }
+
+    private void SubscribeEvents()
+    {
+        // 订阅分流控制事件
+        _flowControl.FlowCompleted += OnFlowCompleted;
+
+        // 订阅工位三事件
+        _station3.Station3Completed += OnStation3Completed;
+
+        // PLC状态变化
+        _wePlcService.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == nameof(_wePlcService.IsConnected))
+            {
+                WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+            }
+        };
+        
+        // 初始化状态
+        WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+    }
+
+    public void UnsubscribeEvents()
+    {
+        _flowControl.FlowCompleted -= OnFlowCompleted;
+        _station3.Station3Completed -= OnStation3Completed;
+    }
+
+    private void OnFlowCompleted(object? sender, FlowCompletedEventArgs e)
+    {
+        TodayFlowCount++;
+
+        if (e.Station == WorkStationType.Station1)
+            Station1Count++;
+        else if (e.Station == WorkStationType.Station2)
+            Station2Count++;
+
+        AddLog($"{e.Station}分流: {e.Direction}, Bin: {e.GearNumber}", LogLevel.Info);
+
+        AddFlowRecord(new FlowRecord
+        {
+            Timestamp = e.Timestamp,
+            Station = e.Station.ToString(),
+            GearNumber = e.GearNumber,
+            DeviceId = e.DeviceId,
+            Quantity = e.Quantity,
+            Direction = e.Direction.ToString()
+        });
+    }
+
+    private void OnStation3Completed(object? sender, Station3CompletedEventArgs e)
+    {
+        TodayFlowCount++;
+        Station3Count++;
+
+        var signal = e.ControlSignal == 1 ? "直流" : "侧流";
+        AddLog($"工位三位置{e.Position}: {signal}, Bin: {e.GearNumber}", LogLevel.Info);
+
+        AddFlowRecord(new FlowRecord
+        {
+            Timestamp = e.Timestamp,
+            Station = $"工位三位置{e.Position}",
+            GearNumber = e.GearNumber,
+            DeviceId = e.DeviceId,
+            Quantity = e.Quantity,
+            Direction = signal
+        });
+    }
+
+    [RelayCommand]
+    private void ClearFlowRecords()
+    {
+        FlowRecords.Clear();
+        AddLog("清除分流记录", LogLevel.Info);
+    }
+
+    [RelayCommand]
+    private void ClearLogs()
+    {
+        LogRecords.Clear();
+    }
+
+    [RelayCommand]
+    private void ResetStatistics()
+    {
+        TodayFlowCount = 0;
+        Station1Count = 0;
+        Station2Count = 0;
+        Station3Count = 0;
+        AddLog("重置统计数据", LogLevel.Info);
+    }
+
+    private void AddFlowRecord(FlowRecord record)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            FlowRecords.Insert(0, record);
+            while (FlowRecords.Count > 100)
+            {
+                FlowRecords.RemoveAt(FlowRecords.Count - 1);
+            }
+        });
+    }
+
+    private void AddLog(string message, LogLevel level)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            LogRecords.Insert(0, new LogRecord
+            {
+                Timestamp = DateTime.Now,
+                Level = level,
+                Message = message
+            });
+            while (LogRecords.Count > 200)
+            {
+                LogRecords.RemoveAt(LogRecords.Count - 1);
+            }
+        });
+    }
+}
+
+/// <summary>
+/// 分流记录
+/// </summary>
+public class FlowRecord
+{
+    public DateTime Timestamp { get; set; }
+    public string Station { get; set; } = string.Empty;
+    public byte GearNumber { get; set; }
+    public string DeviceId { get; set; } = string.Empty;
+    public byte Quantity { get; set; }
+    public string Direction { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// 日志记录
+/// </summary>
+public class LogRecord
+{
+    public DateTime Timestamp { get; set; }
+    public LogLevel Level { get; set; }
+    public string Message { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// 日志级别
+/// </summary>
+public enum LogLevel
+{
+    Info,
+    Success,
+    Warning,
+    Error
+}

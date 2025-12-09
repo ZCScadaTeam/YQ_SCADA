@@ -6,12 +6,17 @@ namespace DiskSortMachine.APP.Models.Enums;
 public enum FlowDirection
 {
     /// <summary>
-    /// 直流
+    /// 直流（Straight）
     /// </summary>
-    Direct = 1,
+    Straight = 1,
     
     /// <summary>
-    /// 侧流
+    /// 侧流（Side）
     /// </summary>
-    Side = 2
+    Side = 2,
+    
+    /// <summary>
+    /// 直流（Direct，兼容旧代码）
+    /// </summary>
+    Direct = 1
 }

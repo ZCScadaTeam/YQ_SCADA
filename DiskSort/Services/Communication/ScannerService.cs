@@ -1,4 +1,5 @@
 using DiskSortMachine.APP.Config;
+using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services;
 using INET.Tools;
 using ZC;
@@ -164,9 +165,17 @@ public class ScannerService : OpStationServiceBase
     /// <summary>
     /// 扫码（使用配置的重试次数）
     /// </summary>
-    public async Task<string> ScanAsync(CancellationToken ct = default)
+    public async Task<ScanResult> ScanAsync(CancellationToken ct = default)
     {
-        return await ScanWithRetryAsync(_appConfig.Scanner.RetryCount, ct);
+        try
+        {
+            var data = await ScanWithRetryAsync(_appConfig.Scanner.RetryCount, ct);
+            return ScanResult.CreateSuccess(data);
+        }
+        catch (Exception ex)
+        {
+            return ScanResult.CreateFailure(ex.Message);
+        }
     }
     
     /// <summary>

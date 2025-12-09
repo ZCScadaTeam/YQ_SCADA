@@ -55,9 +55,9 @@ public class GearMappingService
                     {
                         var direction = gear.Value.ToLower() switch
                         {
-                            "直流" or "direct" => FlowDirection.Direct,
+                            "直流" or "direct" or "straight" => FlowDirection.Straight,
                             "侧流" or "side" => FlowDirection.Side,
-                            _ => FlowDirection.Direct
+                            _ => FlowDirection.Straight
                         };
                         
                         stationMappings[gearNumber] = direction;
@@ -141,7 +141,7 @@ public class GearMappingService
         if (!_mappings.ContainsKey(stationName))
         {
             _logger.Warn($"未找到工位 {stationName} 的映射配置，默认直流");
-            return FlowDirection.Direct;
+            return FlowDirection.Straight;
         }
         
         var stationMappings = _mappings[stationName];
@@ -154,7 +154,7 @@ public class GearMappingService
         }
         
         _logger.Warn($"{stationName} Bin{gearNumber} 未配置，默认直流");
-        return FlowDirection.Direct;
+        return FlowDirection.Straight;
     }
     
     /// <summary>

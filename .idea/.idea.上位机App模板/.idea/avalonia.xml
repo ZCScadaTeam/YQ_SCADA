@@ -7,6 +7,7 @@
         <entry key="DiskSort/Assets/Icons/Icons.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Assets/Styles/Index.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/AutoTestView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/FlowLineView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/ManualModeContent.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/MesModeContent.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/MesModeView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />

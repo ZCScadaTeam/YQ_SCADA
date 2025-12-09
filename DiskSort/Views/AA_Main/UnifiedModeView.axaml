@@ -39,22 +39,16 @@
 		<aaMain:UnifiedModeViewModel></aaMain:UnifiedModeViewModel>
 	</Design.DataContext>
 
-	<ScrollViewer Padding="10" Background="{StaticResource Brush.Surface}">
-		<StackPanel Spacing="10">
-
-			<!-- Tab 切换区域 -->
-			<TabControl x:Name="ModeTabControl">
-				<TabItem Header="分流线数据">
-					<aaMain:MesModeContent DataContext="{Binding MesModeViewModel}" />
-				</TabItem>
-				<TabItem Header="收包机">
-					<aaMain:ManualModeContent DataContext="{Binding ManualModeViewModel}" />
-				</TabItem>
-				<TabItem Header="扫码枪">
-					<aaMain:ManualModeContent DataContext="{Binding ManualModeViewModel}" />
-				</TabItem>
-			</TabControl>
-		</StackPanel>
-	</ScrollViewer>
+	<TabControl x:Name="ModeTabControl" SelectedIndex="{Binding SelectedTabIndex}">
+		<TabItem Header="分流线数据">
+			<aaMain:FlowLineView DataContext="{Binding FlowLineViewModel}" />
+		</TabItem>
+		<TabItem Header="收包机">
+			<aaMain:PackageMachineView DataContext="{Binding PackageMachineViewModel}" />
+		</TabItem>
+		<TabItem Header="扫码枪">
+			<aaMain:ScannerView DataContext="{Binding ScannerViewModel}" />
+		</TabItem>
+	</TabControl>
 </UserControl>
 

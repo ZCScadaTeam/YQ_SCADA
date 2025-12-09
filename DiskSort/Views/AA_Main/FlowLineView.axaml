@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
+             x:DataType="aaMain:FlowLineViewModel"
+             x:Class="DiskSortMachine.APP.Views.AA_Main.FlowLineView">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="Brush.Surface" Color="#F4F6F8" />
+        <SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="Brush.Primary" Color="#1976D2" />
+        <SolidColorBrush x:Key="Brush.Border" Color="#DFE3E8" />
+        <SolidColorBrush x:Key="Brush.Success" Color="#4CAF50" />
+        <SolidColorBrush x:Key="Brush.Warning" Color="#FF9800" />
+        <SolidColorBrush x:Key="Brush.Error" Color="#F44336" />
+    </UserControl.Resources>
+    
+    <Design.DataContext>
+        <aaMain:FlowLineViewModel />
+    </Design.DataContext>
+
+    <ScrollViewer Padding="16" Background="{StaticResource Brush.Surface}">
+        <StackPanel Spacing="16">
+            <!-- 状态卡片 -->
+            <Border Background="{StaticResource Brush.Card}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto">
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <TextBlock Text="WE PLC状态" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{Binding WePlcStatus}" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="今日分流总数" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{Binding TodayFlowCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Brush.Primary}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="4">
+                        <TextBlock Text="工位一" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{Binding Station1Count}" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="4">
+                        <TextBlock Text="工位二" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{Binding Station2Count}" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="4" Margin="0,12,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="清除记录" Command="{Binding ClearFlowRecordsCommand}" Padding="12,6"/>
+                            <Button Content="重置统计" Command="{Binding ResetStatisticsCommand}" Padding="12,6"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 分流记录 -->
+            <Border Background="{StaticResource Brush.Card}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="分流记录" FontSize="16" FontWeight="Bold"/>
+                    <DataGrid ItemsSource="{Binding FlowRecords}" 
+                              AutoGenerateColumns="False" 
+                              IsReadOnly="True"
+                              GridLinesVisibility="Horizontal"
+                              Height="250">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Width="100"/>
+                            <DataGridTextColumn Header="工位" Binding="{Binding Station}" Width="120"/>
+                            <DataGridTextColumn Header="Bin号" Binding="{Binding GearNumber}" Width="80"/>
+                            <DataGridTextColumn Header="设备ID" Binding="{Binding DeviceId}" Width="150"/>
+                            <DataGridTextColumn Header="数量" Binding="{Binding Quantity}" Width="80"/>
+                            <DataGridTextColumn Header="方向" Binding="{Binding Direction}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 日志记录 -->
+            <Border Background="{StaticResource Brush.Card}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="日志记录" FontSize="16" FontWeight="Bold"/>
+                        <Button Grid.Column="1" Content="清除日志" Command="{Binding ClearLogsCommand}" Padding="8,4"/>
+                    </Grid>
+                    <ListBox ItemsSource="{Binding LogRecords}" Height="200">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Width="80" Foreground="#607D8B"/>
+                                    <TextBlock Text="{Binding Message}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

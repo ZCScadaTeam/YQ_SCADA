@@ -5,9 +5,13 @@ using DiskSortMachine.APP.Serives.Communication;
 using DiskSortMachine.APP.Serives.MES;
 using INET.Tools;
 using System.Text;
+using DiskSortMachine.APP.Services;
+using DiskSortMachine.APP.Services.Business;
+using DiskSortMachine.APP.Services.Communication;
 using ZC;
 using ZC.IOC;
 using ZC.TaskService;
+using RfidService = DiskSortMachine.APP.Serives.Communication.RfidService;
 
 namespace DiskSortMachine.APP.Serives.Business;
 
@@ -184,7 +188,7 @@ public class Station3Service : OpStationServiceBase
             _logger.Info($"工位三位置{position} - 设备ID: {deviceId} | 挡位号: {gearNumber} | 数量: {quantity}");
 
             // 获取挡位方向
-            var direction = _mappingService.GetDirection(WorkStationType.Station3, gearNumber);
+            var direction = _mappingService.GetDirection("工位三", gearNumber);
 
             // 清除标志位
             await _wePlcService.WriteInt16Async(flagAddress, 0, ct);

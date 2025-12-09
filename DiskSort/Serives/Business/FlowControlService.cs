@@ -1,12 +1,15 @@
 using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
-using DiskSortMachine.APP.Serives.Communication;
 using INET.Tools;
 using System.Text;
+using DiskSortMachine.APP.Services;
+using DiskSortMachine.APP.Services.Business;
+using DiskSortMachine.APP.Services.Communication;
 using ZC;
 using ZC.IOC;
 using ZC.TaskService;
+using RfidService = DiskSortMachine.APP.Serives.Communication.RfidService;
 
 namespace DiskSortMachine.APP.Serives.Business;
 
@@ -116,7 +119,7 @@ public class FlowControlService : OpStationServiceBase
             }
 
             // 获取挡位方向
-            var direction = _mappingService.GetDirection(WorkStationType.Station1, gearNumber);
+            var direction = _mappingService.GetDirection("工位一", gearNumber);
             _logger.Info($"工位一 - 设备ID: {deviceId} | 挡位号: {gearNumber} | 方向: {direction} | 数量: {quantity}");
 
             // 清除标志位
@@ -190,7 +193,7 @@ public class FlowControlService : OpStationServiceBase
             }
 
             // 获取挡位方向
-            var direction = _mappingService.GetDirection(WorkStationType.Station2, gearNumber);
+            var direction = _mappingService.GetDirection("工位二", gearNumber);
             _logger.Info($"工位二 - 设备ID: {deviceId} | 挡位号: {gearNumber} | 方向: {direction} | 数量: {quantity}");
 
             // 清除标志位

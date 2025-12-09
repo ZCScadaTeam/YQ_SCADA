@@ -1,0 +1,68 @@
+{
+  "OPName": "自动收包机",
+  "PlcAddress": "192.168.1.3",
+  "PlcPort": 502,
+  "PlcType": "SiemensS7_1200",
+  "StationNum": 1,
+  "PlcCycleTime": 200,
+  
+  "AutoPlc": {
+    "Name": "自动收包机PLC",
+    "IpAddress": "192.168.1.3",
+    "Port": 502,
+    "PlcType": "SiemensS7_1200",
+    "HeartbeatInterval": 1400,
+    "ReconnectAttempts": 99,
+    "ReconnectDelay": 1000
+  },
+  
+  "WePlc": {
+    "Name": "WE包装线PLC",
+    "IpAddress": "192.168.1.4",
+    "Port": 502,
+    "PlcType": "SiemensS7_1200",
+    "HeartbeatInterval": 1400,
+    "ReconnectAttempts": 99,
+    "ReconnectDelay": 1000
+  },
+  
+  "Rfid1": {
+    "Name": "RFID读写器1",
+    "IpAddress": "192.168.1.110",
+    "Port": 502,
+    "SlaveId": 1,
+    "Timeout": 3000
+  },
+  
+  "Rfid2": {
+    "Name": "RFID读写器2",
+    "IpAddress": "192.168.1.111",
+    "Port": 502,
+    "SlaveId": 1,
+    "Timeout": 3000
+  },
+  
+  "Scanner": {
+    "Name": "德利捷扫码器",
+    "IpAddress": "192.168.1.120",
+    "Port": 51236,
+    "RetryCount": 3,
+    "RetryDelay": 500,
+    "Timeout": 5000
+  },
+  
+  "Mes": {
+    "BaseUrl": "http://10.187.40.38:8022/maxwell-mes-wms",
+    "Timeout": 30000,
+    "RetryCount": 3,
+    "RetryDelay": 1000
+  },
+  
+  "Processing": {
+    "MinProcessInterval": 1000,
+    "MaxQueueSize": 120,
+    "MaxRecordCount": 100,
+    "ScanRetryCount": 3,
+    "ScanRetryDelay": 500
+  }
+}

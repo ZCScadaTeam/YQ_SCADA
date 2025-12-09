@@ -8,70 +8,69 @@ using DiskSortMachine.APP.Views.Dialogs;
 namespace DiskSortMachine.APP.Views.AA_Main;
 
 /// <summary>
-/// 统一模式视图模型，管理手动模式和MES模式的切换
+/// 统一模式视图模型，管理三个Tab页面的切换
 /// </summary>
 public partial class UnifiedModeViewModel : ViewModelBase
 {
     [ObservableProperty]
-    private AutoTestViewModel _manualModeViewModel;
+    private FlowLineViewModel _flowLineViewModel;
     
     [ObservableProperty]
-    private MesModeViewModel _mesModeViewModel;
+    private PackageMachineViewModel _packageMachineViewModel;
+    
+    [ObservableProperty]
+    private ScannerViewModel _scannerViewModel;
     
     private int _previousTabIndex = 0; // 保存之前的索引值，用于取消时恢复
     
     [ObservableProperty]
-    private int _selectedTabIndex = 0; // 0 = MES模式, 1 = 手动模式
+    private int _selectedTabIndex = 0; // 0 = 分流线数据, 1 = 收包机, 2 = 扫码枪
     
     /// <summary>
     /// 当前活动的 ViewModel（根据选中的 Tab 返回对应的 ViewModel）
-    /// 索引0 = MES模式, 索引1 = 手动模式
+    /// 索引0 = 分流线数据, 索引1 = 收包机, 索引2 = 扫码枪
     /// </summary>
     public ViewModelBase CurrentViewModel
     {
         get
         {
-            // 确保索引在有效范围内（0 或 1）
+            // 确保索引在有效范围内（0, 1, 2）
             var index = SelectedTabIndex;
             if (index < 0)
             {
                 index = 0;
             }
-            else if (index > 1)
+            else if (index > 2)
             {
-                index = 1;
+                index = 2;
             }
             
-            // 索引0 = MES模式, 索引1 = 手动模式
-            if (index == 0)
+            // 索引0 = 分流线数据, 索引1 = 收包机, 索引2 = 扫码枪
+            return index switch
             {
-                return MesModeViewModel != null ? (ViewModelBase)MesModeViewModel : (ViewModelBase)ManualModeViewModel;
-            }
-            else
-            {
-                return ManualModeViewModel != null ? (ViewModelBase)ManualModeViewModel : (ViewModelBase)MesModeViewModel;
-            }
+                0 => FlowLineViewModel ?? (ViewModelBase)PackageMachineViewModel,
+                1 => PackageMachineViewModel ?? (ViewModelBase)FlowLineViewModel,
+                2 => ScannerViewModel ?? (ViewModelBase)FlowLineViewModel,
+                _ => FlowLineViewModel ?? (ViewModelBase)PackageMachineViewModel
+            };
         }
     }
-    
-    /// <summary>
-    /// 是否为手动模式（索引1对应手动模式）
-    /// </summary>
-    public bool IsManualMode => SelectedTabIndex == 1;
     
     public UnifiedModeViewModel()
     {
     }
     
     public UnifiedModeViewModel(
-        AutoTestViewModel manualModeViewModel,
-        MesModeViewModel mesModeViewModel)
+        FlowLineViewModel flowLineViewModel,
+        PackageMachineViewModel packageMachineViewModel,
+        ScannerViewModel scannerViewModel)
     {
-        ManualModeViewModel = manualModeViewModel;
-        MesModeViewModel = mesModeViewModel;
+        FlowLineViewModel = flowLineViewModel;
+        PackageMachineViewModel = packageMachineViewModel;
+        ScannerViewModel = scannerViewModel;
         _previousTabIndex = _selectedTabIndex;
         
-        // 初始化时，只订阅当前模式的事件
+        // 初始化时，只订阅当前Tab的事件
         UpdateEventSubscriptions(-1, _selectedTabIndex);
     }
     
@@ -85,9 +84,9 @@ public partial class UnifiedModeViewModel : ViewModelBase
     
     partial void OnSelectedTabIndexChanged(int value)
     {
-        // 确保索引在有效范围内（0 或 1）
-        // TabControl 只有2个TabItem，索引范围是 0-1
-        if (value < 0 || value > 1)
+        // 确保索引在有效范围内（0, 1, 2）
+        // TabControl 有3个TabItem，索引范围是 0-2
+        if (value < 0 || value > 2)
         {
             // 使用 Dispatcher 延迟修正，避免在属性变更通知中直接修改属性
             Dispatcher.UIThread.Post(() =>
@@ -96,9 +95,9 @@ public partial class UnifiedModeViewModel : ViewModelBase
                 {
                     SelectedTabIndex = 0;
                 }
-                else if (SelectedTabIndex > 1)
+                else if (SelectedTabIndex > 2)
                 {
-                    SelectedTabIndex = 1;
+                    SelectedTabIndex = 2;
                 }
             }, DispatcherPriority.Background);
             return;
@@ -110,13 +109,12 @@ public partial class UnifiedModeViewModel : ViewModelBase
             return;
         }
         
-        // 管理事件订阅：取消旧模式的事件订阅，订阅新模式的事件
+        // 管理事件订阅：取消旧Tab的事件订阅，订阅新Tab的事件
         UpdateEventSubscriptions(_previousTabIndex, value);
         
-        // 更新之前的索引（用于确认后）
+        // 更新之前的索引
         _previousTabIndex = value;
         OnPropertyChanged(nameof(CurrentViewModel));
-        OnPropertyChanged(nameof(IsManualMode));
     }
     
     /// <summary>
@@ -124,94 +122,52 @@ public partial class UnifiedModeViewModel : ViewModelBase
     /// </summary>
     private void UpdateEventSubscriptions(int oldIndex, int newIndex)
     {
-        // 取消旧模式的事件订阅
-        if (oldIndex == 0 && MesModeViewModel is BaseModeViewModel oldMesVm)
+        // 取消旧Tab的事件订阅
+        switch (oldIndex)
         {
-            oldMesVm.UnsubscribeEvents();
-        }
-        else if (oldIndex == 1 && ManualModeViewModel is BaseModeViewModel oldManualVm)
-        {
-            oldManualVm.UnsubscribeEvents();
+            case 0:
+                FlowLineViewModel?.UnsubscribeEvents();
+                break;
+            case 1:
+                PackageMachineViewModel?.UnsubscribeEvents();
+                break;
+            case 2:
+                ScannerViewModel?.UnsubscribeEvents();
+                break;
         }
         
-        // 订阅新模式的事件
-        if (newIndex == 0 && MesModeViewModel is BaseModeViewModel newMesVm)
-        {
-            newMesVm.IsMesMode = true;
-            newMesVm.SubscribeEvents();
-        }
-        else if (newIndex == 1 && ManualModeViewModel is BaseModeViewModel newManualVm)
-        {
-            newManualVm.IsMesMode = false;
-            newManualVm.SubscribeEvents();
-        }
+        // 订阅新Tab的事件（如果需要的话，ViewModels已经在构造函数中订阅了）
+        // 这里不需要重新订阅，因为ViewModels在创建时已经订阅了所有必要的事件
     }
     
     /// <summary>
-    /// 确认Tab切换
+    /// 确认Tab切换（如果需要的话）
     /// </summary>
     private async Task ConfirmTabSwitchAsync(int newIndex)
     {
         try
         {
-            // 获取模式名称
-            string currentMode = _previousTabIndex == 0 ? "MES模式" : "手动模式";
-            string targetMode = newIndex == 0 ? "MES模式" : "手动模式";
+            // 获取Tab名称
+            string GetTabName(int index) => index switch
+            {
+                0 => "分流线数据",
+                1 => "收包机",
+                2 => "扫码枪",
+                _ => "未知"
+            };
 
-            // 如果目标模式和当前模式相同，不需要切换
-            if (currentMode == targetMode)
+            string currentTab = GetTabName(_previousTabIndex);
+            string targetTab = GetTabName(newIndex);
+
+            // 如果目标Tab和当前Tab相同，不需要切换
+            if (currentTab == targetTab)
             {
                 return;
             }
 
-            // 获取主窗口
-            var mainWindow = Avalonia.Application.Current?.ApplicationLifetime is
-                Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
-                ? desktop.MainWindow
-                : null;
-
-            if (mainWindow == null)
-            {
-                // 如果无法获取主窗口，直接切换
-                _previousTabIndex = newIndex;
-                OnPropertyChanged(nameof(CurrentViewModel));
-                OnPropertyChanged(nameof(IsManualMode));
-                return;
-            }
-
-            // 请求管理员权限（使用静态方法，可从ViewModel调用）
-            var hasPermission = await AdminPermissionExtensions.RequestAdminPermissionAsync("操作需要管理员权限");
-
-            if (!hasPermission)
-            {
-                await MessageDialogExtensions.ShowWarningAsync("权限验证失败");
-                return;
-            }
-
-            // 显示确认对话框
-            bool confirmed = await mainWindow.ShowConfirmAsync(
-                "切换模式确认",
-                $"确定要切换到{targetMode}吗？"
-            );
-
-            if (confirmed)
-            {
-                //TODO 切换模式的日志
-                // 用户确认，更新索引
-                Dispatcher.UIThread.Post(() =>
-                {
-                    SelectedTabIndex = newIndex;
-                    _previousTabIndex = newIndex;
-                    OnPropertyChanged(nameof(SelectedTabIndex));
-                    OnPropertyChanged(nameof(CurrentViewModel));
-                    OnPropertyChanged(nameof(IsManualMode));
-                }, DispatcherPriority.Normal);
-            }
-            else
-            {
-                // 用户取消，保持原索引不变（已经在View中恢复了）
-                // 不需要额外操作
-            }
+            // 直接切换，不需要确认对话框
+            _previousTabIndex = newIndex;
+            OnPropertyChanged(nameof(CurrentViewModel));
         }
         catch (Exception ex)
         {
@@ -222,12 +178,8 @@ public partial class UnifiedModeViewModel : ViewModelBase
                 OnPropertyChanged(nameof(SelectedTabIndex));
             }, DispatcherPriority.Normal);
 
-            // 记录错误（如果有日志服务）
-            System.Diagnostics.Debug.WriteLine($"Tab切换确认失败: {ex.Message}");
-        }
-        finally
-        {
-           
+            // 记录错误
+            System.Diagnostics.Debug.WriteLine($"Tab切换失败: {ex.Message}");
         }
     }
 }

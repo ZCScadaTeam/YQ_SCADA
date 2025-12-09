@@ -1,0 +1,199 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using DiskSortMachine.APP.Models;
+using DiskSortMachine.APP.Serives.Business;
+using DiskSortMachine.APP.Serives.Communication;
+using DiskSortMachine.APP.Serives.MES;
+using INET.Tools;
+using System.Collections.ObjectModel;
+using DiskSortMachine.APP.Services.Business;
+using DiskSortMachine.APP.Services.Communication;
+using DiskSortMachine.APP.Services.MES;
+using ZC.IOC;
+
+namespace DiskSortMachine.APP.Views.AA_Main;
+
+/// <summary>
+/// 收包机Tab - 显示包裹处理和MES交互
+/// </summary>
+public partial class PackageMachineViewModel : ViewModelBase
+{
+    private readonly AppLogger _logger;
+    private readonly PackageProcessingService _packageProcessing;
+    private readonly AutoPlcService _autoPlcService;
+    private readonly MesPrintService _mesPrint;
+    private readonly MesInterceptionService _mesInterception;
+
+    #region 可观察属性
+
+    [ObservableProperty]
+    private string _autoPlcStatus = "未连接";
+
+    [ObservableProperty]
+    private int _todayProcessedCount = 0;
+
+    [ObservableProperty]
+    private int _todaySuccessCount = 0;
+
+    [ObservableProperty]
+    private int _todayFailCount = 0;
+
+    [ObservableProperty]
+    private string _currentPackageBarcode = "-";
+
+    [ObservableProperty]
+    private string _currentPackageBin = "-";
+
+    [ObservableProperty]
+    private string _currentPackageQuantity = "-";
+
+    #endregion
+
+    #region 集合属性
+
+    /// <summary>
+    /// MES记录
+    /// </summary>
+    public ObservableCollection<MesRecord> MesRecords { get; } = new();
+
+    /// <summary>
+    /// 日志记录
+    /// </summary>
+    public ObservableCollection<LogRecord> LogRecords { get; } = new();
+
+    #endregion
+
+    public PackageMachineViewModel()
+    {
+        // 设计时构造函数
+    }
+
+    public PackageMachineViewModel(
+        [Inject(Name = "@PackageMachine")] AppLogger logger,
+        PackageProcessingService packageProcessing,
+        AutoPlcService autoPlcService,
+        MesPrintService mesPrint,
+        MesInterceptionService mesInterception)
+    {
+        _logger = logger;
+        _packageProcessing = packageProcessing;
+        _autoPlcService = autoPlcService;
+        _mesPrint = mesPrint;
+        _mesInterception = mesInterception;
+
+        SubscribeEvents();
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        AddLog("收包机界面初始化完成", LogLevel.Info);
+    }
+
+    private void SubscribeEvents()
+    {
+        // 包裹处理事件
+        _packageProcessing.PackageProcessed += OnPackageProcessed;
+
+        // PLC状态变化
+        _autoPlcService.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == nameof(_autoPlcService.IsConnected))
+            {
+                AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+            }
+        };
+        
+        // 初始化状态
+        AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+    }
+
+    public void UnsubscribeEvents()
+    {
+        _packageProcessing.PackageProcessed -= OnPackageProcessed;
+    }
+
+    private void OnPackageProcessed(object? sender, PackageInfo package)
+    {
+        TodayProcessedCount++;
+        CurrentPackageBarcode = package.Barcode;
+        CurrentPackageBin = package.BinNumber.ToString();
+        CurrentPackageQuantity = package.Quantity.ToString();
+
+        AddLog($"包裹处理: {package.Barcode}, Bin: {package.BinNumber}", LogLevel.Info);
+
+        AddMesRecord(new MesRecord
+        {
+            Timestamp = DateTime.Now,
+            Barcode = package.Barcode,
+            BinNumber = package.BinNumber.ToString(),
+            Quantity = package.Quantity,
+            Status = "已上传",
+            Message = "MES上传成功"
+        });
+    }
+
+    [RelayCommand]
+    private void ClearMesRecords()
+    {
+        MesRecords.Clear();
+        AddLog("清除MES记录", LogLevel.Info);
+    }
+
+    [RelayCommand]
+    private void ClearLogs()
+    {
+        LogRecords.Clear();
+    }
+
+    [RelayCommand]
+    private void ResetStatistics()
+    {
+        TodayProcessedCount = 0;
+        TodaySuccessCount = 0;
+        TodayFailCount = 0;
+        AddLog("重置统计数据", LogLevel.Info);
+    }
+
+    private void AddMesRecord(MesRecord record)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            MesRecords.Insert(0, record);
+            while (MesRecords.Count > 100)
+            {
+                MesRecords.RemoveAt(MesRecords.Count - 1);
+            }
+        });
+    }
+
+    private void AddLog(string message, LogLevel level)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            LogRecords.Insert(0, new LogRecord
+            {
+                Timestamp = DateTime.Now,
+                Level = level,
+                Message = message
+            });
+            while (LogRecords.Count > 200)
+            {
+                LogRecords.RemoveAt(LogRecords.Count - 1);
+            }
+        });
+    }
+}
+
+/// <summary>
+/// MES记录
+/// </summary>
+public class MesRecord
+{
+    public DateTime Timestamp { get; set; }
+    public string Barcode { get; set; } = string.Empty;
+    public string BinNumber { get; set; } = string.Empty;
+    public int Quantity { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+}

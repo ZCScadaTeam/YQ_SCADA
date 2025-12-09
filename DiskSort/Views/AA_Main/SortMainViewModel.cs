@@ -102,11 +102,11 @@ public partial class SortMainViewModel : ViewModelBase
         CurLogViewModel = logViewModel;
         CurAutoTestViewModel = autoTestViewModel;
         CurSystemConfigViewModel = systemConfigViewModel;
-       CurPlcSignalViewModel = plcSignalViewModel;
-       CurMesModeViewModel = mesModeViewModel;
-       CurUnifiedModeViewModel = unifiedModeViewModel;
+        CurPlcSignalViewModel = plcSignalViewModel;
+        CurMesModeViewModel = mesModeViewModel;
+        CurUnifiedModeViewModel = unifiedModeViewModel;
        
-       ShowUnifiedModePage();
+        ShowUnifiedModePage();
     }
 
     [RelayCommand]

@@ -72,15 +72,12 @@ public class RfidService : OpStationServiceBase
     {
         try
         {
-            // 连接RFID1
-            if (!_rfid1Client.IsSocketError)
+            // 连接RFID1（每次读取前尝试连接）
+            var connectResult = _rfid1Client.ConnectServer();
+            if (!connectResult.IsSuccess)
             {
-                var connectResult = _rfid1Client.ConnectServer();
-                if (!connectResult.IsSuccess)
-                {
-                    _logger.Error($"RFID1连接失败: {connectResult.Message}");
-                    return null;
-                }
+                _logger.Error($"RFID1连接失败: {connectResult.Message}");
+                return null;
             }
 
             // 读取80个字节（40个寄存器）
@@ -110,15 +107,12 @@ public class RfidService : OpStationServiceBase
     {
         try
         {
-            // 连接RFID2
-            if (!_rfid2Client.IsSocketError)
+            // 连接RFID2（每次读取前尝试连接）
+            var connectResult = _rfid2Client.ConnectServer();
+            if (!connectResult.IsSuccess)
             {
-                var connectResult = _rfid2Client.ConnectServer();
-                if (!connectResult.IsSuccess)
-                {
-                    _logger.Error($"RFID2连接失败: {connectResult.Message}");
-                    return null;
-                }
+                _logger.Error($"RFID2连接失败: {connectResult.Message}");
+                return null;
             }
 
             // 读取80个字节（40个寄存器）
@@ -153,15 +147,12 @@ public class RfidService : OpStationServiceBase
             var client = rfidNumber == 1 ? _rfid1Client : _rfid2Client;
             var config = rfidNumber == 1 ? _config.Rfid1 : _config.Rfid2;
 
-            // 连接RFID
-            if (!client.IsSocketError)
+            // 连接RFID（每次读取前尝试连接）
+            var connectResult = client.ConnectServer();
+            if (!connectResult.IsSuccess)
             {
-                var connectResult = client.ConnectServer();
-                if (!connectResult.IsSuccess)
-                {
-                    _logger.Error($"RFID{rfidNumber}连接失败: {connectResult.Message}");
-                    return null;
-                }
+                _logger.Error($"RFID{rfidNumber}连接失败: {connectResult.Message}");
+                return null;
             }
 
             // 根据offset计算需要读取的寄存器数量

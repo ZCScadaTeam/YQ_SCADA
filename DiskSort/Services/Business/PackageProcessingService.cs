@@ -26,7 +26,7 @@ public class PackageProcessingService : OpStationServiceBase
     
     // 事件：用于通知UI更新
     public event EventHandler<PackageInfo>? PackageProcessed;
-    public event EventHandler<string>? ScanCompleted;
+    public event EventHandler<ScanResult>? ScanCompleted;
     
     public PackageProcessingService(
         AutoPlcService plcService,
@@ -144,10 +144,10 @@ public class PackageProcessingService : OpStationServiceBase
             
             // 9. 扫码（带重试）
             var scanResult = await _scannerService.ScanAsync(ct);
-            Logger.Info($"扫码结果: {scanResult}");
+            Logger.Info($"扫码结果: {(scanResult.Success ? scanResult.Data : scanResult.ErrorMessage)}");
             
             // 10. 处理扫码结果
-            await HandleScanResultAsync(packageInfo, scanResult, ct);
+            await HandleScanResultAsync(packageInfo, scanResult.Data ?? string.Empty, ct);
             
             // 触发事件通知UI
             PackageProcessed?.Invoke(this, packageInfo);
