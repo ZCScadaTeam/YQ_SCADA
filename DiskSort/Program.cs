@@ -193,28 +193,6 @@ app.IOC.AddSingleton<Station3Service>();
 	
 (await app.Initialize()).Unwrap("App初始化失败！");
 
-// 添加自动收包机服务到ServiceManager
-try
-{
-	logger.Info("正在注册自动收包机服务到ServiceManager...");
-	
-	App.Core.ServiceManager!
-		// 通信服务
-		.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.AutoPlcService>())
-		.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.WePlcService>())
-		.AddService(app.IOC.Get<RfidService>())
-		.AddService(app.IOC.Get<DiskSortMachine.APP.Services.Communication.ScannerService>())
-		// 业务服务
-		.AddService(app.IOC.Get<PackageProcessingService>())
-		.AddService(app.IOC.Get<FlowControlService>())
-		.AddService(app.IOC.Get<Station3Service>());
-	
-	logger.Info("自动收包机服务注册完成");
-}
-catch (Exception ex)
-{
-	logger.Error(ex, "自动收包机服务注册失败");
-}
 _ = app.Start().ContinueWith((t) =>
 {
 	if (t.IsFaulted || t.Result.IsError())

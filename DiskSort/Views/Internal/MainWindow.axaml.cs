@@ -22,6 +22,24 @@ public partial class MainWindow : UrsaWindow
 			? toastManager1
 			: new WindowToastManager(topLevel);
 		App.Core.IOC.AddSingleton(toastManager, registrationMode: RegistrationMode.SkipOnExists);
+		
+		// 订阅窗口加载完成事件
+		this.Opened += OnMainWindowOpened;
+	}
+	
+	/// <summary>
+	/// 主窗口打开完成后启动设备服务
+	/// </summary>
+	private async void OnMainWindowOpened(object? sender, EventArgs e)
+	{
+		// 延迟一小段时间，确保UI完全渲染
+		await Task.Delay(500);
+		
+		// 在UI线程上启动服务（因为服务内部会访问Dispatcher.UIThread）
+		if (App.Core is AppCore appCore)
+		{
+			appCore.StartDeviceServices();
+		}
 	}
 
 	protected override async Task<bool> CanClose()
