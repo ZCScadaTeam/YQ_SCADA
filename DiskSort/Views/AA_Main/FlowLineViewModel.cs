@@ -110,21 +110,17 @@ public partial class FlowLineViewModel : ViewModelBase
                 if (e.PropertyName == nameof(_wePlcService.IsConnected))
                 {
                     _logger.Debug($"WePLC状态变化事件触发，线程ID: {Thread.CurrentThread.ManagedThreadId}");
-                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                    {
-                        _logger.Debug($"在UI线程更新WePLC状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
-                        WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
-                    });
+                    UpdateWePlcStatus();
                 }
             };
             
-            // 初始化状态（必须在UI线程上）
-            _logger.Debug("准备初始化WePLC状态");
-            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-            {
-                _logger.Debug($"在UI线程初始化WePLC状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
-                WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
-            });
+            // 初始化状态
+            UpdateWePlcStatus();
+            
+            // 启动定时器，每秒轮询一次状态（确保状态同步）
+            var statusTimer = new System.Timers.Timer(1000);
+            statusTimer.Elapsed += (s, e) => UpdateWePlcStatus();
+            statusTimer.Start();
             
             _logger.Debug("SubscribeEvents完成");
         }
@@ -133,6 +129,24 @@ public partial class FlowLineViewModel : ViewModelBase
             _logger.Error(ex, "SubscribeEvents失败");
             throw;
         }
+    }
+    
+    /// <summary>
+    /// 更新WePLC连接状态
+    /// </summary>
+    private void UpdateWePlcStatus()
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            try
+            {
+                WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "更新WePLC状态失败");
+            }
+        });
     }
 
     public void UnsubscribeEvents()

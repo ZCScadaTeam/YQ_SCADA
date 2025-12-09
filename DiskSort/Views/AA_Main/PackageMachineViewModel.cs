@@ -116,21 +116,17 @@ public partial class PackageMachineViewModel : ViewModelBase
                 if (e.PropertyName == nameof(_autoPlcService.IsConnected))
                 {
                     _logger.Debug($"AutoPLC状态变化事件触发，线程ID: {Thread.CurrentThread.ManagedThreadId}");
-                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                    {
-                        _logger.Debug($"在UI线程更新AutoPLC状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
-                        AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
-                    });
+                    UpdateAutoPlcStatus();
                 }
             };
             
-            // 初始化状态（必须在UI线程上）
-            _logger.Debug("准备初始化AutoPLC状态");
-            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-            {
-                _logger.Debug($"在UI线程初始化AutoPLC状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
-                AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
-            });
+            // 初始化状态
+            UpdateAutoPlcStatus();
+            
+            // 启动定时器，每秒轮询一次状态（确保状态同步）
+            var statusTimer = new System.Timers.Timer(1000);
+            statusTimer.Elapsed += (s, e) => UpdateAutoPlcStatus();
+            statusTimer.Start();
             
             _logger.Debug("PackageMachineViewModel.SubscribeEvents完成");
         }
@@ -139,6 +135,24 @@ public partial class PackageMachineViewModel : ViewModelBase
             _logger.Error(ex, "PackageMachineViewModel.SubscribeEvents失败");
             throw;
         }
+    }
+    
+    /// <summary>
+    /// 更新AutoPLC连接状态
+    /// </summary>
+    private void UpdateAutoPlcStatus()
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            try
+            {
+                AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "更新AutoPLC状态失败");
+            }
+        });
     }
 
     public void UnsubscribeEvents()
