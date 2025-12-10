@@ -2,13 +2,8 @@ using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
 using INET.Tools;
-using System.Text;
-using DiskSortMachine.APP.Services;
-using DiskSortMachine.APP.Services.Business;
 using DiskSortMachine.APP.Services.Communication;
-using ZC;
 using ZC.IOC;
-using ZC.TaskService;
 
 namespace DiskSortMachine.APP.Services.Business;
 
@@ -102,7 +97,7 @@ public class FlowControlService : OpStationServiceBase
             {
                 _logger.Warn("工位一RFID读取失败");
                 await HandleRfidError("DB1000.0", "DB1000.8", ct);
-                return;
+                return; 
             }
 
             // 解析RFID数据（偏移2）

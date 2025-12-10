@@ -50,11 +50,13 @@ public class RfidService : OpStationServiceBase
     
     /// <summary>
     /// 读取RFID1数据
+    /// 使用功能码4（ReadInputRegisters）读取输入寄存器
     /// </summary>
     public async Task<byte[]> ReadRfid1DataAsync(int startAddress, int length)
     {
+        // 老程序使用ReadInputRegisters（功能码4），对应HSL的X=4
         var result = await Task.Run(() => 
-            _rfid1.Read($"X=3;{startAddress}", (ushort)length));
+            _rfid1.Read($"X=4;{startAddress}", (ushort)length));
         
         if (!result.IsSuccess)
         {
@@ -67,11 +69,13 @@ public class RfidService : OpStationServiceBase
     
     /// <summary>
     /// 读取RFID2数据
+    /// 使用功能码4（ReadInputRegisters）读取输入寄存器
     /// </summary>
     public async Task<byte[]> ReadRfid2DataAsync(int startAddress, int length)
     {
+        // 老程序使用ReadInputRegisters（功能码4），对应HSL的X=4
         var result = await Task.Run(() => 
-            _rfid2.Read($"X=3;{startAddress}", (ushort)length));
+            _rfid2.Read($"X=4;{startAddress}", (ushort)length));
         
         if (!result.IsSuccess)
         {
@@ -102,19 +106,32 @@ public class RfidService : OpStationServiceBase
     
     /// <summary>
     /// 解析包裹信息
+    /// 数据布局：挡位号(X) + 数量(X+1) + 保留(X+2~X+7) + 设备ID(X+8~X+17) + 线别(X+18) + 侧边(X+19)
     /// </summary>
     private PackageInfo ParsePackageInfo(byte[] data, int offset)
     {
-        if (data.Length < offset + 22)
+        if (data.Length < offset + 18)
         {
-            throw new Exception($"数据长度不足: {data.Length}, 需要: {offset + 22}");
+            throw new Exception($"数据长度不足: {data.Length}, 需要: {offset + 18}");
         }
         
         var binNumber = data[offset];
         var quantity = data[offset + 1];
-        var barcode = Encoding.ASCII.GetString(data, offset + 10, 10).Trim('\0');
-        var pipelineName = Encoding.ASCII.GetString(data, offset + 20, 1);
-        var sideCode = Encoding.ASCII.GetString(data, offset + 21, 1);
+        var barcode = Encoding.ASCII.GetString(data, offset + 8, 10).Trim('\0');
+        
+        // 线别和侧边可能不存在
+        var pipelineName = "";
+        var sideCode = "";
+        
+        if (data.Length >= offset + 19)
+        {
+            pipelineName = Encoding.ASCII.GetString(data, offset + 18, 1).Trim('\0');
+        }
+        
+        if (data.Length >= offset + 20)
+        {
+            sideCode = Encoding.ASCII.GetString(data, offset + 19, 1).Trim('\0');
+        }
         
         Logger.Debug($"解析RFID数据: Bin={binNumber}, Qty={quantity}, Barcode={barcode}, Line={pipelineName}, Side={sideCode}");
         

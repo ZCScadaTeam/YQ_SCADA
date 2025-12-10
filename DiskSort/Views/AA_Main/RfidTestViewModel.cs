@@ -133,14 +133,14 @@ public partial class RfidTestViewModel : ViewModelBase
     /// </summary>
     private void InitializePresetPositions()
     {
-        // RFID1预设位置
+        // RFID1预设位置（测试模式：显示所有字段包括线别侧边）
         PresetPositions.Add(new RfidPresetPosition
         {
             Name = "工位一主读取",
             Device = "RFID1",
             Offset = 2,
             Length = 80,
-            Description = "偏移2: 挡位号、数量、设备ID(10字节)、线别、侧边"
+            Description = "偏移2: 挡位号、数量、设备ID、线别、侧边（测试显示全部）"
         });
 
         PresetPositions.Add(new RfidPresetPosition
@@ -149,7 +149,7 @@ public partial class RfidTestViewModel : ViewModelBase
             Device = "RFID1",
             Offset = 22,
             Length = 45,
-            Description = "偏移22: 挡位号、数量、设备ID(10字节)、线别、侧边"
+            Description = "偏移22: 挡位号、数量、设备ID、线别、侧边（测试显示全部）"
         });
 
         PresetPositions.Add(new RfidPresetPosition
@@ -158,7 +158,7 @@ public partial class RfidTestViewModel : ViewModelBase
             Device = "RFID1",
             Offset = 42,
             Length = 80,
-            Description = "偏移42: 挡位号、数量、设备ID(10字节)、线别、侧边"
+            Description = "偏移42: 挡位号、数量、设备ID、线别、侧边（测试显示全部）"
         });
 
         PresetPositions.Add(new RfidPresetPosition
@@ -167,7 +167,7 @@ public partial class RfidTestViewModel : ViewModelBase
             Device = "RFID1",
             Offset = 62,
             Length = 80,
-            Description = "偏移62: 挡位号、数量、设备ID(10字节)"
+            Description = "偏移62: 挡位号、数量、设备ID、线别、侧边（测试显示全部）"
         });
 
         PresetPositions.Add(new RfidPresetPosition
@@ -176,7 +176,7 @@ public partial class RfidTestViewModel : ViewModelBase
             Device = "RFID1",
             Offset = 82,
             Length = 90,
-            Description = "偏移82: 挡位号、数量、设备ID(10字节)"
+            Description = "偏移82: 挡位号、数量、设备ID、线别、侧边（测试显示全部）"
         });
 
         PresetPositions.Add(new RfidPresetPosition
@@ -185,7 +185,7 @@ public partial class RfidTestViewModel : ViewModelBase
             Device = "RFID1",
             Offset = 102,
             Length = 90,
-            Description = "偏移102: 挡位号、数量、设备ID(10字节)"
+            Description = "偏移102: 挡位号、数量、设备ID、线别、侧边（测试显示全部）"
         });
 
         PresetPositions.Add(new RfidPresetPosition
@@ -194,7 +194,7 @@ public partial class RfidTestViewModel : ViewModelBase
             Device = "RFID1",
             Offset = 122,
             Length = 80,
-            Description = "偏移122: 挡位号、数量、设备ID(10字节)"
+            Description = "偏移122: 挡位号、数量、设备ID、线别、侧边（测试显示全部）"
         });
 
         PresetPositions.Add(new RfidPresetPosition
@@ -203,17 +203,17 @@ public partial class RfidTestViewModel : ViewModelBase
             Device = "RFID1",
             Offset = 142,
             Length = 90,
-            Description = "偏移142: 挡位号、数量、设备ID(10字节)"
+            Description = "偏移142: 挡位号、数量、设备ID、线别、侧边（测试显示全部）"
         });
 
-        // RFID2预设位置
+        // RFID2预设位置（测试模式：显示所有字段包括线别侧边）
         PresetPositions.Add(new RfidPresetPosition
         {
             Name = "工位三位置4",
             Device = "RFID2",
             Offset = 2,
             Length = 75,
-            Description = "偏移2: 挡位号、数量、设备ID(10字节)"
+            Description = "偏移2: 挡位号、数量、设备ID、线别、侧边（测试显示全部）"
         });
 
         PresetPositions.Add(new RfidPresetPosition
@@ -222,7 +222,7 @@ public partial class RfidTestViewModel : ViewModelBase
             Device = "RFID2",
             Offset = 32,
             Length = 101,
-            Description = "偏移32: 挡位号、数量、设备ID(10字节)、线别、侧边"
+            Description = "偏移32: 挡位号、数量、设备ID、线别、侧边（完整数据）"
         });
 
         PresetPositions.Add(new RfidPresetPosition
@@ -231,7 +231,7 @@ public partial class RfidTestViewModel : ViewModelBase
             Device = "RFID2",
             Offset = 111,
             Length = 95,
-            Description = "偏移111: 侧边信息"
+            Description = "偏移111: 侧边专用位置（特殊）"
         });
 
         PresetPositions.Add(new RfidPresetPosition
@@ -240,7 +240,7 @@ public partial class RfidTestViewModel : ViewModelBase
             Device = "RFID2",
             Offset = 141,
             Length = 95,
-            Description = "偏移141: 侧边信息"
+            Description = "偏移141: 侧边专用位置（特殊）"
         });
 
         PresetPositions.Add(new RfidPresetPosition
@@ -249,7 +249,7 @@ public partial class RfidTestViewModel : ViewModelBase
             Device = "RFID2",
             Offset = 152,
             Length = 182,
-            Description = "偏移152: 挡位号、数量、设备ID(10字节)、线别、侧边"
+            Description = "偏移152: 挡位号、数量、设备ID、线别、侧边（完整数据）"
         });
     }
 
@@ -319,11 +319,11 @@ public partial class RfidTestViewModel : ViewModelBase
             ParsedData = ParseRfidData(targetData, StartOffset);
 
             // 自动填充MES测试参数
-            if (targetData.Length >= 22)
+            if (targetData.Length >= 18)
             {
                 TestGearNumber = targetData[0];
                 TestQuantity = targetData[1];
-                var deviceIdBytes = targetData.Skip(10).Take(10).ToArray();
+                var deviceIdBytes = targetData.Skip(8).Take(10).ToArray();
                 TestDeviceId = Encoding.ASCII.GetString(deviceIdBytes).Trim('\0', ' ');
                 
                 AddLog($"已自动填充MES测试参数: 挡位号={TestGearNumber}, 数量={TestQuantity}, 设备ID={TestDeviceId}", LogLevel.Info);
@@ -368,7 +368,8 @@ public partial class RfidTestViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// 解析RFID数据
+    /// 解析RFID数据（测试模式：显示所有可能的字段）
+    /// 数据布局：挡位号(X) + 数量(X+1) + 保留(X+2~X+7) + 设备ID(X+8~X+17) + 线别(X+18) + 侧边(X+19)
     /// </summary>
     private string ParseRfidData(byte[] data, int offset)
     {
@@ -377,61 +378,121 @@ public partial class RfidTestViewModel : ViewModelBase
             var sb = new StringBuilder();
             sb.AppendLine($"=== RFID数据解析 (偏移:{offset}) ===\n");
 
-            if (data.Length < 22)
+            if (data.Length < 2)
             {
-                sb.AppendLine("数据长度不足，无法解析标准格式");
+                sb.AppendLine("数据长度不足，无法解析");
                 return sb.ToString();
             }
 
-            // 标准格式解析（挡位号、数量、设备ID、线别、侧边）
+            // 挡位号和数量（相对偏移0和1）
             var gearNumber = data[0];
             var quantity = data[1];
 
             sb.AppendLine($"挡位号: {gearNumber}");
             sb.AppendLine($"数量: {quantity}");
 
-            // 设备ID（10字节，从偏移10开始）
-            if (data.Length >= 20)
+            // 设备ID（相对偏移8，10字节）
+            if (data.Length >= 18)
             {
-                var deviceIdBytes = data.Skip(10).Take(10).ToArray();
+                var deviceIdBytes = data.Skip(8).Take(10).ToArray();
                 var deviceId = Encoding.ASCII.GetString(deviceIdBytes).Trim('\0', ' ');
                 sb.AppendLine($"设备ID: {deviceId}");
             }
-
-            // 线别（1字节，从偏移20开始）
-            if (data.Length >= 21)
+            else
             {
-                var lineBytes = data.Skip(20).Take(1).ToArray();
-                var line = Encoding.ASCII.GetString(lineBytes).Trim('\0', ' ');
-                sb.AppendLine($"线别: {line}");
+                sb.AppendLine($"设备ID: [数据不足]");
             }
 
-            // 侧边（1字节，从偏移21开始）
-            if (data.Length >= 22)
+            // 线别（相对偏移18，1字节）- 测试模式：始终显示
+            if (data.Length >= 19)
             {
-                var sideBytes = data.Skip(21).Take(1).ToArray();
-                var side = Encoding.ASCII.GetString(sideBytes).Trim('\0', ' ');
-                sb.AppendLine($"侧边: {side}");
+                var lineByte = data[18];
+                var lineChar = (char)lineByte;
+                var lineStr = Encoding.ASCII.GetString(new[] { lineByte }).Trim('\0', ' ');
+                
+                if (lineByte == 0 || lineByte == 0x20)
+                {
+                    sb.AppendLine($"线别: [空] (0x{lineByte:X2})");
+                }
+                else if (char.IsControl(lineChar))
+                {
+                    sb.AppendLine($"线别: [控制字符] (0x{lineByte:X2})");
+                }
+                else
+                {
+                    sb.AppendLine($"线别: {lineStr} (0x{lineByte:X2})");
+                }
+            }
+            else
+            {
+                sb.AppendLine($"线别: [数据不足]");
+            }
+
+            // 侧边（相对偏移19，1字节）- 测试模式：始终显示
+            if (data.Length >= 20)
+            {
+                var sideByte = data[19];
+                var sideChar = (char)sideByte;
+                var sideStr = Encoding.ASCII.GetString(new[] { sideByte }).Trim('\0', ' ');
+                
+                if (sideByte == 0 || sideByte == 0x20)
+                {
+                    sb.AppendLine($"侧边: [空] (0x{sideByte:X2})");
+                }
+                else if (char.IsControl(sideChar))
+                {
+                    sb.AppendLine($"侧边: [控制字符] (0x{sideByte:X2})");
+                }
+                else
+                {
+                    sb.AppendLine($"侧边: {sideStr} (0x{sideByte:X2})");
+                }
+            }
+            else
+            {
+                sb.AppendLine($"侧边: [数据不足]");
             }
 
             // 16进制详细信息
             sb.AppendLine($"\n=== 详细字节信息 ===");
-            sb.AppendLine($"字节0 (挡位号): 0x{data[0]:X2} ({data[0]})");
-            sb.AppendLine($"字节1 (数量): 0x{data[1]:X2} ({data[1]})");
+            sb.AppendLine($"字节0 (挡位号): 0x{data[0]:X2} = {data[0]}");
+            sb.AppendLine($"字节1 (数量): 0x{data[1]:X2} = {data[1]}");
+            
+            // 保留字节
+            if (data.Length >= 8)
+            {
+                sb.AppendLine($"字节2-7 (保留): {BitConverter.ToString(data, 2, Math.Min(6, data.Length - 2))}");
+            }
 
+            // 设备ID
+            if (data.Length >= 18)
+            {
+                sb.AppendLine($"字节8-17 (设备ID): {BitConverter.ToString(data, 8, 10)}");
+                var deviceIdHex = string.Join(" ", data.Skip(8).Take(10).Select(b => $"{(char)b}({b:X2})"));
+                sb.AppendLine($"  ASCII: {deviceIdHex}");
+            }
+
+            // 线别
+            if (data.Length >= 19)
+            {
+                var lineByte = data[18];
+                var lineChar = (char)lineByte;
+                sb.AppendLine($"字节18 (线别): 0x{lineByte:X2} = {lineByte} = '{(char.IsControl(lineChar) ? "?" : lineChar)}'");
+            }
+
+            // 侧边
             if (data.Length >= 20)
             {
-                sb.AppendLine($"字节10-19 (设备ID): {BitConverter.ToString(data, 10, 10)}");
+                var sideByte = data[19];
+                var sideChar = (char)sideByte;
+                sb.AppendLine($"字节19 (侧边): 0x{sideByte:X2} = {sideByte} = '{(char.IsControl(sideChar) ? "?" : sideChar)}'");
             }
 
-            if (data.Length >= 21)
+            // 额外字节（如果有）
+            if (data.Length > 20)
             {
-                sb.AppendLine($"字节20 (线别): 0x{data[20]:X2} ('{(char)data[20]}')");
-            }
-
-            if (data.Length >= 22)
-            {
-                sb.AppendLine($"字节21 (侧边): 0x{data[21]:X2} ('{(char)data[21]}')");
+                sb.AppendLine($"\n=== 额外数据 ===");
+                sb.AppendLine($"字节20-{data.Length - 1}: {BitConverter.ToString(data, 20, data.Length - 20)}");
             }
 
             return sb.ToString();
