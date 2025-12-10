@@ -199,6 +199,8 @@ app.IOC.AddSingleton<RfidService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.ScannerService>();
 
 // ========== MES服务注册 ==========
+app.IOC.AddSingleton<MesEnvironmentManager>();
+
 app.IOC.AddSingleton<MesPrintService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.Serives.MES.MesInterceptionService>();
 

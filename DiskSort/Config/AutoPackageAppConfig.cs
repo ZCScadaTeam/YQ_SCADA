@@ -89,14 +89,33 @@ public class ScannerConnectionConfig
 /// </summary>
 public class MesApiConfig
 {
+    /// <summary>
+    /// 正式环境URL
+    /// </summary>
     public string BaseUrl { get; set; } = "http://10.187.40.38:8022/maxwell-mes-wms";
+    
+    /// <summary>
+    /// 测试环境URL
+    /// </summary>
+    public string TestUrl { get; set; } = "http://10.187.40.41:8839/maxwell-mes-wms";
+    
+    /// <summary>
+    /// 是否使用测试环境（true=测试环境, false=正式环境）
+    /// </summary>
+    public bool UseTestEnvironment { get; set; } = false;
+    
     public int Timeout { get; set; } = 30000;
     public int RetryCount { get; set; } = 3;
     public int RetryDelay { get; set; } = 1000;
     
-    public string AutoSendPrintUrl => $"{BaseUrl}/YFPrint/autoSendPrint";
-    public string PacketPrintResultUrl => $"{BaseUrl}/autoPackage/packetPrintResult";
-    public string AutoPackLineInterceptionUrl => $"{BaseUrl}/oqc/autoPackLineInterception";
+    /// <summary>
+    /// 获取当前激活的URL（根据UseTestEnvironment自动选择）
+    /// </summary>
+    public string CurrentUrl => UseTestEnvironment ? TestUrl : BaseUrl;
+    
+    public string AutoSendPrintUrl => $"{CurrentUrl}/YFPrint/autoSendPrint";
+    public string PacketPrintResultUrl => $"{CurrentUrl}/autoPackage/packetPrintResult";
+    public string AutoPackLineInterceptionUrl => $"{CurrentUrl}/oqc/autoPackLineInterception";
 }
 
 /// <summary>

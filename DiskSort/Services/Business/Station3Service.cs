@@ -115,7 +115,7 @@ public class Station3Service : OpStationServiceBase
         await ProcessStation3Position(
             flagAddress: "DB1000.52",
             controlAddress: "DB1000.60",
-            rfidOffset: 62,
+            rfidOffset: 82,
             position: 3,
             ct);
     }
@@ -123,13 +123,14 @@ public class Station3Service : OpStationServiceBase
     /// <summary>
     /// 处理工位三位置4
     /// 对应原代码的 A174() 方法
+    /// 注意：位置4使用RFID2，不是RFID1
     /// </summary>
     private async Task ProcessPosition4(CancellationToken ct)
     {
-        await ProcessStation3Position(
+        await ProcessStation3Position4(
             flagAddress: "DB1000.54",
             controlAddress: "DB1000.62",
-            rfidOffset: 22,
+            rfidOffset: 2,
             position: 4,
             ct);
     }
@@ -155,8 +156,11 @@ public class Station3Service : OpStationServiceBase
 
             _logger.Info($"收到{flagAddress}信号，开始处理工位三位置{position}");
 
-            // 清除DB1000.72（预清除）
-            await _wePlcService.WriteInt16Async("DB1000.72", 0, ct);
+            // 清除DB1000.72（预清除，仅位置1需要）
+            if (position == 1)
+            {
+                await _wePlcService.WriteInt16Async("DB1000.72", 0, ct);
+            }
 
             // 读取RFID数据（根据offset读取不同位置）
             var rfidData = await ReadRfidDataByOffset(rfidOffset, ct);
@@ -278,6 +282,144 @@ public class Station3Service : OpStationServiceBase
         catch (Exception ex)
         {
             _logger.Error(ex, $"读取RFID数据失败，offset={offset}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 处理工位三位置4的特殊逻辑（使用RFID2）
+    /// </summary>
+    private async Task ProcessStation3Position4(
+        string flagAddress,
+        string controlAddress,
+        int rfidOffset,
+        int position,
+        CancellationToken ct)
+    {
+        try
+        {
+            // 读取标志位
+            var flagValue = await _wePlcService.ReadInt16Async(flagAddress, ct);
+            if (flagValue != 1)
+            {
+                return;
+            }
+
+            _logger.Info($"收到{flagAddress}信号，开始处理工位三位置{position}");
+
+            // 读取RFID2数据（位置4使用RFID2，不是RFID1）
+            var rfidData = await ReadRfid2DataByOffset(rfidOffset, ct);
+            if (rfidData == null)
+            {
+                _logger.Warn($"工位三位置{position} RFID2读取失败");
+                return;
+            }
+
+            var gearNumber = rfidData.Value.GearNumber;
+            var quantity = rfidData.Value.Quantity;
+            var deviceId = rfidData.Value.DeviceId;
+
+            // 检查挡位号是否有效
+            if (gearNumber == 0)
+            {
+                _logger.Warn($"工位三位置{position}挡位号为0，跳过处理");
+                return;
+            }
+
+            _logger.Info($"工位三位置{position} - 设备ID: {deviceId} | 挡位号: {gearNumber} | 数量: {quantity}");
+
+            // 获取挡位方向
+            var direction = _mappingService.GetDirection("工位三", gearNumber);
+
+            // 清除标志位
+            await _wePlcService.WriteInt16Async(flagAddress, 0, ct);
+            _logger.Info($"工位三位置{position}读码完成");
+
+            // 根据方向处理
+            short controlSignal;
+            if (direction == FlowDirection.Straight)
+            {
+                // 直流
+                controlSignal = 1;
+                await _wePlcService.WriteInt16Async(controlAddress, controlSignal, ct);
+                _logger.Info($"{controlAddress}工位三位置{position}直流信号成功");
+            }
+            else if (direction == FlowDirection.Side)
+            {
+                // 侧流 - 需要调用MES拦截接口判断
+                var needIntercept = await _mesInterceptionService.CheckInterceptionAsync(
+                    gearNumber,
+                    deviceId,
+                    quantity,
+                    $"工位三位置{position}",
+                    ct);
+
+                if (needIntercept)
+                {
+                    // MES判断需要拦截 -> 侧流
+                    controlSignal = 2;
+                    await _wePlcService.WriteInt16Async(controlAddress, controlSignal, ct);
+                    _logger.Info($"{controlAddress}工位三位置{position}侧流信号（MES拦截）");
+                }
+                else
+                {
+                    // MES判断不需要拦截 -> 直流
+                    controlSignal = 1;
+                    await _wePlcService.WriteInt16Async(controlAddress, controlSignal, ct);
+                    _logger.Info($"{controlAddress}工位三位置{position}直流信号（MES放行）");
+                }
+            }
+            else
+            {
+                // 未配置方向，默认直流
+                controlSignal = 1;
+                await _wePlcService.WriteInt16Async(controlAddress, controlSignal, ct);
+                _logger.Info($"映射文件未配置此bin号方向，统一直流！{controlAddress}工位三位置{position}直流信号成功");
+            }
+
+            // 触发事件
+            OnStation3Completed(new Station3CompletedEventArgs
+            {
+                Position = position,
+                GearNumber = gearNumber,
+                DeviceId = deviceId,
+                Quantity = quantity,
+                Direction = direction,
+                ControlSignal = controlSignal,
+                Timestamp = DateTime.Now
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, $"处理工位三位置{position}异常");
+        }
+    }
+
+    /// <summary>
+    /// 根据偏移量读取RFID2数据（用于位置4）
+    /// </summary>
+    private async Task<(byte GearNumber, byte Quantity, string DeviceId)?> ReadRfid2DataByOffset(int offset, CancellationToken ct)
+    {
+        try
+        {
+            // 位置4使用RFID2，偏移2
+            var rfidBytes = await _rfidService.ReadRfid2DataAsync(0, offset + 20);
+            if (rfidBytes == null || rfidBytes.Length < offset + 18)
+            {
+                _logger.Error($"RFID2数据长度不足，offset={offset}");
+                return null;
+            }
+            
+            // 解析RFID数据
+            var gearNumber = rfidBytes[offset];
+            var quantity = rfidBytes[offset + 1];
+            var deviceId = System.Text.Encoding.ASCII.GetString(rfidBytes, offset + 8, 10).Trim('\0', ' ');
+            
+            return (gearNumber, quantity, deviceId);
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, $"读取RFID2数据失败，offset={offset}");
             return null;
         }
     }

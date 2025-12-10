@@ -1,12 +1,15 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Services.Communication;
+using DiskSortMachine.APP.Services.MES;
+using DiskSortMachine.APP.Serives.MES;
 using DiskSortMachine.APP.Views.Curves;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
 using DiskSortMachine.APP.Views.Dialogs;
 using DiskSortMachine.APP.Views.Query;
 using DiskSortMachine.APP.Views.SystemConfig;
 using INET.Tools;
+using Ursa.Controls;
 using ZC.IOC;
 using AlarmRecordViewModel = DiskSortMachine.APP.Views.Query.AlarmRecordViewModel;
 
@@ -16,6 +19,8 @@ public partial class SortMainViewModel : ViewModelBase
 {
     private readonly AutoPlcService _autoPlcService;
     private readonly WePlcService _wePlcService;
+    private readonly MesEnvironmentManager _mesEnvManager;
+    private readonly MesInterceptionService _mesInterceptionService;
     
     #region PLC连接状态
     
@@ -29,6 +34,16 @@ public partial class SortMainViewModel : ViewModelBase
     private string _statusMessage = "系统就绪";
     
     private System.Timers.Timer? _statusUpdateTimer;
+    
+    #endregion
+    
+    #region MES环境状态
+    
+    [ObservableProperty]
+    private string _mesEnvironmentText = "正式环境";
+    
+    [ObservableProperty]
+    private string _mesEnvironmentColor = "#4CAF50";
     
     #endregion
     [ObservableProperty]
@@ -116,6 +131,8 @@ public partial class SortMainViewModel : ViewModelBase
         ViewModels.GearMappingViewModel gearMappingViewModel,
         AutoPlcService autoPlcService,
         WePlcService wePlcService,
+        MesEnvironmentManager mesEnvManager,
+        MesInterceptionService mesInterceptionService,
         [Inject(Name = "主界面框架")]AppLogger logger
         )
     {
@@ -124,6 +141,8 @@ public partial class SortMainViewModel : ViewModelBase
         _logger = logger;
         _autoPlcService = autoPlcService;
         _wePlcService = wePlcService;
+        _mesEnvManager = mesEnvManager;
+        _mesInterceptionService = mesInterceptionService;
         CurPnViewModel = pnViewModel;
         CurAlarmRecordViewModel = alarmRecordViewModel;
         CurDataRecordViewModel = dataRecordViewModel;
@@ -136,6 +155,9 @@ public partial class SortMainViewModel : ViewModelBase
        
         // 订阅PLC连接状态变化
         SubscribePlcStatus();
+        
+        // 初始化MES环境状态
+        InitializeMesEnvironment();
         
         ShowUnifiedModePage();
     }
@@ -332,4 +354,135 @@ public partial class SortMainViewModel : ViewModelBase
             _logger.Error(e);
         }
     }
+    
+    #region MES环境切换
+    
+    /// <summary>
+    /// 初始化MES环境状态
+    /// </summary>
+    private void InitializeMesEnvironment()
+    {
+        // 更新当前环境显示
+        UpdateMesEnvironmentDisplay();
+        
+        // 订阅环境切换事件
+        _mesEnvManager.EnvironmentChanged += OnMesEnvironmentChanged;
+    }
+    
+    /// <summary>
+    /// 更新MES环境显示
+    /// </summary>
+    private void UpdateMesEnvironmentDisplay()
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            var currentEnv = _mesEnvManager.CurrentEnvironment;
+            
+            if (currentEnv == MesEnvironment.Production)
+            {
+                MesEnvironmentText = "正式环境";
+                MesEnvironmentColor = "#4CAF50"; // 绿色
+            }
+            else
+            {
+                MesEnvironmentText = "测试环境";
+                MesEnvironmentColor = "#FF9800"; // 橙色
+            }
+            
+            _logger.Info($"MES环境显示已更新: {MesEnvironmentText} ({_mesEnvManager.CurrentUrl})");
+        });
+    }
+    
+    /// <summary>
+    /// MES环境切换事件处理
+    /// </summary>
+    private void OnMesEnvironmentChanged(object? sender, MesEnvironmentChangedEventArgs e)
+    {
+        _logger.Info($"MES环境已切换: {e.OldEnvironment} -> {e.NewEnvironment}");
+        _logger.Info($"URL变更: {e.OldUrl} -> {e.NewUrl}");
+        
+        // 更新显示
+        UpdateMesEnvironmentDisplay();
+        
+        // 更新MES服务的BaseUrl
+        _mesInterceptionService.UpdateBaseUrl(e.NewUrl);
+    }
+    
+    /// <summary>
+    /// 切换MES环境命令
+    /// </summary>
+    [RelayCommand]
+    private async Task SwitchMesEnvironment()
+    {
+        try
+        {
+            // 请求管理员权限
+            var hasPermission = await AdminPermissionExtensions.RequestAdminPermissionAsync("切换MES环境需要管理员权限");
+            
+            if (!hasPermission)
+            {
+                await MessageBox.ShowAsync(
+                    "权限验证失败，操作已取消",
+                    "提示",
+                    button: MessageBoxButton.OK,
+                    icon: MessageBoxIcon.Warning);
+                return;
+            }
+            
+            var currentEnv = _mesEnvManager.CurrentEnvironment;
+            var targetEnv = currentEnv == MesEnvironment.Production ? MesEnvironment.Test : MesEnvironment.Production;
+            var targetEnvText = targetEnv == MesEnvironment.Production ? "正式环境" : "测试环境";
+            var targetUrl = targetEnv == MesEnvironment.Production ? _mesEnvManager.ProductionUrl : _mesEnvManager.TestUrl;
+            
+            // 确认对话框
+            var result = await MessageBox.ShowAsync(
+                $"确定要切换到【{targetEnvText}】吗？\n\n" +
+                $"当前环境：{(currentEnv == MesEnvironment.Production ? "正式环境" : "测试环境")}\n" +
+                $"当前URL：{_mesEnvManager.CurrentUrl}\n\n" +
+                $"目标环境：{targetEnvText}\n" +
+                $"目标URL：{targetUrl}\n\n" +
+                $"切换后将立即生效，无需重启程序。",
+                "确认切换MES环境",
+                button: MessageBoxButton.YesNo,
+                icon: MessageBoxIcon.Question);
+            
+            if (result != MessageBoxResult.Yes)
+            {
+                return;
+            }
+            
+            // 执行切换
+            var success = await _mesEnvManager.SwitchEnvironmentAsync(targetEnv);
+            
+            if (success)
+            {
+                await MessageBox.ShowAsync(
+                    $"MES环境已成功切换到【{targetEnvText}】\n\n" +
+                    $"新URL：{_mesEnvManager.CurrentUrl}\n\n" +
+                    $"配置已保存，下次启动将自动使用此环境。",
+                    "切换成功",
+                    button: MessageBoxButton.OK,
+                    icon: MessageBoxIcon.Success);
+            }
+            else
+            {
+                await MessageBox.ShowAsync(
+                    $"切换MES环境失败，请查看日志了解详情。",
+                    "切换失败",
+                    button: MessageBoxButton.OK,
+                    icon: MessageBoxIcon.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "切换MES环境异常");
+            await MessageBox.ShowAsync(
+                $"切换MES环境时发生异常：{ex.Message}",
+                "错误",
+                button: MessageBoxButton.OK,
+                icon: MessageBoxIcon.Error);
+        }
+    }
+    
+    #endregion
 }

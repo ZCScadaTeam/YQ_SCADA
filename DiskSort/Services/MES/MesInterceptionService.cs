@@ -15,7 +15,8 @@ public class MesInterceptionService
 {
     private readonly AppLogger _logger;
     private readonly AutoPackageAppConfig _config;
-    private readonly RestClient _client;
+    private RestClient _client;
+    private readonly object _clientLock = new object();
 
     public MesInterceptionService(
         [Inject(Name = "@MES")] AppLogger logger,
@@ -24,11 +25,38 @@ public class MesInterceptionService
         _logger = logger;
         _config = config;
         
-        var options = new RestClientOptions(_config.Mes.BaseUrl)
+        // 使用CurrentUrl以支持环境切换
+        InitializeClient(_config.Mes.CurrentUrl);
+    }
+    
+    /// <summary>
+    /// 初始化RestClient
+    /// </summary>
+    private void InitializeClient(string baseUrl)
+    {
+        var options = new RestClientOptions(baseUrl)
         {
             MaxTimeout = _config.Mes.Timeout
         };
-        _client = new RestClient(options);
+        
+        lock (_clientLock)
+        {
+            _client = new RestClient(options);
+        }
+    }
+    
+    /// <summary>
+    /// 更新MES服务的BaseUrl（用于环境切换）
+    /// </summary>
+    public void UpdateBaseUrl(string newBaseUrl)
+    {
+        var oldUrl = _client?.Options.BaseUrl?.ToString() ?? "未知";
+        _logger.Info($"更新MES BaseUrl: {oldUrl} -> {newBaseUrl}");
+        
+        // 重新创建RestClient实例（因为BaseUrl属性是只读的）
+        InitializeClient(newBaseUrl);
+        
+        _logger.Info("MES RestClient已重新初始化");
     }
 
     /// <summary>
@@ -66,7 +94,14 @@ public class MesInterceptionService
             var restRequest = new RestRequest("/oqc/autoPackLineInterception", Method.Post);
             restRequest.AddJsonBody(request);
 
-            var response = await _client.ExecuteAsync<MesInterceptionResponse>(restRequest, ct);
+            // 获取当前client实例（线程安全）
+            RestClient client;
+            lock (_clientLock)
+            {
+                client = _client;
+            }
+
+            var response = await client.ExecuteAsync<MesInterceptionResponse>(restRequest, ct);
 
             if (!response.IsSuccessful)
             {
