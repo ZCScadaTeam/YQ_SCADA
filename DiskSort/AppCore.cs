@@ -65,6 +65,8 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 				.AddService(IOC.Get<DiskSortMachine.APP.Services.Communication.WePlcService>())
 				.AddService(IOC.Get<RfidService>())
 				.AddService(IOC.Get<DiskSortMachine.APP.Services.Communication.ScannerService>())
+				// PLC心跳服务
+				.AddService(IOC.Get<PlcHeartbeatService>())
 				// WE-包装线PLC业务服务（对应老程序的WePLC）
 				.AddService(IOC.Get<FlowControlService>())
 				.AddService(IOC.Get<Station3Service>())
@@ -83,7 +85,7 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 			logger.Debug("调用ServiceManager.Start()");
 			ServiceManager.Start();
 			logger.Info("设备服务启动完成");
-			logger.Info("服务列表：WePlc, AutoPlc, RFID1, RFID2, Scanner, FlowControl, Station3, Station3SideFlow, Station1Backup, MesPrintMonitor, AutoPlcStation1, AutoPlcStation2, AutoPlcMesPrint, AutoPlcNgRequest");
+			logger.Info("服务列表：WePlc, AutoPlc, RFID1, RFID2, Scanner, PlcHeartbeat, FlowControl, Station3, Station3SideFlow, Station1Backup, MesPrintMonitor, AutoPlcStation1, AutoPlcStation2, AutoPlcMesPrint, AutoPlcNgRequest");
 		}
 		catch (Exception ex)
 		{

@@ -139,4 +139,26 @@ public partial class AutoPlcService : BasePlcService<AutoPlcDataStruct>
         }
         return result.IsSuccess;
     }
+    
+    /// <summary>
+    /// 心跳任务
+    /// 对应老程序的Sta2()方法
+    /// </summary>
+    public async Task StartHeartbeatAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                // 写入心跳信号（自动收包机PLC心跳地址：DB1001.1320）
+                await WriteInt32Async("DB1001.1320", 0, ct);
+                await Task.Delay(500, ct);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, "心跳异常");
+                await Task.Delay(500, ct);
+            }
+        }
+    }
 }

@@ -207,6 +207,9 @@ app.IOC.AddSingleton<DiskSortMachine.APP.Serives.MES.MesInterceptionService>();
 // ========== 业务服务注册 ==========
 app.IOC.AddSingleton<GearMappingService>();
 
+// PLC心跳服务
+app.IOC.AddSingleton<PlcHeartbeatService>();
+
 // WE-包装线PLC服务（对应老程序的WePLC）
 app.IOC.AddSingleton<FlowControlService>();
 app.IOC.AddSingleton<Station3Service>();
