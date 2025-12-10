@@ -1,7 +1,9 @@
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Serives.MES;
 using DiskSortMachine.APP.Services.Communication;
+using DiskSortMachine.APP.Services.MES;
 using INET.Tools;
+using ZC;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.Services.Business;
@@ -123,7 +125,7 @@ public class MesPrintMonitorService : OpStationServiceBase
 
             var result = await _mesPrintService.SendPrintRequestAsync(packageInfo, ct);
 
-            if (result.IsOk)
+            if (result.IsOk())
             {
                 _logger.Info("工位二MES打印请求成功");
                 // 可选：写入DB1000.12通知PLC打印侧标签
@@ -132,7 +134,7 @@ public class MesPrintMonitorService : OpStationServiceBase
             }
             else
             {
-                _logger.Error($"工位二MES打印请求失败: {result.Error}");
+                _logger.Error($"工位二MES打印请求失败: {result.Message} 异常信息:{result.Exception}");
             }
 
             // 清除标志位
@@ -201,13 +203,13 @@ public class MesPrintMonitorService : OpStationServiceBase
 
             var result = await _mesPrintService.SendPrintRequestAsync(packageInfo, ct);
 
-            if (result.IsOk)
+            if (result.IsOk())
             {
                 _logger.Info("人工打印请求成功");
             }
             else
             {
-                _logger.Error($"人工打印请求失败: {result.Error}");
+                _logger.Error($"人工打印请求失败: {result.Message}");
             }
 
             // 清除标志位
