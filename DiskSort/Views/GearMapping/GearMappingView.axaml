@@ -22,14 +22,13 @@
                    FontWeight="Bold"
                    Margin="0,0,0,20"/>
         
-        <!-- 工位和方向选择 -->
+        <!-- 工位选择和说明 -->
         <Grid Grid.Row="1" Margin="0,0,0,20">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="200"/>
                 <ColumnDefinition Width="40"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             
             <!-- 工位选择 -->
@@ -44,17 +43,14 @@
                       FontSize="16"
                       Height="40"/>
             
-            <!-- 方向输入 -->
+            <!-- 说明文字 -->
             <TextBlock Grid.Column="3" 
-                       Text="方向:" 
+                       Text="说明：勾选的档位为侧流，未勾选的档位为直流" 
                        VerticalAlignment="Center"
-                       FontSize="16"
-                       Margin="0,0,10,0"/>
-            <ComboBox Grid.Column="4"
-                      ItemsSource="{Binding Directions}"
-                      SelectedItem="{Binding DirectionInput}"
-                      FontSize="16"
-                      Height="40"/>
+                       FontSize="14"
+                       Foreground="#FF6B6B"
+                       FontWeight="Bold"
+                       Margin="20,0,0,0"/>
         </Grid>
         
         <!-- 主内容区 -->
@@ -71,50 +67,37 @@
                     BorderThickness="1" 
                     CornerRadius="4"
                     Padding="10">
-                <TabControl>
-                    <!-- Tab1: 单个选择 -->
-                    <TabItem Header="单个选择">
-                        <ScrollViewer>
-                            <ItemsControl ItemsSource="{Binding GearSelections}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel Orientation="Horizontal"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <CheckBox Content="{Binding DisplayText}"
-                                                  IsChecked="{Binding IsSelected}"
-                                                  Margin="5"
-                                                  MinWidth="60"
-                                                  FontSize="14"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </TabItem>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
                     
-                    <!-- Tab2: 分组选择 -->
-                    <TabItem Header="分组选择">
-                        <ScrollViewer>
-                            <ItemsControl ItemsSource="{Binding GroupSelections}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Vertical"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <CheckBox Content="{Binding DisplayText}"
-                                                  IsChecked="{Binding IsChecked}"
-                                                  Margin="5"
-                                                  FontSize="14"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </TabItem>
-                </TabControl>
+                    <TextBlock Grid.Row="0" 
+                               Text="档位选择（勾选为侧流）" 
+                               FontSize="16" 
+                               FontWeight="Bold"
+                               Margin="0,0,0,10"/>
+                    
+                    <ScrollViewer Grid.Row="1">
+                        <ItemsControl ItemsSource="{Binding GearSelections}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding DisplayText}"
+                                              IsChecked="{Binding IsSelected}"
+                                              Margin="5"
+                                              MinWidth="60"
+                                              FontSize="14"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
             </Border>
             
             <!-- 右侧：配置列表 -->
@@ -155,38 +138,32 @@
                     HorizontalAlignment="Center"
                     Margin="0,20,0,0"
                     Spacing="10">
-            <Button Content="设置方向" 
+            <Button Content="保存配置" 
                     Command="{Binding SetMappingCommand}"
                     Width="120"
                     Height="40"
                     FontSize="16"
                     Background="#4CAF50"
-                    Foreground="White"/>
-            <Button Content="删除配置" 
-                    Command="{Binding DeleteMappingCommand}"
-                    Width="120"
-                    Height="40"
-                    FontSize="16"
-                    Background="#F44336"
-                    Foreground="White"/>
-            <Button Content="反选" 
-                    Command="{Binding InvertSelectionCommand}"
-                    Width="120"
-                    Height="40"
-                    FontSize="16"/>
+                    Foreground="White"
+                    ToolTip.Tip="保存当前档位配置（勾选=侧流，未勾选=直流）"/>
             <Button Content="全选" 
                     Command="{Binding SelectAllCommand}"
-                    Width="120"
+                    Width="100"
+                    Height="40"
+                    FontSize="16"/>
+            <Button Content="反选" 
+                    Command="{Binding InvertSelectionCommand}"
+                    Width="100"
                     Height="40"
                     FontSize="16"/>
             <Button Content="清空选择" 
                     Command="{Binding ClearSelectionCommand}"
-                    Width="120"
+                    Width="100"
                     Height="40"
                     FontSize="16"/>
             <Button Content="刷新" 
                     Command="{Binding RefreshMappingListCommand}"
-                    Width="120"
+                    Width="100"
                     Height="40"
                     FontSize="16"
                     Background="#2196F3"

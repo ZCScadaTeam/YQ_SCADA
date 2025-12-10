@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Models;
@@ -6,6 +7,7 @@ using DiskSortMachine.APP.Models.Enums;
 using DiskSortMachine.APP.Services.Business;
 using DiskSortMachine.APP.Views;
 using INET.Tools;
+using Ursa.Controls;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.ViewModels;
@@ -24,7 +26,7 @@ public partial class GearMappingViewModel : ViewModelBase
     public ObservableCollection<string> Workstations { get; }
     
     /// <summary>
-    /// 方向列表
+    /// 方向列表（只有侧流）
     /// </summary>
     public ObservableCollection<string> Directions { get; }
     
@@ -40,20 +42,15 @@ public partial class GearMappingViewModel : ViewModelBase
     public ObservableCollection<GearSelectionItem> GearSelections { get; }
     
     /// <summary>
-    /// 分组选择列表（21组）
-    /// </summary>
-    public ObservableCollection<GearGroupItem> GroupSelections { get; }
-    
-    /// <summary>
     /// 配置列表
     /// </summary>
     public ObservableCollection<GearMappingItem> MappingList { get; }
     
     /// <summary>
-    /// 方向输入
+    /// 方向输入（固定为侧流）
     /// </summary>
     [ObservableProperty]
-    private string _directionInput = "直流";
+    private string _directionInput = "侧流";
     
     /// <summary>
     /// 选中的配置项
@@ -76,10 +73,9 @@ public partial class GearMappingViewModel : ViewModelBase
             "工位三"
         };
         
-        // 初始化方向列表
+        // 初始化方向列表（只有侧流）
         Directions = new ObservableCollection<string>
         {
-            "直流",
             "侧流"
         };
         
@@ -87,30 +83,7 @@ public partial class GearMappingViewModel : ViewModelBase
         GearSelections = new ObservableCollection<GearSelectionItem>();
         for (byte i = 1; i <= 105; i++)
         {
-            var item = new GearSelectionItem { GearNumber = i };
-            item.PropertyChanged += (s, e) =>
-            {
-                if (e.PropertyName == nameof(GearSelectionItem.IsSelected))
-                {
-                    UpdateGroupCheckState();
-                }
-            };
-            GearSelections.Add(item);
-        }
-        
-        // 初始化分组选择列表（21组）
-        GroupSelections = new ObservableCollection<GearGroupItem>();
-        for (int i = 0; i < 21; i++)
-        {
-            var group = new GearGroupItem { GroupIndex = i };
-            group.PropertyChanged += (s, e) =>
-            {
-                if (e.PropertyName == nameof(GearGroupItem.IsChecked) && s is GearGroupItem g)
-                {
-                    OnGroupSelectionChanged(g);
-                }
-            };
-            GroupSelections.Add(group);
+            GearSelections.Add(new GearSelectionItem { GearNumber = i });
         }
         
         // 初始化配置列表
@@ -140,94 +113,69 @@ public partial class GearMappingViewModel : ViewModelBase
     }
     
     /// <summary>
-    /// 分组选择改变时
-    /// </summary>
-    private void OnGroupSelectionChanged(GearGroupItem group)
-    {
-        int startIndex = group.StartGear - 1;
-        int endIndex = group.EndGear - 1;
-        
-        for (int i = startIndex; i <= endIndex && i < GearSelections.Count; i++)
-        {
-            GearSelections[i].IsSelected = group.IsChecked;
-        }
-    }
-    
-    /// <summary>
-    /// 更新分组复选框状态
-    /// </summary>
-    private void UpdateGroupCheckState()
-    {
-        foreach (var group in GroupSelections)
-        {
-            int startIndex = group.StartGear - 1;
-            int endIndex = group.EndGear - 1;
-            
-            bool allChecked = true;
-            for (int i = startIndex; i <= endIndex && i < GearSelections.Count; i++)
-            {
-                if (!GearSelections[i].IsSelected)
-                {
-                    allChecked = false;
-                    break;
-                }
-            }
-            
-            group.IsChecked = allChecked;
-        }
-    }
-    
-    /// <summary>
-    /// 设置档位映射
+    /// 设置档位映射（勾选的为侧流，未勾选的为直流）
     /// </summary>
     [RelayCommand]
-    private void SetMapping()
+    private async Task SetMapping()
     {
         try
         {
-            // 验证输入
-            if (string.IsNullOrWhiteSpace(DirectionInput))
+            // 获取选中的档位（侧流）
+            var selectedGears = GearSelections.Where(g => g.IsSelected).Select(g => g.GearNumber).ToList();
+            
+            // 获取未选中的档位（直流）
+            var unselectedGears = GearSelections.Where(g => !g.IsSelected).Select(g => g.GearNumber).ToList();
+            
+            int totalCount = 0;
+            
+            // 设置选中的为侧流
+            if (selectedGears.Count > 0)
             {
-                _logger.Warn("请输入方向");
-                return;
+                foreach (var gearNumber in selectedGears)
+                {
+                    _mappingService.AddOrUpdateMapping(SelectedWorkstation, gearNumber, FlowDirection.Side);
+                    totalCount++;
+                }
+                _logger.Info($"成功为 {selectedGears.Count} 个档位设置为侧流");
             }
             
-            // 获取选中的档位
-            var selectedGears = GearSelections.Where(g => g.IsSelected).ToList();
-            if (selectedGears.Count == 0)
+            // 设置未选中的为直流
+            if (unselectedGears.Count > 0)
             {
-                _logger.Warn("请至少选择一个档位");
-                return;
+                foreach (var gearNumber in unselectedGears)
+                {
+                    _mappingService.AddOrUpdateMapping(SelectedWorkstation, gearNumber, FlowDirection.Straight);
+                    totalCount++;
+                }
+                _logger.Info($"成功为 {unselectedGears.Count} 个档位设置为直流");
             }
             
-            // 解析方向
-            FlowDirection direction = DirectionInput.Trim() switch
-            {
-                "直流" => FlowDirection.Straight,
-                "侧流" => FlowDirection.Side,
-                _ => FlowDirection.Unknown
-            };
-            
-            if (direction == FlowDirection.Unknown)
-            {
-                _logger.Warn("方向只能是'直流'或'侧流'");
-                return;
-            }
-            
-            // 批量设置
-            foreach (var gear in selectedGears)
-            {
-                _mappingService.AddOrUpdateMapping(SelectedWorkstation, gear.GearNumber, direction);
-            }
-            
-            _logger.Info($"成功为 {selectedGears.Count} 个档位设置方向: {DirectionInput}");
+            _logger.Info($"档位配置完成，共设置 {totalCount} 个档位");
             
             // 刷新列表
             RefreshMappingList();
+            
+            // 显示成功提示弹窗
+            await MessageBox.ShowAsync(
+                $"档位配置已保存！\n\n" +
+                $"工位：{SelectedWorkstation}\n" +
+                $"侧流档位：{selectedGears.Count} 个\n" +
+                $"直流档位：{unselectedGears.Count} 个\n" +
+                $"总计：{totalCount} 个档位",
+                "保存成功",
+                button: MessageBoxButton.OK,
+                icon: MessageBoxIcon.Success);
         }
         catch (Exception ex)
         {
             _logger.Error(ex, "设置档位映射失败");
+            
+            // 显示错误提示弹窗
+            await MessageBox.ShowAsync(
+                $"档位配置保存失败！\n\n错误信息：{ex.Message}",
+                "保存失败",
+                button: MessageBoxButton.OK,
+                icon: MessageBoxIcon.Error);
         }
     }
     
@@ -270,12 +218,12 @@ public partial class GearMappingViewModel : ViewModelBase
     [RelayCommand]
     private void InvertSelection()
     {
-        foreach (var gear in GearSelections)
+        for (int i = 0; i < GearSelections.Count; i++)
         {
-            gear.IsSelected = !gear.IsSelected;
+            GearSelections[i].IsSelected = !GearSelections[i].IsSelected;
         }
         
-        UpdateGroupCheckState();
+        _logger.Debug("已反选所有档位");
     }
     
     /// <summary>
@@ -284,12 +232,12 @@ public partial class GearMappingViewModel : ViewModelBase
     [RelayCommand]
     private void SelectAll()
     {
-        foreach (var gear in GearSelections)
+        for (int i = 0; i < GearSelections.Count; i++)
         {
-            gear.IsSelected = true;
+            GearSelections[i].IsSelected = true;
         }
         
-        UpdateGroupCheckState();
+        _logger.Debug("已全选所有档位");
     }
     
     /// <summary>
@@ -298,16 +246,16 @@ public partial class GearMappingViewModel : ViewModelBase
     [RelayCommand]
     private void ClearSelection()
     {
-        foreach (var gear in GearSelections)
+        for (int i = 0; i < GearSelections.Count; i++)
         {
-            gear.IsSelected = false;
+            GearSelections[i].IsSelected = false;
         }
         
-        UpdateGroupCheckState();
+        _logger.Debug("已清空所有选择");
     }
     
     /// <summary>
-    /// 刷新配置列表
+    /// 刷新配置列表（只显示侧流档位）
     /// </summary>
     [RelayCommand]
     private void RefreshMappingList()
@@ -318,20 +266,24 @@ public partial class GearMappingViewModel : ViewModelBase
             
             var mappings = _mappingService.GetAllMappings(SelectedWorkstation);
             
+            // 只添加侧流的档位到列表
             foreach (var mapping in mappings.OrderBy(m => m.Key))
             {
-                MappingList.Add(new GearMappingItem
+                if (mapping.Value == FlowDirection.Side)
                 {
-                    GearNumber = mapping.Key,
-                    Direction = mapping.Value,
-                    Workstation = SelectedWorkstation
-                });
+                    MappingList.Add(new GearMappingItem
+                    {
+                        GearNumber = mapping.Key,
+                        Direction = mapping.Value,
+                        Workstation = SelectedWorkstation
+                    });
+                }
             }
             
             // 更新选择状态
             UpdateSelectionFromMappings(mappings);
             
-            _logger.Debug($"已加载 {SelectedWorkstation} 的 {MappingList.Count} 个档位配置");
+            _logger.Debug($"已加载 {SelectedWorkstation} 的 {MappingList.Count} 个侧流档位配置");
         }
         catch (Exception ex)
         {
@@ -340,15 +292,24 @@ public partial class GearMappingViewModel : ViewModelBase
     }
     
     /// <summary>
-    /// 根据配置更新选择状态
+    /// 根据配置更新选择状态（只勾选侧流的档位）
     /// </summary>
     private void UpdateSelectionFromMappings(Dictionary<byte, FlowDirection> mappings)
     {
-        foreach (var gear in GearSelections)
+        for (int i = 0; i < GearSelections.Count; i++)
         {
-            gear.IsSelected = mappings.ContainsKey(gear.GearNumber);
+            var gearNumber = GearSelections[i].GearNumber;
+            
+            // 只有配置为侧流的才勾选
+            if (mappings.TryGetValue(gearNumber, out var direction))
+            {
+                GearSelections[i].IsSelected = (direction == FlowDirection.Side);
+            }
+            else
+            {
+                // 未配置的默认不勾选（直流）
+                GearSelections[i].IsSelected = false;
+            }
         }
-        
-        UpdateGroupCheckState();
     }
 }

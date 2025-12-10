@@ -83,7 +83,7 @@ var environment = Environment.GetEnvironmentVariable("APP_ENVIRONMENT");
 var useLocalTest = args.Contains("--local-test") || args.Contains("-lt");
 
 // 方式3: 手动切换（开发时取消注释下面这行）
- useLocalTest = true;
+ useLocalTest = false;
 
 // 选择配置文件
 var configFileName = (environment == "LocalTest" || useLocalTest) 
@@ -111,7 +111,7 @@ logger.Info($"配置加载完成: {autoPackageConfig.OPName}");
 // 加载系统配置并合并
 SystemConfigModel systemConfigModel = SystemConfigManager.Load();
 Global.CurSystemConfig = systemConfigModel;
-ConfigLoader.MergeSystemConfig(autoPackageConfig, systemConfigModel);
+//ConfigLoader.MergeSystemConfig(autoPackageConfig, systemConfigModel);
 
 #region Internal
 AddView<SplashWindow, SplashWindowViewModel>();
