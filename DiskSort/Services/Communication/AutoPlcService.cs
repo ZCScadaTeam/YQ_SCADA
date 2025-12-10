@@ -117,23 +117,27 @@ public partial class AutoPlcService : BasePlcService<AutoPlcDataStruct>
         
         var rawString = result.Content;
         
-        // 西门子PLC STRING格式：前2字节是长度信息（最大长度+当前长度）
-        // HSL库可能没有正确处理，需要手动清理前2个字符
+        // 西门子PLC STRING格式：前2字节是长度信息（字节0=最大长度，字节1=当前长度）
+        // HSL库的ReadString可能没有正确处理这2个字节，需要手动清理
         if (!string.IsNullOrEmpty(rawString) && rawString.Length >= 2)
         {
             // 检查前2个字符是否是非打印字符（ASCII < 32 或 > 126）
+            // 西门子STRING的长度字节通常是高ASCII值（如254, 180等）
             var firstChar = rawString[0];
             var secondChar = rawString[1];
             
-            if ((firstChar < 32 || firstChar > 126) && (secondChar < 32 || secondChar > 126))
+            // 只要前2个字符中有任何一个是非打印字符，就认为是长度信息需要去掉
+            // 这是因为正常的CSV数据（如"73,180,..."）不应该以非打印字符开头
+            if ((firstChar < 32 || firstChar > 126) || (secondChar < 32 || secondChar > 126))
             {
-                // 前2个字符是长度信息，需要去掉
+                // 前2个字符包含长度信息，需要去掉
                 var cleanedString = rawString.Substring(2);
-                Logger.Debug($"字符串清理: 原始=\"{rawString}\" (长度{rawString.Length}), 清理后=\"{cleanedString}\" (长度{cleanedString.Length})");
+                Logger.Debug($"字符串清理: 原始长度={rawString.Length}, 前2字节=[{(int)firstChar},{(int)secondChar}], 清理后=\"{cleanedString}\"");
                 return cleanedString;
             }
         }
         
+        Logger.Debug($"字符串无需清理: \"{rawString}\"");
         return rawString;
     }
     
