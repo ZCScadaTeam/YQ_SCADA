@@ -209,6 +209,9 @@ app.IOC.AddSingleton<GearMappingService>();
 app.IOC.AddSingleton<PackageProcessingService>();
 app.IOC.AddSingleton<FlowControlService>();
 app.IOC.AddSingleton<Station3Service>();
+app.IOC.AddSingleton<Station3SideFlowService>();
+app.IOC.AddSingleton<Station1BackupService>();
+app.IOC.AddSingleton<MesPrintMonitorService>();
 
 #endregion
 	

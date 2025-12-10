@@ -68,7 +68,10 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 				// 业务服务
 				.AddService(IOC.Get<PackageProcessingService>())
 				.AddService(IOC.Get<FlowControlService>())
-				.AddService(IOC.Get<Station3Service>());
+				.AddService(IOC.Get<Station3Service>())
+				.AddService(IOC.Get<Station3SideFlowService>())
+				.AddService(IOC.Get<Station1BackupService>())
+				.AddService(IOC.Get<MesPrintMonitorService>());
 			
 			logger.Info("自动收包机服务注册完成");
 			
