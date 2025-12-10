@@ -17,7 +17,7 @@ namespace DiskSortMachine.APP.Views.AA_Main;
 public partial class PackageMachineViewModel : ViewModelBase
 {
     private readonly AppLogger _logger;
-    private readonly PackageProcessingService _packageProcessing;
+    private readonly AutoPlcMesPrintService _autoPlcMesPrint;
     private readonly AutoPlcService _autoPlcService;
     private readonly MesPrintService _mesPrint;
     private readonly MesInterceptionService _mesInterception;
@@ -71,13 +71,13 @@ public partial class PackageMachineViewModel : ViewModelBase
 
     public PackageMachineViewModel(
         [Inject(Name = "@PackageMachine")] AppLogger logger,
-        PackageProcessingService packageProcessing,
+        AutoPlcMesPrintService autoPlcMesPrint,
         AutoPlcService autoPlcService,
         MesPrintService mesPrint,
         MesInterceptionService mesInterception)
     {
         _logger = logger;
-        _packageProcessing = packageProcessing;
+        _autoPlcMesPrint = autoPlcMesPrint;
         _autoPlcService = autoPlcService;
         _mesPrint = mesPrint;
         _mesInterception = mesInterception;
@@ -107,8 +107,8 @@ public partial class PackageMachineViewModel : ViewModelBase
         {
             _logger.Debug($"PackageMachineViewModel.SubscribeEvents开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
             
-            // 包裹处理事件
-            _packageProcessing.PackageProcessed += OnPackageProcessed;
+            // 包裹处理事件（自动收包机PLC MES打印服务）
+            _autoPlcMesPrint.PackageProcessed += OnPackageProcessed;
 
             // PLC状态变化（必须在UI线程上更新）
             _autoPlcService.PropertyChanged += (s, e) =>
@@ -155,10 +155,6 @@ public partial class PackageMachineViewModel : ViewModelBase
         });
     }
 
-    public void UnsubscribeEvents()
-    {
-        _packageProcessing.PackageProcessed -= OnPackageProcessed;
-    }
 
     private void OnPackageProcessed(object? sender, PackageInfo package)
     {

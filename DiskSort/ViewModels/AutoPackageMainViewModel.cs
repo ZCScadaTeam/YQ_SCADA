@@ -18,7 +18,7 @@ public partial class AutoPackageMainViewModel : ObservableObject
 {
     private readonly AppLogger _logger;
     private readonly AutoPackageAppConfig _config;
-    private readonly PackageProcessingService _packageProcessing;
+    private readonly AutoPlcMesPrintService _autoPlcMesPrint;
     private readonly FlowControlService _flowControl;
     private readonly Station3Service _station3;
     private readonly AutoPlcService _autoPlcService;
@@ -82,7 +82,7 @@ public partial class AutoPackageMainViewModel : ObservableObject
     public AutoPackageMainViewModel(
         [Inject(Name = "@Main")] AppLogger logger,
         AutoPackageAppConfig config,
-        PackageProcessingService packageProcessing,
+        AutoPlcMesPrintService autoPlcMesPrint,
         FlowControlService flowControl,
         Station3Service station3,
         AutoPlcService autoPlcService,
@@ -90,7 +90,7 @@ public partial class AutoPackageMainViewModel : ObservableObject
     {
         _logger = logger;
         _config = config;
-        _packageProcessing = packageProcessing;
+        _autoPlcMesPrint = autoPlcMesPrint;
         _flowControl = flowControl;
         _station3 = station3;
         _autoPlcService = autoPlcService;
@@ -133,9 +133,9 @@ public partial class AutoPackageMainViewModel : ObservableObject
         {
             _logger.Debug($"AutoPackageMainViewModel.SubscribeEvents开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
             
-            // 包裹处理事件
-            _packageProcessing.PackageProcessed += OnPackageProcessed;
-            _packageProcessing.ScanCompleted += OnScanCompleted;
+            // 包裹处理事件（自动收包机PLC MES打印服务）
+            _autoPlcMesPrint.PackageProcessed += OnPackageProcessed;
+            _autoPlcMesPrint.ScanCompleted += OnScanCompleted;
 
             // 分流控制事件
             _flowControl.FlowCompleted += OnFlowCompleted;

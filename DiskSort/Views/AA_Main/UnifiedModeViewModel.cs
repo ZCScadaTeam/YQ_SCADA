@@ -70,8 +70,8 @@ public partial class UnifiedModeViewModel : ViewModelBase
         ScannerViewModel = scannerViewModel;
         _previousTabIndex = _selectedTabIndex;
         
-        // 初始化时，只订阅当前Tab的事件
-        UpdateEventSubscriptions(-1, _selectedTabIndex);
+        // 初始化时，所有ViewModel已经在各自的构造函数中订阅了事件
+        // 不需要额外的订阅管理，保持所有事件订阅活跃
     }
     
     /// <summary>
@@ -109,8 +109,8 @@ public partial class UnifiedModeViewModel : ViewModelBase
             return;
         }
         
-        // 管理事件订阅：取消旧Tab的事件订阅，订阅新Tab的事件
-        UpdateEventSubscriptions(_previousTabIndex, value);
+        // ✅ 不管理事件订阅，保持所有ViewModel的事件订阅活跃
+        // 这样可以确保即使Tab未激活，数据也能正常记录
         
         // 更新之前的索引
         _previousTabIndex = value;
@@ -118,26 +118,20 @@ public partial class UnifiedModeViewModel : ViewModelBase
     }
     
     /// <summary>
-    /// 更新事件订阅：只让当前活动的 ViewModel 订阅事件
+    /// 更新事件订阅：保持所有ViewModel的事件订阅，确保数据持续记录
     /// </summary>
     private void UpdateEventSubscriptions(int oldIndex, int newIndex)
     {
-        // 取消旧Tab的事件订阅
-        switch (oldIndex)
-        {
-            case 0:
-                FlowLineViewModel?.UnsubscribeEvents();
-                break;
-            case 1:
-                PackageMachineViewModel?.UnsubscribeEvents();
-                break;
-            case 2:
-                ScannerViewModel?.UnsubscribeEvents();
-                break;
-        }
+        // ✅ 不取消事件订阅！
+        // 即使Tab未激活，也需要确保数据正常记录
+        // 所有ViewModel在构造函数中订阅事件后，应该保持订阅状态
+        // 这样可以确保：
+        // 1. 分流线数据持续记录（即使用户在查看收包机Tab）
+        // 2. 收包机数据持续记录（即使用户在查看扫码枪Tab）
+        // 3. 扫码数据持续记录（即使用户在查看分流线Tab）
         
-        // 订阅新Tab的事件（如果需要的话，ViewModels已经在构造函数中订阅了）
-        // 这里不需要重新订阅，因为ViewModels在创建时已经订阅了所有必要的事件
+        // 注意：UI更新已经通过Dispatcher.UIThread.Post()确保线程安全
+        // ObservableCollection的更新会自动通知UI，无论Tab是否激活
     }
     
     /// <summary>

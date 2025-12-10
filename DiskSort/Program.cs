@@ -195,23 +195,29 @@ app.IOC.AddSingleton<AutoTestUiProxy>(creator: (ioc) =>
 // ========== 通信服务注册 ==========
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.AutoPlcService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.WePlcService>();
-app.IOC.AddSingleton<RfidService>();
+app.IOC.AddSingleton<RfidService>(); // 包含RFID1、RFID2和FID功能
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Communication.ScannerService>();
 
 // ========== MES服务注册 ==========
 app.IOC.AddSingleton<MesEnvironmentManager>();
-
 app.IOC.AddSingleton<MesPrintService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.Serives.MES.MesInterceptionService>();
 
 // ========== 业务服务注册 ==========
 app.IOC.AddSingleton<GearMappingService>();
-app.IOC.AddSingleton<PackageProcessingService>();
+
+// WE-包装线PLC服务（对应老程序的WePLC）
 app.IOC.AddSingleton<FlowControlService>();
 app.IOC.AddSingleton<Station3Service>();
 app.IOC.AddSingleton<Station3SideFlowService>();
 app.IOC.AddSingleton<Station1BackupService>();
 app.IOC.AddSingleton<MesPrintMonitorService>();
+
+// 自动收包机PLC服务（对应老程序的PLC22）
+app.IOC.AddSingleton<AutoPlcStation1Service>();
+app.IOC.AddSingleton<AutoPlcStation2Service>();
+app.IOC.AddSingleton<AutoPlcMesPrintService>();
+app.IOC.AddSingleton<AutoPlcNgRequestService>();
 
 #endregion
 	

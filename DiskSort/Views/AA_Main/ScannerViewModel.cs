@@ -15,7 +15,7 @@ namespace DiskSortMachine.APP.Views.AA_Main;
 public partial class ScannerViewModel : ViewModelBase
 {
     private readonly AppLogger _logger;
-    private readonly PackageProcessingService _packageProcessing;
+    private readonly AutoPlcMesPrintService _autoPlcMesPrint;
     private readonly ScannerService _scannerService;
 
     // 累计索引计数器（不会在清除记录时重置）
@@ -64,11 +64,11 @@ public partial class ScannerViewModel : ViewModelBase
 
     public ScannerViewModel(
         [Inject(Name = "@Scanner")] AppLogger logger,
-        PackageProcessingService packageProcessing,
+        AutoPlcMesPrintService autoPlcMesPrint,
         ScannerService scannerService)
     {
         _logger = logger;
-        _packageProcessing = packageProcessing;
+        _autoPlcMesPrint = autoPlcMesPrint;
         _scannerService = scannerService;
 
         try
@@ -96,8 +96,8 @@ public partial class ScannerViewModel : ViewModelBase
         {
             _logger.Debug($"ScannerViewModel.SubscribeEvents开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
             
-            // 扫码完成事件
-            _packageProcessing.ScanCompleted += OnScanCompleted;
+            // 扫码完成事件（自动收包机PLC MES打印服务）
+            _autoPlcMesPrint.ScanCompleted += OnScanCompleted;
 
             // 扫码器连接状态变化（必须在UI线程上更新）
             _scannerService.ConnectionStateChanged += (s, connected) =>
@@ -125,11 +125,6 @@ public partial class ScannerViewModel : ViewModelBase
             _logger.Error(ex, "ScannerViewModel.SubscribeEvents失败");
             throw;
         }
-    }
-
-    public void UnsubscribeEvents()
-    {
-        _packageProcessing.ScanCompleted -= OnScanCompleted;
     }
 
     private void OnScanCompleted(object? sender, ScanResult result)

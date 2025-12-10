@@ -13,6 +13,7 @@
         <entry key="DiskSort/Views/AA_Main/MesModeView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/Old/AutoTestView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/Old/MesModeView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/AA_Main/PackageMachineView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/SharedControlPanel.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/SortMainView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/UnifiedModeView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
