@@ -4,6 +4,7 @@ using DiskSortMachine.APP.Models;
 using INET.Tools;
 using RestSharp;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using DiskSortMachine.APP.Tools;
 using ZC;
 using ZC.IOC;
@@ -61,7 +62,7 @@ public class MesPrintService
                 _logger.Error($"MES打印请求失败: {response.StatusCode}, {response.ErrorMessage}");
                 return Result.Err($"HTTP {response.StatusCode}: {response.ErrorMessage}");
             }
-            
+            _logger.Info($"MES打印请求回复:\n{response.Content}");
             var mesResponse = JsonSerializer.Deserialize<MesResponse>(response.Content ?? "{}");
             
             if (mesResponse == null)
@@ -69,7 +70,7 @@ public class MesPrintService
                 _logger.Error("MES响应解析失败");
                 return Result.Err("响应解析失败");
             }
-            _logger.Info($"MES打印请求回复:\n{mesResponse.ToJsonString()}");
+         
             if (mesResponse.Code == 0 && mesResponse.Message?.ToLower() == "ok")
             {
                 _logger.Info($"MES打印请求成功: {mesResponse.Message}");

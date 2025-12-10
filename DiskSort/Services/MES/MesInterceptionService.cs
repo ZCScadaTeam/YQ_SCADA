@@ -2,6 +2,7 @@ using DiskSortMachine.APP.Config;
 using INET.Tools;
 using RestSharp;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using ZC;
 using ZC.IOC;
 
@@ -148,13 +149,28 @@ public class MesInterceptionService
 /// </summary>
 public class MesInterceptionRequest
 {
+    [JsonPropertyName("bin")]
     public string Bin { get; set; } = string.Empty;
+    
+    [JsonPropertyName("binUId")]
     public string BinUId { get; set; } = string.Empty;
+    
+    [JsonPropertyName("deviceTime")]
     public DateTime DeviceTime { get; set; }
+    
+    [JsonPropertyName("station")]
     public string Station { get; set; } = string.Empty;
+    
+    [JsonPropertyName("pipeline")]
     public string Pipeline { get; set; } = string.Empty;
+    
+    [JsonPropertyName("side")]
     public string Side { get; set; } = string.Empty;
+    
+    [JsonPropertyName("sum")]
     public string Sum { get; set; } = string.Empty;
+    
+    [JsonPropertyName("count")]
     public string Count { get; set; } = string.Empty;
 }
 
@@ -163,7 +179,12 @@ public class MesInterceptionRequest
 /// </summary>
 public class MesInterceptionResponse
 {
-    public int Code { get; set; }  // 改为int类型，因为MES返回的是数字
+    [JsonPropertyName("code")]
+    public int Code { get; set; }
+    
+    [JsonPropertyName("message")]
     public string Message { get; set; } = string.Empty;
+    
+    [JsonPropertyName("data")]
     public string Data { get; set; } = string.Empty;
 }
