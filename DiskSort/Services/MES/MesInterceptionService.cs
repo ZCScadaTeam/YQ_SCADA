@@ -103,9 +103,13 @@ public class MesInterceptionService
 
             var response = await client.ExecuteAsync<MesInterceptionResponse>(restRequest, ct);
 
+            // 记录原始响应内容（用于调试）
+            _logger.Debug($"MES拦截原始响应: {response.Content}");
+
             if (!response.IsSuccessful)
             {
                 _logger.Error($"MES拦截接口调用失败: {response.StatusCode} - {response.ErrorMessage}");
+                _logger.Error($"响应内容: {response.Content}");
                 return false; // 接口失败默认直流
             }
 
@@ -113,6 +117,7 @@ public class MesInterceptionService
             if (data == null)
             {
                 _logger.Error("MES拦截接口返回数据为空");
+                _logger.Error($"响应内容: {response.Content}");
                 return false;
             }
 
@@ -158,7 +163,7 @@ public class MesInterceptionRequest
 /// </summary>
 public class MesInterceptionResponse
 {
-    public string Code { get; set; } = string.Empty;
+    public int Code { get; set; }  // 改为int类型，因为MES返回的是数字
     public string Message { get; set; } = string.Empty;
     public string Data { get; set; } = string.Empty;
 }

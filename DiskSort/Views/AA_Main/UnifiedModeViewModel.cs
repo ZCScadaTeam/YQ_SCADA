@@ -21,36 +21,40 @@ public partial class UnifiedModeViewModel : ViewModelBase
     [ObservableProperty]
     private ScannerViewModel _scannerViewModel;
     
+    [ObservableProperty]
+    private RfidTestViewModel _rfidTestViewModel;
+    
     private int _previousTabIndex = 0; // 保存之前的索引值，用于取消时恢复
     
     [ObservableProperty]
-    private int _selectedTabIndex = 0; // 0 = 分流线数据, 1 = 收包机, 2 = 扫码枪
+    private int _selectedTabIndex = 0; // 0 = 分流线数据, 1 = 收包机, 2 = 扫码枪, 3 = RFID测试
     
     /// <summary>
     /// 当前活动的 ViewModel（根据选中的 Tab 返回对应的 ViewModel）
-    /// 索引0 = 分流线数据, 索引1 = 收包机, 索引2 = 扫码枪
+    /// 索引0 = 分流线数据, 索引1 = 收包机, 索引2 = 扫码枪, 索引3 = RFID测试
     /// </summary>
     public ViewModelBase CurrentViewModel
     {
         get
         {
-            // 确保索引在有效范围内（0, 1, 2）
+            // 确保索引在有效范围内（0, 1, 2, 3）
             var index = SelectedTabIndex;
             if (index < 0)
             {
                 index = 0;
             }
-            else if (index > 2)
+            else if (index > 3)
             {
-                index = 2;
+                index = 3;
             }
             
-            // 索引0 = 分流线数据, 索引1 = 收包机, 索引2 = 扫码枪
+            // 索引0 = 分流线数据, 索引1 = 收包机, 索引2 = 扫码枪, 索引3 = RFID测试
             return index switch
             {
                 0 => FlowLineViewModel ?? (ViewModelBase)PackageMachineViewModel,
                 1 => PackageMachineViewModel ?? (ViewModelBase)FlowLineViewModel,
                 2 => ScannerViewModel ?? (ViewModelBase)FlowLineViewModel,
+                3 => RfidTestViewModel ?? (ViewModelBase)FlowLineViewModel,
                 _ => FlowLineViewModel ?? (ViewModelBase)PackageMachineViewModel
             };
         }
@@ -63,11 +67,13 @@ public partial class UnifiedModeViewModel : ViewModelBase
     public UnifiedModeViewModel(
         FlowLineViewModel flowLineViewModel,
         PackageMachineViewModel packageMachineViewModel,
-        ScannerViewModel scannerViewModel)
+        ScannerViewModel scannerViewModel,
+        RfidTestViewModel rfidTestViewModel)
     {
         FlowLineViewModel = flowLineViewModel;
         PackageMachineViewModel = packageMachineViewModel;
         ScannerViewModel = scannerViewModel;
+        RfidTestViewModel = rfidTestViewModel;
         _previousTabIndex = _selectedTabIndex;
         
         // 初始化时，所有ViewModel已经在各自的构造函数中订阅了事件
@@ -84,9 +90,9 @@ public partial class UnifiedModeViewModel : ViewModelBase
     
     partial void OnSelectedTabIndexChanged(int value)
     {
-        // 确保索引在有效范围内（0, 1, 2）
-        // TabControl 有3个TabItem，索引范围是 0-2
-        if (value < 0 || value > 2)
+        // 确保索引在有效范围内（0, 1, 2, 3）
+        // TabControl 有4个TabItem，索引范围是 0-3
+        if (value < 0 || value > 3)
         {
             // 使用 Dispatcher 延迟修正，避免在属性变更通知中直接修改属性
             Dispatcher.UIThread.Post(() =>
@@ -95,9 +101,9 @@ public partial class UnifiedModeViewModel : ViewModelBase
                 {
                     SelectedTabIndex = 0;
                 }
-                else if (SelectedTabIndex > 2)
+                else if (SelectedTabIndex > 3)
                 {
-                    SelectedTabIndex = 2;
+                    SelectedTabIndex = 3;
                 }
             }, DispatcherPriority.Background);
             return;

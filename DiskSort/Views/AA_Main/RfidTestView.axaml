@@ -1,0 +1,321 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="700"
+             x:DataType="aaMain:RfidTestViewModel"
+             x:Class="DiskSortMachine.APP.Views.AA_Main.RfidTestView">
+	<UserControl.Resources>
+		<SolidColorBrush x:Key="Brush.Surface" Color="#F4F6F8" />
+		<SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF" />
+		<SolidColorBrush x:Key="Brush.Primary" Color="#1976D2" />
+		<SolidColorBrush x:Key="Brush.Success" Color="#4CAF50" />
+		<SolidColorBrush x:Key="Brush.Warning" Color="#FF9800" />
+		<SolidColorBrush x:Key="Brush.Error" Color="#F44336" />
+		<SolidColorBrush x:Key="Brush.Border" Color="#DFE3E8" />
+		<SolidColorBrush x:Key="Brush.Text" Color="#263238" />
+		<SolidColorBrush x:Key="Brush.TextSecondary" Color="#637381" />
+	</UserControl.Resources>
+
+	<Grid Background="{StaticResource Brush.Surface}" Margin="16">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+
+		<!-- 标题栏 -->
+		<Border Grid.Row="0" Background="{StaticResource Brush.Card}" 
+		        CornerRadius="8" Padding="20,16" Margin="0,0,0,16"
+		        BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+
+				<StackPanel Grid.Column="0">
+					<TextBlock Text="RFID读头测试" FontSize="20" FontWeight="Bold" 
+					           Foreground="{StaticResource Brush.Text}" />
+					<TextBlock Text="测试RFID1和RFID2读头的数据读取功能" FontSize="13" 
+					           Foreground="{StaticResource Brush.TextSecondary}" Margin="0,4,0,0" />
+				</StackPanel>
+
+				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+					<StackPanel>
+						<TextBlock Text="RFID1状态" FontSize="12" 
+						           Foreground="{StaticResource Brush.TextSecondary}" />
+						<TextBlock Text="{Binding Rfid1Status}" FontSize="14" FontWeight="SemiBold"
+						           Foreground="{StaticResource Brush.Success}" Margin="0,2,0,0" />
+					</StackPanel>
+					<StackPanel>
+						<TextBlock Text="RFID2状态" FontSize="12" 
+						           Foreground="{StaticResource Brush.TextSecondary}" />
+						<TextBlock Text="{Binding Rfid2Status}" FontSize="14" FontWeight="SemiBold"
+						           Foreground="{StaticResource Brush.Success}" Margin="0,2,0,0" />
+					</StackPanel>
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!-- 主内容区 -->
+		<Grid Grid.Row="1">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="300" />
+				<ColumnDefinition Width="16" />
+				<ColumnDefinition Width="*" />
+			</Grid.ColumnDefinitions>
+
+			<!-- 左侧：预设位置和自定义读取 -->
+			<Border Grid.Column="0" Background="{StaticResource Brush.Card}" 
+			        CornerRadius="8" Padding="16"
+			        BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+				<ScrollViewer VerticalScrollBarVisibility="Auto">
+					<Grid>
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
+						</Grid.RowDefinitions>
+
+						<!-- 预设位置列表 -->
+						<StackPanel Grid.Row="0">
+							<TextBlock Text="预设位置" FontSize="15" FontWeight="SemiBold"
+							           Foreground="{StaticResource Brush.Text}" Margin="0,0,0,12" />
+
+							<ItemsControl ItemsSource="{Binding PresetPositions}">
+								<ItemsControl.ItemTemplate>
+									<DataTemplate>
+										<Button Command="{Binding $parent[UserControl].DataContext.ReadPresetPositionCommand}"
+										        CommandParameter="{Binding}"
+										        HorizontalAlignment="Stretch" Margin="0,0,0,8"
+										        Padding="12,10" Background="#F5F5F5"
+										        BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+											<StackPanel>
+												<TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+												           Foreground="{StaticResource Brush.Text}" />
+												<TextBlock Text="{Binding Device}" FontSize="11" 
+												           Foreground="{StaticResource Brush.Primary}" Margin="0,2,0,0" />
+												<TextBlock Text="{Binding Description}" FontSize="10" 
+												           Foreground="{StaticResource Brush.TextSecondary}" 
+												           TextWrapping="Wrap" Margin="0,4,0,0" />
+											</StackPanel>
+										</Button>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+						</StackPanel>
+
+						<!-- 自定义读取 -->
+						<StackPanel Grid.Row="1" Spacing="8" Margin="0,16,0,0">
+							<TextBlock Text="自定义读取" FontSize="15" FontWeight="SemiBold"
+							           Foreground="{StaticResource Brush.Text}" />
+
+							<StackPanel Spacing="4">
+								<TextBlock Text="RFID设备" FontSize="12" 
+								           Foreground="{StaticResource Brush.TextSecondary}" />
+								<ComboBox ItemsSource="{Binding RfidDevices}" 
+								          SelectedItem="{Binding SelectedRfid}"
+								          HorizontalAlignment="Stretch" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<TextBlock Text="起始偏移" FontSize="12" 
+								           Foreground="{StaticResource Brush.TextSecondary}" />
+								<NumericUpDown Value="{Binding StartOffset}" 
+								               Minimum="0" Maximum="500" Increment="1"
+								               HorizontalAlignment="Stretch" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<TextBlock Text="读取长度" FontSize="12" 
+								           Foreground="{StaticResource Brush.TextSecondary}" />
+								<NumericUpDown Value="{Binding ReadLength}" 
+								               Minimum="1" Maximum="200" Increment="1"
+								               HorizontalAlignment="Stretch" />
+							</StackPanel>
+						</StackPanel>
+
+						<!-- 读取按钮 -->
+						<Button Grid.Row="2" Content="读取RFID数据" 
+						        Command="{Binding ReadRfidCommand}"
+						        IsEnabled="{Binding !IsReading}"
+						        HorizontalAlignment="Stretch" Margin="0,12,0,0"
+						        Padding="0,12" FontSize="14" FontWeight="SemiBold"
+						        Background="{StaticResource Brush.Primary}" 
+						        Foreground="White" />
+
+						<!-- 分隔线 -->
+						<Border Grid.Row="3" Height="1" Background="{StaticResource Brush.Border}" 
+						        Margin="0,20,0,20" />
+
+						<!-- MES拦截测试 -->
+						<StackPanel Grid.Row="4" Spacing="8">
+							<TextBlock Text="MES拦截测试" FontSize="15" FontWeight="SemiBold"
+							           Foreground="{StaticResource Brush.Text}" />
+
+							<TextBlock Text="读取RFID后自动填充参数" FontSize="11" 
+							           Foreground="{StaticResource Brush.TextSecondary}" 
+							           TextWrapping="Wrap" Margin="0,0,0,4" />
+
+							<StackPanel Spacing="4">
+								<TextBlock Text="挡位号" FontSize="12" 
+								           Foreground="{StaticResource Brush.TextSecondary}" />
+								<NumericUpDown Value="{Binding TestGearNumber}" 
+								               Minimum="0" Maximum="255" Increment="1"
+								               HorizontalAlignment="Stretch" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<TextBlock Text="设备ID" FontSize="12" 
+								           Foreground="{StaticResource Brush.TextSecondary}" />
+								<TextBox Text="{Binding TestDeviceId}" 
+								         Watermark="10字节设备ID"
+								         HorizontalAlignment="Stretch" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<TextBlock Text="数量" FontSize="12" 
+								           Foreground="{StaticResource Brush.TextSecondary}" />
+								<NumericUpDown Value="{Binding TestQuantity}" 
+								               Minimum="0" Maximum="255" Increment="1"
+								               HorizontalAlignment="Stretch" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<TextBlock Text="工位" FontSize="12" 
+								           Foreground="{StaticResource Brush.TextSecondary}" />
+								<TextBox Text="{Binding TestStation}" 
+								         Watermark="工位名称"
+								         HorizontalAlignment="Stretch" />
+							</StackPanel>
+
+							<!-- MES测试结果 -->
+							<Border Background="#F5F5F5" CornerRadius="4" Padding="12,8" 
+							        IsVisible="{Binding MesTestResult, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+								<TextBlock Text="{Binding MesTestResult}" 
+								           FontSize="13" FontWeight="SemiBold"
+								           TextWrapping="Wrap" />
+							</Border>
+						</StackPanel>
+
+						<!-- MES测试按钮 -->
+						<Button Grid.Row="5" Content="测试MES拦截接口" 
+						        Command="{Binding TestMesInterceptionCommand}"
+						        IsEnabled="{Binding !IsTesting}"
+						        HorizontalAlignment="Stretch" Margin="0,12,0,0"
+						        Padding="0,12" FontSize="14" FontWeight="SemiBold"
+						        Background="{StaticResource Brush.Warning}" 
+						        Foreground="White" />
+					</Grid>
+				</ScrollViewer>
+			</Border>
+
+			<!-- 右侧：读取结果和历史 -->
+			<Grid Grid.Column="2">
+				<Grid.RowDefinitions>
+					<RowDefinition Height="*" />
+					<RowDefinition Height="16" />
+					<RowDefinition Height="200" />
+				</Grid.RowDefinitions>
+
+				<!-- 读取结果 -->
+				<Border Grid.Row="0" Background="{StaticResource Brush.Card}" 
+				        CornerRadius="8" Padding="16"
+				        BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+					<Grid>
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="*" />
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="*" />
+						</Grid.RowDefinitions>
+
+						<!-- 原始数据 -->
+						<Grid Grid.Row="0">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+							<TextBlock Grid.Column="0" Text="原始16进制数据" FontSize="15" FontWeight="SemiBold"
+							           Foreground="{StaticResource Brush.Text}" />
+							<Button Grid.Column="1" Content="清除结果" 
+							        Command="{Binding ClearResultsCommand}"
+							        Padding="8,4" FontSize="12" />
+						</Grid>
+
+						<ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+							<TextBox Text="{Binding RawDataHex}" IsReadOnly="True" 
+							         TextWrapping="Wrap" FontFamily="Consolas" FontSize="12"
+							         Background="#F5F5F5" BorderThickness="0" />
+						</ScrollViewer>
+
+						<!-- 解析数据 -->
+						<TextBlock Grid.Row="2" Text="解析数据" FontSize="15" FontWeight="SemiBold"
+						           Foreground="{StaticResource Brush.Text}" Margin="0,16,0,0" />
+
+						<ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+							<TextBox Text="{Binding ParsedData}" IsReadOnly="True" 
+							         TextWrapping="Wrap" FontFamily="Consolas" FontSize="12"
+							         Background="#F5F5F5" BorderThickness="0" />
+						</ScrollViewer>
+					</Grid>
+				</Border>
+
+				<!-- 读取历史和日志 -->
+				<TabControl Grid.Row="2">
+					<TabItem Header="读取历史">
+						<Grid>
+							<Grid.RowDefinitions>
+								<RowDefinition Height="Auto" />
+								<RowDefinition Height="*" />
+							</Grid.RowDefinitions>
+
+							<Button Grid.Row="0" Content="清除历史" 
+							        Command="{Binding ClearHistoryCommand}"
+							        HorizontalAlignment="Right" Margin="8" Padding="8,4" />
+
+							<DataGrid Grid.Row="1" ItemsSource="{Binding ReadHistory}" 
+							          IsReadOnly="True" AutoGenerateColumns="False"
+							          GridLinesVisibility="Horizontal" Margin="8,0,8,8">
+								<DataGrid.Columns>
+									<DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Width="80" />
+									<DataGridTextColumn Header="设备" Binding="{Binding Device}" Width="80" />
+									<DataGridTextColumn Header="偏移" Binding="{Binding Offset}" Width="60" />
+									<DataGridTextColumn Header="长度" Binding="{Binding Length}" Width="60" />
+									<DataGridTextColumn Header="数据" Binding="{Binding DataHex}" Width="*" />
+								</DataGrid.Columns>
+							</DataGrid>
+						</Grid>
+					</TabItem>
+
+					<TabItem Header="日志">
+						<Grid>
+							<Grid.RowDefinitions>
+								<RowDefinition Height="Auto" />
+								<RowDefinition Height="*" />
+							</Grid.RowDefinitions>
+
+							<Button Grid.Row="0" Content="清除日志" 
+							        Command="{Binding ClearLogsCommand}"
+							        HorizontalAlignment="Right" Margin="8" Padding="8,4" />
+
+							<DataGrid Grid.Row="1" ItemsSource="{Binding LogRecords}" 
+							          IsReadOnly="True" AutoGenerateColumns="False"
+							          GridLinesVisibility="Horizontal" Margin="8,0,8,8">
+								<DataGrid.Columns>
+									<DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss.fff}'}" Width="100" />
+									<DataGridTextColumn Header="级别" Binding="{Binding Level}" Width="80" />
+									<DataGridTextColumn Header="消息" Binding="{Binding Message}" Width="*" />
+								</DataGrid.Columns>
+							</DataGrid>
+						</Grid>
+					</TabItem>
+				</TabControl>
+			</Grid>
+		</Grid>
+	</Grid>
+</UserControl>

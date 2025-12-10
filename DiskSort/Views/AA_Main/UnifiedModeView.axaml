@@ -49,6 +49,9 @@
 		<TabItem Header="扫码枪">
 			<aaMain:ScannerView DataContext="{Binding ScannerViewModel}" />
 		</TabItem>
+		<TabItem Header="RFID测试">
+			<aaMain:RfidTestView DataContext="{Binding RfidTestViewModel}" />
+		</TabItem>
 	</TabControl>
 </UserControl>
 

@@ -133,10 +133,11 @@ AddView<LogCtrl, LogViewModel>();
 AddView<UserLogCtrl, UserLogViewModel>();
 //AddView<MesModeView, MesModeViewModel>();
 
-// 新增：三个Tab的View注册（必须在UnifiedModeViewModel之前注册）
+// 新增：四个Tab的View注册（必须在UnifiedModeViewModel之前注册）
 AddView<FlowLineView, FlowLineViewModel>();
 AddView<PackageMachineView, PackageMachineViewModel>();
 AddView<ScannerView, ScannerViewModel>();
+AddView<RfidTestView, RfidTestViewModel>();
 
 // 统一模式视图注册
 AddView<UnifiedModeView, UnifiedModeViewModel>();
