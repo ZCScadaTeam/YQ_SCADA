@@ -112,19 +112,28 @@ public class MesPrintService
         {
             var url = _appConfig.Mes.PacketPrintResultUrl;
             
-            var request = new RestRequest(url, Method.Post);
-            request.AddJsonBody(new
+            var requestBody = new
             {
                 binuid = package.Barcode,
                 printStatus = printStatus,
                 pipeLine = package.PipelineName,
                 sideNo = package.SideCode,
                 stationNo = "3"
-            });
+            };
             
-            _logger.Info($"发送MES打印结果: UID={package.Barcode}, Status={printStatus}");
+            var request = new RestRequest(url, Method.Post);
+            request.AddJsonBody(requestBody);
+            
+            // 记录详细的请求信息
+            _logger.Info($"发送MES打印结果请求:");
+            _logger.Info($"  URL: {url}");
+            _logger.Info($"  请求体: {JsonSerializer.Serialize(requestBody)}");
+            _logger.Info($"  binuid={package.Barcode}, printStatus={printStatus}, pipeLine={package.PipelineName}, sideNo={package.SideCode}, stationNo=3");
             
             var response = await _restClient.ExecuteAsync(request, ct);
+            
+            // 记录响应详情
+            _logger.Info($"MES打印结果响应: StatusCode={response.StatusCode}, Content={response.Content}");
             
             if (!response.IsSuccessful)
             {
@@ -140,13 +149,15 @@ public class MesPrintService
                 return Result.Err("响应解析失败");
             }
             
+            _logger.Info($"MES响应解析: Code={mesResponse.Code}, Message={mesResponse.Message}, Data={mesResponse.Data}");
+            
             if (mesResponse.Code == 0)
             {
                 _logger.Info($"MES打印结果发送成功: {mesResponse.Message}");
                 return Result.OK;
             }
             
-            _logger.Error($"MES打印结果发送失败: Code={mesResponse.Code}, Message={mesResponse.Message}");
+            _logger.Error($"MES打印结果发送失败: Code={mesResponse.Code}, Message={mesResponse.Message}, Data={mesResponse.Data}");
             return Result.Err($"Code={mesResponse.Code}, {mesResponse.Message}");
         }
         catch (Exception ex)
@@ -162,7 +173,12 @@ public class MesPrintService
 /// </summary>
 public class MesResponse
 {
+    [JsonPropertyName("code")]
     public int Code { get; set; }
+    
+    [JsonPropertyName("message")]
     public string? Message { get; set; }
+    
+    [JsonPropertyName("data")]
     public string? Data { get; set; }
 }

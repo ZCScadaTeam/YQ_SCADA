@@ -118,7 +118,7 @@ public class MesPrintMonitorService : OpStationServiceBase
                 BinNumber = gearNumber,
                 Barcode = deviceId,
                 Quantity = quantity,
-                PipelineName = "11",
+                PipelineName = "1",
                 SideCode = "A",
                 Timestamp = DateTime.Now
             };
@@ -196,7 +196,7 @@ public class MesPrintMonitorService : OpStationServiceBase
                 BinNumber = gearNumber,
                 Barcode = deviceId,
                 Quantity = quantity,
-                PipelineName = "11",
+                PipelineName = "1",
                 SideCode = "A",
                 Timestamp = DateTime.Now
             };

@@ -116,6 +116,7 @@ public partial class AutoPlcService : BasePlcService<AutoPlcDataStruct>
         }
         
         var rawString = result.Content;
+        var cleanedString = rawString;
         
         // 西门子PLC STRING格式：前2字节是长度信息（字节0=最大长度，字节1=当前长度）
         // HSL库的ReadString可能没有正确处理这2个字节，需要手动清理
@@ -131,14 +132,24 @@ public partial class AutoPlcService : BasePlcService<AutoPlcDataStruct>
             if ((firstChar < 32 || firstChar > 126) || (secondChar < 32 || secondChar > 126))
             {
                 // 前2个字符包含长度信息，需要去掉
-                var cleanedString = rawString.Substring(2);
-                Logger.Debug($"字符串清理: 原始长度={rawString.Length}, 前2字节=[{(int)firstChar},{(int)secondChar}], 清理后=\"{cleanedString}\"");
-                return cleanedString;
+                cleanedString = rawString.Substring(2);
+                Logger.Debug($"字符串前缀清理: 原始长度={rawString.Length}, 前2字节=[{(int)firstChar},{(int)secondChar}]");
             }
         }
         
-        Logger.Debug($"字符串无需清理: \"{rawString}\"");
-        return rawString;
+        // 清理末尾的特殊字符：空字符(\0)、空格、回车、换行、制表符等
+        var finalString = cleanedString.TrimEnd('\0', ' ', '\r', '\n', '\t');
+        
+        if (finalString.Length != rawString.Length)
+        {
+            Logger.Debug($"字符串清理完成: 原始长度={rawString.Length}, 清理后长度={finalString.Length}, 结果=\"{finalString}\"");
+        }
+        else
+        {
+            Logger.Debug($"字符串无需清理: \"{finalString}\"");
+        }
+        
+        return finalString;
     }
     
     /// <summary>

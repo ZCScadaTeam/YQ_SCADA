@@ -63,6 +63,8 @@
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="300" />
 				<ColumnDefinition Width="16" />
+				<ColumnDefinition Width="280" />
+				<ColumnDefinition Width="16" />
 				<ColumnDefinition Width="*" />
 			</Grid.ColumnDefinitions>
 
@@ -214,8 +216,93 @@
 				</ScrollViewer>
 			</Border>
 
+			<!-- 中间：FID写入测试 -->
+			<Border Grid.Column="2" Background="{StaticResource Brush.Card}" 
+			        CornerRadius="8" Padding="16"
+			        BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+			        VerticalAlignment="Top" MaxHeight="500">
+				<ScrollViewer VerticalScrollBarVisibility="Auto">
+					<StackPanel Spacing="8">
+						<TextBlock Text="FID写入测试" FontSize="15" FontWeight="SemiBold"
+						           Foreground="{StaticResource Brush.Text}" />
+
+						<TextBlock Text="测试NG RFID写入功能" FontSize="11" 
+						           Foreground="{StaticResource Brush.TextSecondary}" 
+						           TextWrapping="Wrap" Margin="0,0,0,4" />
+
+						<StackPanel Spacing="4">
+							<TextBlock Text="档位号" FontSize="12" 
+							           Foreground="{StaticResource Brush.TextSecondary}" />
+							<NumericUpDown Value="{Binding FidGearNumber}" 
+							               Minimum="0" Maximum="255" Increment="1"
+							               HorizontalAlignment="Stretch" />
+						</StackPanel>
+
+						<StackPanel Spacing="4">
+							<TextBlock Text="数量" FontSize="12" 
+							           Foreground="{StaticResource Brush.TextSecondary}" />
+							<NumericUpDown Value="{Binding FidQuantity}" 
+							               Minimum="0" Maximum="255" Increment="1"
+							               HorizontalAlignment="Stretch" />
+						</StackPanel>
+
+						<StackPanel Spacing="4">
+							<TextBlock Text="设备ID" FontSize="12" 
+							           Foreground="{StaticResource Brush.TextSecondary}" />
+							<TextBox Text="{Binding FidDeviceId}" 
+							         Watermark="10字节设备ID"
+							         HorizontalAlignment="Stretch" />
+						</StackPanel>
+
+						<StackPanel Spacing="4">
+							<TextBlock Text="线别" FontSize="12" 
+							           Foreground="{StaticResource Brush.TextSecondary}" />
+							<TextBox Text="{Binding FidLineCode}" 
+							         Watermark="线别代码"
+							         HorizontalAlignment="Stretch" />
+						</StackPanel>
+
+						<!-- FID写入结果 -->
+						<Border Background="#F5F5F5" CornerRadius="4" Padding="12,8" 
+						        IsVisible="{Binding FidWriteResult, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+							<TextBlock Text="{Binding FidWriteResult}" 
+							           FontSize="13" FontWeight="SemiBold"
+							           TextWrapping="Wrap" />
+						</Border>
+
+						<!-- FID测试按钮 -->
+						<Button Content="测试FID写入" 
+						        Command="{Binding TestFidWriteCommand}"
+						        IsEnabled="{Binding !IsWritingFid}"
+						        HorizontalAlignment="Stretch" Margin="0,8,0,0"
+						        Padding="0,12" FontSize="14" FontWeight="SemiBold"
+						        Background="{StaticResource Brush.Error}" 
+						        Foreground="White" />
+
+						<!-- 说明文字 -->
+						<Border Background="#FFF3E0" CornerRadius="4" Padding="12,8" Margin="0,8,0,0">
+							<StackPanel Spacing="4">
+								<TextBlock Text="💡 FID写入说明" FontSize="12" FontWeight="SemiBold"
+								           Foreground="#E65100" />
+								<TextBlock FontSize="11" Foreground="#E65100" TextWrapping="Wrap">
+									<Run Text="• FID设备使用RFID2连接" />
+									<LineBreak />
+									<Run Text="• 写入地址：寄存器1-11" />
+									<LineBreak />
+									<Run Text="• 寄存器1：档位号+数量" />
+									<LineBreak />
+									<Run Text="• 寄存器5-9：设备ID(10字节)" />
+									<LineBreak />
+									<Run Text="• 寄存器10-11：线别(3字节)" />
+								</TextBlock>
+							</StackPanel>
+						</Border>
+					</StackPanel>
+				</ScrollViewer>
+			</Border>
+
 			<!-- 右侧：读取结果和历史 -->
-			<Grid Grid.Column="2">
+			<Grid Grid.Column="4">
 				<Grid.RowDefinitions>
 					<RowDefinition Height="*" />
 					<RowDefinition Height="16" />

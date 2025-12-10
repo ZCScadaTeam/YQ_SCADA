@@ -182,9 +182,27 @@ public class DatalogicScannerHelper : IDisposable
                         
                         if (!string.IsNullOrEmpty(data))
                         {
-                            _lastReceivedData = data;
-                            _logger?.Debug($"接收到扫码数据: {data}");
-                            DataReceived?.Invoke(this, data);
+                            // 清理第一个字符（如果是非打印字符）
+                            // 德利捷扫码器可能在数据前添加控制字符
+                            if (data.Length > 0)
+                            {
+                                var firstChar = data[0];
+                                
+                                // 检查第一个字符是否是非打印字符（ASCII < 32 或 > 126）
+                                if (firstChar < 32 || firstChar > 126)
+                                {
+                                    var cleanedData = data.Substring(1);
+                                    _logger?.Debug($"扫码数据清理: 原始长度={data.Length}, 首字节=[{(int)firstChar}], 清理后=\"{cleanedData}\"");
+                                    data = cleanedData;
+                                }
+                            }
+                            
+                            if (!string.IsNullOrEmpty(data))
+                            {
+                                _lastReceivedData = data;
+                                _logger?.Debug($"接收到扫码数据: {data}");
+                                DataReceived?.Invoke(this, data);
+                            }
                         }
                     }
                     else

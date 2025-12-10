@@ -63,6 +63,25 @@ public partial class RfidTestViewModel : ViewModelBase
     [ObservableProperty]
     private string _mesTestResult = "";
 
+    // FID写入测试参数
+    [ObservableProperty]
+    private byte _fidGearNumber = 17;
+
+    [ObservableProperty]
+    private byte _fidQuantity = 10;
+
+    [ObservableProperty]
+    private string _fidDeviceId = "1121000139";
+
+    [ObservableProperty]
+    private string _fidLineCode = "1A";
+
+    [ObservableProperty]
+    private string _fidWriteResult = "";
+
+    [ObservableProperty]
+    private bool _isWritingFid = false;
+
     #endregion
 
     #region 集合属性
@@ -614,6 +633,89 @@ public partial class RfidTestViewModel : ViewModelBase
         }
 
         AddLog("已使用当前RFID数据填充MES测试参数", LogLevel.Info);
+    }
+
+    /// <summary>
+    /// 测试FID写入功能
+    /// </summary>
+    [RelayCommand]
+    private async Task TestFidWriteAsync()
+    {
+        if (IsWritingFid)
+        {
+            AddLog("正在写入中，请稍候...", LogLevel.Warning);
+            return;
+        }
+
+        try
+        {
+            IsWritingFid = true;
+            FidWriteResult = "";
+
+            // 验证参数
+            if (FidGearNumber == 0)
+            {
+                AddLog("档位号不能为0", LogLevel.Warning);
+                FidWriteResult = "❌ 写入失败：档位号不能为0";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(FidDeviceId))
+            {
+                AddLog("设备ID不能为空", LogLevel.Warning);
+                FidWriteResult = "❌ 写入失败：设备ID不能为空";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(FidLineCode))
+            {
+                AddLog("线别不能为空", LogLevel.Warning);
+                FidWriteResult = "❌ 写入失败：线别不能为空";
+                return;
+            }
+
+            AddLog($"开始FID写入测试 - 档位号:{FidGearNumber}, 数量:{FidQuantity}, 设备ID:{FidDeviceId}, 线别:{FidLineCode}", LogLevel.Info);
+
+            var startTime = DateTime.Now;
+
+            // 调用FID写入服务
+            var success = await Task.Run(() => 
+                _rfidService.WriteFidCompleteData(FidGearNumber, FidQuantity, FidDeviceId, FidLineCode));
+
+            var elapsed = (DateTime.Now - startTime).TotalMilliseconds;
+
+            // 显示结果
+            if (success)
+            {
+                FidWriteResult = $"✅ 写入成功 (耗时: {elapsed:F0}ms)";
+                AddLog($"FID写入测试成功，耗时: {elapsed:F0}ms", LogLevel.Success);
+            }
+            else
+            {
+                FidWriteResult = $"❌ 写入失败 (耗时: {elapsed:F0}ms)";
+                AddLog($"FID写入测试失败，耗时: {elapsed:F0}ms", LogLevel.Error);
+            }
+
+            // 记录详细信息
+            _logger.Info($"=== FID写入测试结果 ===");
+            _logger.Info($"档位号: {FidGearNumber}");
+            _logger.Info($"数量: {FidQuantity}");
+            _logger.Info($"设备ID: {FidDeviceId}");
+            _logger.Info($"线别: {FidLineCode}");
+            _logger.Info($"结果: {(success ? "成功" : "失败")}");
+            _logger.Info($"耗时: {elapsed:F0}ms");
+            _logger.Info($"========================");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "FID写入测试异常");
+            AddLog($"FID写入测试异常: {ex.Message}", LogLevel.Error);
+            FidWriteResult = $"❌ 测试异常: {ex.Message}";
+        }
+        finally
+        {
+            IsWritingFid = false;
+        }
     }
 
     private void AddReadHistory(RfidReadRecord record)

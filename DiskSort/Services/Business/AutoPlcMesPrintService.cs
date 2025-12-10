@@ -136,11 +136,32 @@ public class AutoPlcMesPrintService : OpStationServiceBase
             }
 
             // 读取PLC发送的数据字符串（DB1001.536）
-            // 西门子PLC STRING类型：前2字节是长度信息，后面是字符数据
-            // 数据格式："挡位号,数量,设备ID,线别,侧边" 约30字符，使用默认254长度
             var plcDataString = await _autoPlcService.ReadStringAsync("DB1001.536", 254, ct);
             _logger.Info($"读取PLC地址:DB1001.536数据：{plcDataString}");
 
+            // 执行打印流程（核心逻辑）
+            await ExecutePrintFlowAsync(plcDataString, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "处理MES打印请求异常");
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+    /// <summary>
+    /// 执行打印流程（核心逻辑）
+    /// 可被自动打印和手动打印共享
+    /// </summary>
+    /// <param name="plcDataString">PLC数据字符串</param>
+    /// <param name="ct">取消令牌</param>
+    public async Task ExecutePrintFlowAsync(string plcDataString, CancellationToken ct = default)
+    {
+        try
+        {
             // 解析并上传MES
             var packageInfo = await ProcessMesData(plcDataString, ct);
 
@@ -194,11 +215,8 @@ public class AutoPlcMesPrintService : OpStationServiceBase
         }
         catch (Exception ex)
         {
-            _logger.Error(ex, "处理MES打印请求异常");
-        }
-        finally
-        {
-            _isProcessing = false;
+            _logger.Error(ex, "执行打印流程异常");
+            throw; // 重新抛出异常，让调用方处理
         }
     }
 
@@ -268,7 +286,6 @@ public class AutoPlcMesPrintService : OpStationServiceBase
                 SideCode = side,
                 Timestamp = DateTime.Now
             };
-
             var result = await _mesPrintService.SendPrintRequestAsync(packageInfo, ct);
 
             if (result.IsOk())

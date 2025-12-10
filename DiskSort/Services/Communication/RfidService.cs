@@ -191,24 +191,32 @@ public class RfidService : OpStationServiceBase
                 {
                     // FID设备使用RFID2的配置
                     _fidClient = _rfid2;
-                    Logger.Info($"FID设备使用RFID2连接：{_appConfig.Rfid2.IpAddress}:{_appConfig.Rfid2.Port}");
-                    return true;
+                    Logger.Info($"FID设备初始化：使用RFID2连接 {_appConfig.Rfid2.IpAddress}:{_appConfig.Rfid2.Port}, SlaveId={_appConfig.Rfid2.SlaveId}");
+                    
+                    // HSL库的ModbusTcpNet可能需要显式连接（虽然通常是自动连接的）
+                    // 但为了与老程序保持一致，我们测试一下连接
+                    var testResult = _fidClient.Read("X=3;0", 1);
+                    if (testResult.IsSuccess)
+                    {
+                        Logger.Info("FID设备连接测试成功");
+                        return true;
+                    }
+                    else
+                    {
+                        Logger.Error($"FID设备连接测试失败: {testResult.Message}");
+                        Logger.Error($"  请检查: 1) RFID2设备是否在线 2) IP地址是否正确 3) 端口是否正确 4) SlaveId是否正确");
+                        return false;
+                    }
                 }
                 
-                // 测试连接
-                var testResult = _fidClient.Read("X=3;0", 1);
-                if (testResult.IsSuccess)
-                {
-                    Logger.Debug("FID连接正常");
-                    return true;
-                }
-                
-                Logger.Warn("FID连接异常");
-                return false;
+                // 已初始化，直接返回true（避免每次都测试连接，影响性能）
+                // HSL库会自动管理连接状态
+                Logger.Debug("FID设备已初始化");
+                return true;
             }
             catch (Exception ex)
             {
-                Logger.Error(ex, "FID连接异常");
+                Logger.Error(ex, "FID连接检查异常");
                 return false;
             }
         }
@@ -220,6 +228,8 @@ public class RfidService : OpStationServiceBase
     /// </summary>
     public bool WriteFidGearAndQuantity(byte gearNumber, byte quantity)
     {
+        Logger.Debug($"开始写入FID档位号和数量: 档位号={gearNumber}, 数量={quantity}");
+        
         if (!EnsureFidConnection())
         {
             Logger.Warn("写入档位号和数量失败：FID设备未连接");
@@ -231,19 +241,26 @@ public class RfidService : OpStationServiceBase
             // 组合为一个寄存器值：高字节=档位号，低字节=数量
             ushort registerValue = (ushort)((gearNumber << 8) | quantity);
             
+            Logger.Debug($"寄存器值计算: ({gearNumber} << 8) | {quantity} = 0x{registerValue:X4} ({registerValue})");
+            Logger.Debug($"写入地址: X=3;1 (功能码3=保持寄存器, 起始地址1)");
+            
             var result = _fidClient!.Write("X=3;1", new ushort[] { registerValue });
+            
+            Logger.Debug($"写入结果: IsSuccess={result.IsSuccess}, Message={result.Message}, ErrorCode={result.ErrorCode}");
+            
             if (result.IsSuccess)
             {
-                Logger.Info($"FID档位号{gearNumber}、数量{quantity}写入成功");
+                Logger.Info($"FID档位号{gearNumber}、数量{quantity}写入成功 (寄存器值=0x{registerValue:X4})");
                 return true;
             }
             
-            Logger.Warn($"FID写入失败：{result.Message}");
+            Logger.Error($"FID写入失败: {result.Message} (ErrorCode={result.ErrorCode})");
+            Logger.Error($"  档位号={gearNumber}, 数量={quantity}, 寄存器值=0x{registerValue:X4}");
             return false;
         }
         catch (Exception ex)
         {
-            Logger.Error(ex, "写入FID档位号和数量异常");
+            Logger.Error(ex, $"写入FID档位号和数量异常: 档位号={gearNumber}, 数量={quantity}");
             return false;
         }
     }
@@ -316,27 +333,24 @@ public class RfidService : OpStationServiceBase
         
         try
         {
-            // 截取最多3字节
-            var actualBytes = lineBytes.Take(3).ToArray();
-            var lineCode = Encoding.ASCII.GetString(actualBytes);
-            Logger.Debug($"待写入FID线别：{lineCode}");
+            // 截取最多3字节并填充到3字节
+            var actualBytes = new byte[3];
+            int copyLength = Math.Min(lineBytes.Length, 3);
+            Array.Copy(lineBytes, 0, actualBytes, 0, copyLength);
             
-            // 转换为2个寄存器
+            var lineCode = Encoding.ASCII.GetString(actualBytes).TrimEnd('\0');
+            Logger.Debug($"待写入FID线别：{lineCode} (字节数={copyLength})");
+            
+            // 转换为2个寄存器（3字节需要2个寄存器）
             ushort[] registers = new ushort[2];
             
-            if (actualBytes.Length >= 2)
-            {
-                registers[0] = (ushort)((actualBytes[1] << 8) | actualBytes[0]);
-            }
-            else if (actualBytes.Length == 1)
-            {
-                registers[0] = actualBytes[0];
-            }
+            // 第1个寄存器：字节0和字节1
+            registers[0] = (ushort)((actualBytes[1] << 8) | actualBytes[0]);
             
-            if (actualBytes.Length >= 3)
-            {
-                registers[1] = actualBytes[2];
-            }
+            // 第2个寄存器：字节2（高字节为0）
+            registers[1] = actualBytes[2];
+            
+            Logger.Debug($"FID线别寄存器值: [0]={registers[0]:X4}, [1]={registers[1]:X4}");
             
             var result = _fidClient!.Write("X=3;10", registers);
             if (result.IsSuccess)
@@ -364,23 +378,53 @@ public class RfidService : OpStationServiceBase
         {
             Logger.Info($"开始写入FID完整数据：档位号={gearNumber}, 数量={quantity}, 设备ID={deviceId}, 线别={lineCode}");
             
+            // 参数验证
+            if (string.IsNullOrEmpty(deviceId))
+            {
+                Logger.Warn("设备ID不能为空");
+                return false;
+            }
+            
+            if (string.IsNullOrEmpty(lineCode))
+            {
+                Logger.Warn("线别不能为空");
+                return false;
+            }
+            
             // 1. 写入档位号和数量
             if (!WriteFidGearAndQuantity(gearNumber, quantity))
             {
+                Logger.Error("写入档位号和数量失败");
                 return false;
             }
             
-            // 2. 写入流水ID
-            var flowIdBytes = Encoding.ASCII.GetBytes(deviceId.PadRight(10, '\0'));
+            // 2. 写入流水ID（确保10字节）
+            var flowIdStr = deviceId.Length > 10 ? deviceId.Substring(0, 10) : deviceId.PadRight(10, '\0');
+            var flowIdBytes = Encoding.ASCII.GetBytes(flowIdStr);
+            
+            if (flowIdBytes.Length != 10)
+            {
+                Logger.Error($"流水ID字节长度错误: {flowIdBytes.Length}");
+                return false;
+            }
+            
             if (!WriteFidFlowId(flowIdBytes))
             {
+                Logger.Error("写入流水ID失败");
                 return false;
             }
             
-            // 3. 写入线别
-            var lineBytes = Encoding.ASCII.GetBytes(lineCode.PadRight(2, '\0'));
+            // 3. 写入线别（与老程序保持一致：PadRight(2, '\0')，但不截断）
+            // 老程序：lineBytes = Encoding.ASCII.GetBytes(y.PadRight(2, '\0'));
+            var linePadded = lineCode.PadRight(2, '\0');
+            var lineBytes = Encoding.ASCII.GetBytes(linePadded);
+            
+            Logger.Debug($"线别字符串: 原始=\"{lineCode}\", 填充后=\"{linePadded}\", 字节数={lineBytes.Length}");
+            Logger.Debug($"线别字节: [{BitConverter.ToString(lineBytes).Replace("-", " ")}]");
+            
             if (!WriteFidLineCode(lineBytes))
             {
+                Logger.Error("写入线别失败");
                 return false;
             }
             
