@@ -103,15 +103,38 @@ public partial class AutoPlcService : BasePlcService<AutoPlcDataStruct>
     /// <summary>
     /// 读取字符串
     /// </summary>
-    public async Task<string> ReadStringAsync(string address, CancellationToken ct = default)
+    /// <param name="address">PLC地址</param>
+    /// <param name="length">字符串最大长度（西门子PLC STRING类型，默认254）</param>
+    /// <param name="ct">取消令牌</param>
+    public async Task<string> ReadStringAsync(string address, ushort length = 254, CancellationToken ct = default)
     {
-        var result = await Plc.ReadStringAsync(address);
+        var result = await Plc.ReadStringAsync(address, length);
         if (!result.IsSuccess)
         {
             Logger.Error($"读取字符串失败: {address}, {result.Message}");
             throw new Exception($"读取失败: {result.Message}");
         }
-        return result.Content;
+        
+        var rawString = result.Content;
+        
+        // 西门子PLC STRING格式：前2字节是长度信息（最大长度+当前长度）
+        // HSL库可能没有正确处理，需要手动清理前2个字符
+        if (!string.IsNullOrEmpty(rawString) && rawString.Length >= 2)
+        {
+            // 检查前2个字符是否是非打印字符（ASCII < 32 或 > 126）
+            var firstChar = rawString[0];
+            var secondChar = rawString[1];
+            
+            if ((firstChar < 32 || firstChar > 126) && (secondChar < 32 || secondChar > 126))
+            {
+                // 前2个字符是长度信息，需要去掉
+                var cleanedString = rawString.Substring(2);
+                Logger.Debug($"字符串清理: 原始=\"{rawString}\" (长度{rawString.Length}), 清理后=\"{cleanedString}\" (长度{cleanedString.Length})");
+                return cleanedString;
+            }
+        }
+        
+        return rawString;
     }
     
     /// <summary>

@@ -136,7 +136,9 @@ public class AutoPlcMesPrintService : OpStationServiceBase
             }
 
             // 读取PLC发送的数据字符串（DB1001.536）
-            var plcDataString = await _autoPlcService.ReadStringAsync("DB1001.536", ct);
+            // 西门子PLC STRING类型：前2字节是长度信息，后面是字符数据
+            // 数据格式："挡位号,数量,设备ID,线别,侧边" 约30字符，使用默认254长度
+            var plcDataString = await _autoPlcService.ReadStringAsync("DB1001.536", 254, ct);
             _logger.Info($"读取PLC地址:DB1001.536数据：{plcDataString}");
 
             // 解析并上传MES

@@ -105,6 +105,20 @@
                             <TextBlock Text="系统配置"/>
                         </StackPanel>
                     </Button>
+                    
+                    <!-- 分隔线 -->
+                    <StackPanel Spacing="6" Margin="0,10,0,0">
+                        <TextBlock Text="操作" Foreground="#607D8B" FontSize="12"/>
+                        <Separator Background="{StaticResource Brush.Border}"/>
+                    </StackPanel>
+                    
+                    <!-- 手动打印按钮 -->
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ManualMesPrintCommand }" Background="#E3F2FD">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="Printer" Width="20" Height="20" Foreground="#1976D2"/>
+                            <TextBlock Text="手动打印" Foreground="#1976D2" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Border>
             <ContentControl  Grid.Column="1" Content="{Binding CurMainContent }" />

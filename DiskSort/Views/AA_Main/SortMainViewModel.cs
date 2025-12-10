@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services.Communication;
 using DiskSortMachine.APP.Services.MES;
 using DiskSortMachine.APP.Serives.MES;
@@ -10,6 +11,7 @@ using DiskSortMachine.APP.Views.Query;
 using DiskSortMachine.APP.Views.SystemConfig;
 using INET.Tools;
 using Ursa.Controls;
+using ZC;
 using ZC.IOC;
 using AlarmRecordViewModel = DiskSortMachine.APP.Views.Query.AlarmRecordViewModel;
 
@@ -21,6 +23,8 @@ public partial class SortMainViewModel : ViewModelBase
     private readonly WePlcService _wePlcService;
     private readonly MesEnvironmentManager _mesEnvManager;
     private readonly MesInterceptionService _mesInterceptionService;
+    private readonly ScannerService _scannerService;
+    private readonly MesPrintService _mesPrintService;
     
     #region PLC连接状态
     
@@ -133,6 +137,8 @@ public partial class SortMainViewModel : ViewModelBase
         WePlcService wePlcService,
         MesEnvironmentManager mesEnvManager,
         MesInterceptionService mesInterceptionService,
+        ScannerService scannerService,
+        MesPrintService mesPrintService,
         [Inject(Name = "主界面框架")]AppLogger logger
         )
     {
@@ -143,6 +149,8 @@ public partial class SortMainViewModel : ViewModelBase
         _wePlcService = wePlcService;
         _mesEnvManager = mesEnvManager;
         _mesInterceptionService = mesInterceptionService;
+        _scannerService = scannerService;
+        _mesPrintService = mesPrintService;
         CurPnViewModel = pnViewModel;
         CurAlarmRecordViewModel = alarmRecordViewModel;
         CurDataRecordViewModel = dataRecordViewModel;
@@ -482,6 +490,253 @@ public partial class SortMainViewModel : ViewModelBase
                 button: MessageBoxButton.OK,
                 icon: MessageBoxIcon.Error);
         }
+    }
+    
+    #endregion
+    
+    #region 手动打印功能
+    
+    /// <summary>
+    /// 手动触发MES打印
+    /// 对应老程序的button1_Click_1方法
+    /// </summary>
+    [RelayCommand]
+    private async Task ManualMesPrint()
+    {
+        try
+        {
+            _logger.Info("手动触发MES打印");
+            
+            // 检查PLC连接
+            if (!_autoPlcService.IsConnected)
+            {
+                await MessageBox.ShowAsync(
+                    "自动收包机PLC未连接，无法执行手动打印",
+                    "错误",
+                    button: MessageBoxButton.OK,
+                    icon: MessageBoxIcon.Error);
+                return;
+            }
+            
+            // 读取PLC地址DB1001.536的数据
+            var plcDataString = await _autoPlcService.ReadStringAsync("DB1001.536", 254);
+            _logger.Info($"读取PLC地址:DB1001.536数据：{plcDataString}");
+            
+            if (string.IsNullOrWhiteSpace(plcDataString))
+            {
+                await MessageBox.ShowAsync(
+                    "PLC数据为空，请确保PLC已写入数据",
+                    "提示",
+                    button: MessageBoxButton.OK,
+                    icon: MessageBoxIcon.Warning);
+                return;
+            }
+            
+            // 解析并上传MES
+            var packageInfo = await ProcessMesDataForManualPrint(plcDataString);
+            if (packageInfo == null)
+            {
+                await MessageBox.ShowAsync(
+                    "数据解析失败，请检查数据格式",
+                    "错误",
+                    button: MessageBoxButton.OK,
+                    icon: MessageBoxIcon.Error);
+                return;
+            }
+            
+            // 等待2秒
+            await Task.Delay(2000);
+            
+            // 执行德利捷拍照
+            var scanResult = await _scannerService.TriggerScanAsync(CancellationToken.None);
+            _logger.Info($"首次拍照结果：{scanResult}");
+            
+            // 检查拍照结果
+            if (!scanResult.Contains("NG", StringComparison.OrdinalIgnoreCase))
+            {
+                // 拍照成功
+                await HandleManualPrintSuccess(scanResult, packageInfo);
+                
+                await MessageBox.ShowAsync(
+                    $"手动打印成功！\n\n条码：{scanResult}",
+                    "成功",
+                    button: MessageBoxButton.OK,
+                    icon: MessageBoxIcon.Success);
+            }
+            else
+            {
+                // 拍照失败，启动重拍机制
+                _logger.Info("首次结果为NG，启动重拍机制...");
+                var retrySuccess = await RetryManualCapture(packageInfo);
+                
+                if (retrySuccess)
+                {
+                    await MessageBox.ShowAsync(
+                        "重拍成功！",
+                        "成功",
+                        button: MessageBoxButton.OK,
+                        icon: MessageBoxIcon.Success);
+                }
+                else
+                {
+                    // 重拍失败
+                    await HandleManualPrintFailure(packageInfo);
+                    
+                    await MessageBox.ShowAsync(
+                        "德利捷采集失败（三次重拍均失败）",
+                        "失败",
+                        button: MessageBoxButton.OK,
+                        icon: MessageBoxIcon.Error);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "手动打印异常");
+            await MessageBox.ShowAsync(
+                $"手动打印异常：{ex.Message}",
+                "错误",
+                button: MessageBoxButton.OK,
+                icon: MessageBoxIcon.Error);
+        }
+    }
+    
+    /// <summary>
+    /// 处理MES数据（手动打印）
+    /// </summary>
+    private async Task<PackageInfo?> ProcessMesDataForManualPrint(string rawData)
+    {
+        try
+        {
+            // 解析数据：格式为 "挡位号,数量,设备ID,线别,侧边"
+            var dataItems = rawData.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            if (dataItems.Length < 5)
+            {
+                _logger.Warn($"数据项不足（需5项，实际{dataItems.Length}项）：{string.Join(",", dataItems)}");
+                return null;
+            }
+            
+            var deviceId = dataItems[2].Trim();
+            var line = dataItems[3].Trim();
+            var side = dataItems[4].Trim();
+            
+            if (!byte.TryParse(dataItems[0].Trim(), out var gearNumber) ||
+                !byte.TryParse(dataItems[1].Trim(), out var quantity))
+            {
+                _logger.Warn("第1/2项数据无法转换为byte类型");
+                return null;
+            }
+            
+            _logger.Info("开始上传MES数据！");
+            
+            // 调用MES打印接口
+            var packageInfo = new PackageInfo
+            {
+                BinNumber = gearNumber,
+                Barcode = deviceId,
+                Quantity = quantity,
+                PipelineName = line,
+                SideCode = side,
+                Timestamp = DateTime.Now
+            };
+            
+            var result = await _mesPrintService.SendPrintRequestAsync(packageInfo, CancellationToken.None);
+            
+            if (result.IsOk())
+            {
+                _logger.Info("手动打印:MES上传流程完成");
+            }
+            else
+            {
+                _logger.Error($"MES打印请求失败: {result.Message}");
+            }
+            
+            return packageInfo;
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "处理MES数据异常");
+            return null;
+        }
+    }
+    
+    /// <summary>
+    /// 处理手动打印成功
+    /// </summary>
+    private async Task HandleManualPrintSuccess(string scanResult, PackageInfo packageInfo)
+    {
+        try
+        {
+            // 写入成功标志
+            await _autoPlcService.WriteInt32Async("DB1001.1316", 1);
+            _logger.Info("德利捷拍照成功");
+            
+            // 写入条码结果
+            await _autoPlcService.WriteStringAsync("DB1001.1324", scanResult);
+            _logger.Info($"拍照成功发送PLC条码ID: {scanResult}");
+            
+            // 上传MES打印成功结果
+            await _mesPrintService.SendPrintSuccessAsync(packageInfo, CancellationToken.None);
+            _logger.Info("打印成功接口MES上传成功");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "处理手动打印成功异常");
+        }
+    }
+    
+    /// <summary>
+    /// 处理手动打印失败
+    /// </summary>
+    private async Task HandleManualPrintFailure(PackageInfo packageInfo)
+    {
+        try
+        {
+            // 写入失败标志
+            await _autoPlcService.WriteInt32Async("DB1001.1316", 2);
+            _logger.Warn("德利捷采集失败");
+            
+            // 上传MES打印失败结果
+            await _mesPrintService.SendPrintFailureAsync(packageInfo, CancellationToken.None);
+            _logger.Info("打印失败接口MES上传成功");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "处理手动打印失败异常");
+        }
+    }
+    
+    /// <summary>
+    /// 重拍机制（手动打印，最多3次）
+    /// </summary>
+    private async Task<bool> RetryManualCapture(PackageInfo packageInfo)
+    {
+        for (int attempt = 1; attempt <= 3; attempt++)
+        {
+            try
+            {
+                _logger.Info($"重拍准备：第{attempt}次，等待500ms...");
+                await Task.Delay(500);
+                
+                var result = await _scannerService.TriggerScanAsync(CancellationToken.None);
+                _logger.Info($"第{attempt}次重拍结果：{result}");
+                
+                if (!result.Contains("NG", StringComparison.OrdinalIgnoreCase))
+                {
+                    // 重拍成功
+                    await HandleManualPrintSuccess(result, packageInfo);
+                    _logger.Info($"第{attempt}次重拍成功！停止重拍");
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, $"重拍异常（第{attempt}次）");
+            }
+        }
+        
+        _logger.Warn("三次重拍均失败，结果仍为NG");
+        return false;
     }
     
     #endregion

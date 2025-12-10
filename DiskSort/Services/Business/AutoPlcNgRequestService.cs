@@ -81,7 +81,9 @@ public class AutoPlcNgRequestService : OpStationServiceBase
             _logger.Info("收到NG请求码 DB1001.792=1");
 
             // 读取数据字符串（DB1001.800）
-            var dataString = await _autoPlcService.ReadStringAsync("DB1001.800", ct);
+            // 西门子PLC STRING类型：前2字节是长度信息，后面是字符数据
+            // 数据格式："挡位号,数量,设备ID,线别,侧边" 约30字符，使用默认254长度
+            var dataString = await _autoPlcService.ReadStringAsync("DB1001.800", 254, ct);
             _logger.Info($"读取DB1001.800数据：{dataString}");
 
             // 清除标志位
