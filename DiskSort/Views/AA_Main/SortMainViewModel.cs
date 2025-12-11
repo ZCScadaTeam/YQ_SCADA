@@ -532,8 +532,8 @@ public partial class SortMainViewModel : ViewModelBase
             }
             
             // 直接调用AutoPlcMesPrintService的核心打印流程
-            // 这与自动打印使用完全相同的逻辑
-            await _autoPlcMesPrintService.ExecutePrintFlowAsync(plcDataString, CancellationToken.None);
+            // 传入isManualTrigger=true，跳过重复ID卡控
+            await _autoPlcMesPrintService.ExecutePrintFlowAsync(plcDataString, CancellationToken.None, isManualTrigger: true);
             
             await MessageBox.ShowAsync(
                 "手动打印流程已完成，请查看日志了解详情",

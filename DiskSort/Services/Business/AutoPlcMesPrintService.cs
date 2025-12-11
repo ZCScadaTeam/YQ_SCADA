@@ -158,12 +158,13 @@ public class AutoPlcMesPrintService : OpStationServiceBase
     /// </summary>
     /// <param name="plcDataString">PLC数据字符串</param>
     /// <param name="ct">取消令牌</param>
-    public async Task ExecutePrintFlowAsync(string plcDataString, CancellationToken ct = default)
+    /// <param name="isManualTrigger">是否为手动触发（手动触发时跳过重复ID卡控）</param>
+    public async Task ExecutePrintFlowAsync(string plcDataString, CancellationToken ct = default, bool isManualTrigger = false)
     {
         try
         {
-            // 解析并上传MES
-            var packageInfo = await ProcessMesData(plcDataString, ct);
+            // 解析并上传MES（传递手动触发标志）
+            var packageInfo = await ProcessMesData(plcDataString, ct, isManualTrigger);
 
             // 触发包裹处理完成事件
             if (packageInfo != null)
@@ -223,7 +224,10 @@ public class AutoPlcMesPrintService : OpStationServiceBase
     /// <summary>
     /// 处理MES数据（解析并上传）
     /// </summary>
-    private async Task<PackageInfo?> ProcessMesData(string rawData, CancellationToken ct)
+    /// <param name="rawData">原始数据</param>
+    /// <param name="ct">取消令牌</param>
+    /// <param name="isManualTrigger">是否为手动触发（手动触发时跳过重复ID卡控）</param>
+    private async Task<PackageInfo?> ProcessMesData(string rawData, CancellationToken ct, bool isManualTrigger = false)
     {
         try
         {
@@ -252,28 +256,35 @@ public class AutoPlcMesPrintService : OpStationServiceBase
                 return null;
             }
 
-            // 检查唯一标识是否重复
-            var uniqueId = $"{deviceId}{line}{side}";
-            bool isDuplicate = false;
-            
-            lock (_barcodeLock)
+            // 检查唯一标识是否重复（手动触发时跳过此检查）
+            if (!isManualTrigger)
             {
-                isDuplicate = _barcodeIdQueue.Contains(uniqueId);
-                if (!isDuplicate)
+                var uniqueId = $"{deviceId}{line}{side}";
+                bool isDuplicate = false;
+                
+                lock (_barcodeLock)
                 {
-                    if (_barcodeIdQueue.Count >= MAX_QUEUE_SIZE)
+                    isDuplicate = _barcodeIdQueue.Contains(uniqueId);
+                    if (!isDuplicate)
                     {
-                        _barcodeIdQueue.Dequeue();
+                        if (_barcodeIdQueue.Count >= MAX_QUEUE_SIZE)
+                        {
+                            _barcodeIdQueue.Dequeue();
+                        }
+                        _barcodeIdQueue.Enqueue(uniqueId);
+                        _logger.Info($"已添加最新唯一标识到队列: {uniqueId}");
                     }
-                    _barcodeIdQueue.Enqueue(uniqueId);
-                    _logger.Info($"已添加最新唯一标识到队列: {uniqueId}");
+                }
+
+                if (isDuplicate)
+                {
+                    _logger.Warn($"检测到唯一标识重复: {uniqueId}，跳过MES上传");
+                    return null;
                 }
             }
-
-            if (isDuplicate)
+            else
             {
-                _logger.Warn($"检测到唯一标识重复: {uniqueId}，跳过MES上传");
-                return null;
+                _logger.Info("手动触发模式，跳过重复ID卡控检查");
             }
 
             // 调用MES打印接口

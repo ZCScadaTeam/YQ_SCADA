@@ -33,18 +33,41 @@
         </StackPanel>
 
         <!-- 日志显示区 -->
-        <ScrollViewer x:Name="LogScrollViewer" Grid.Row="1" VerticalScrollBarVisibility="Visible" Margin="8">
-            <ItemsControl ItemsSource="{Binding LogItems}">
-                <ItemsControl.ItemTemplate>
+        <Grid Grid.Row="1">
+            <!-- 加载指示器 -->
+            <Border Background="#80000000" IsVisible="{Binding IsLoading}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="正在加载日志..." FontSize="16" Foreground="White" HorizontalAlignment="Center"/>
+                    <TextBlock Text="请稍候..." FontSize="12" Foreground="White" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+            
+            <!-- 使用ListBox（Avalonia默认启用虚拟化） -->
+            <ListBox x:Name="LogListBox" 
+                     ItemsSource="{Binding LogItems}"
+                     Margin="8"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     SelectionMode="Single">
+                <ListBox.ItemTemplate>
                     <DataTemplate DataType="vm:LogItem">
-                        <Border Margin="2" Padding="4">
+                        <Border Margin="2" Padding="4" Background="Transparent">
                             <TextBlock Text="{Binding FormattedMessage}"
                                        Foreground="{Binding LevelColor}"
                                        TextWrapping="Wrap"/>
                         </Border>
                     </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+                </ListBox.ItemTemplate>
+                <ListBox.Styles>
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="Margin" Value="0"/>
+                    </Style>
+                    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                        <Setter Property="Background" Value="Transparent"/>
+                    </Style>
+                </ListBox.Styles>
+            </ListBox>
+        </Grid>
     </Grid>
 </UserControl>

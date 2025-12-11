@@ -50,9 +50,17 @@ public partial class LogViewModel:ViewModelBase
         }
     }
     
+    private bool _isLoading = false;
+    public bool IsLoading
+    {
+        get => _isLoading;
+        set => SetProperty(ref _isLoading, value);
+    }
+    
     // 防抖定时器
     private DispatcherTimer? _filterDebounceTimer;
     private bool _isUpdating = false;
+    private bool _isInitialized = false;
     
     [RelayCommand]
     public void Clear()
@@ -121,41 +129,62 @@ public partial class LogViewModel:ViewModelBase
     }
     
     /// <summary>
-    /// 执行过滤更新（优化版）
+    /// 执行过滤更新（优化版 - 分批加载）
     /// </summary>
     private void DoUpdateFilteredItems()
     {
         if (_isUpdating) return;
         _isUpdating = true;
         
+        IsLoading = true;
+        
         // 在后台线程准备数据
-        Task.Run(() =>
+        Task.Run(async () =>
         {
-            List<LogItem> itemsToShow;
-            lock (_logItems)
+            try
             {
-                // 创建副本避免锁定时间过长
-                itemsToShow = _logItems.Where(ShouldInclude).ToList();
-            }
-            
-            // 在UI线程更新集合（批量操作）
-            Dispatcher.UIThread.InvokeAsync(() =>
-            {
-                try
+                List<LogItem> itemsToShow;
+                lock (_logItems)
+                {
+                    // 创建副本避免锁定时间过长
+                    itemsToShow = _logItems.Where(ShouldInclude).ToList();
+                }
+                
+                // 先清空UI
+                await Dispatcher.UIThread.InvokeAsync(() =>
                 {
                     _filteredItems.Clear();
+                }, DispatcherPriority.Background);
+                
+                // 分批添加到UI（每批50条）
+                const int batchSize = 50;
+                for (int i = 0; i < itemsToShow.Count; i += batchSize)
+                {
+                    var batch = itemsToShow.Skip(i).Take(batchSize).ToList();
                     
-                    // 批量添加
-                    foreach (var item in itemsToShow)
+                    await Dispatcher.UIThread.InvokeAsync(() =>
                     {
-                        _filteredItems.Add(item);
+                        foreach (var item in batch)
+                        {
+                            _filteredItems.Add(item);
+                        }
+                    }, DispatcherPriority.Background);
+                    
+                    // 每批之间稍微延迟
+                    if (i + batchSize < itemsToShow.Count)
+                    {
+                        await Task.Delay(10);
                     }
                 }
-                finally
+            }
+            finally
+            {
+                await Dispatcher.UIThread.InvokeAsync(() =>
                 {
+                    IsLoading = false;
                     _isUpdating = false;
-                }
-            }, DispatcherPriority.Background);
+                }, DispatcherPriority.Background);
+            }
         });
     }
     
@@ -171,5 +200,59 @@ public partial class LogViewModel:ViewModelBase
     public LogViewModel()
     {
         ViewModelTarget.LogViewModelInstance = this;
+    }
+    
+    /// <summary>
+    /// 界面激活时调用 - 延迟加载日志
+    /// </summary>
+    public async Task InitializeAsync()
+    {
+        if (_isInitialized) return;
+        _isInitialized = true;
+        
+        IsLoading = true;
+        
+        try
+        {
+            // 在后台线程准备数据
+            await Task.Run(() =>
+            {
+                List<LogItem> itemsToShow;
+                lock (_logItems)
+                {
+                    itemsToShow = _logItems.Where(ShouldInclude).ToList();
+                }
+                
+                // 分批加载到UI（每批50条，避免一次性渲染太多）
+                const int batchSize = 50;
+                for (int i = 0; i < itemsToShow.Count; i += batchSize)
+                {
+                    var batch = itemsToShow.Skip(i).Take(batchSize).ToList();
+                    
+                    Dispatcher.UIThread.InvokeAsync(() =>
+                    {
+                        foreach (var item in batch)
+                        {
+                            _filteredItems.Add(item);
+                        }
+                    }, DispatcherPriority.Background).Wait();
+                    
+                    // 每批之间稍微延迟，让UI有时间响应
+                    Thread.Sleep(10);
+                }
+            });
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+    
+    /// <summary>
+    /// 重置初始化状态（用于重新加载）
+    /// </summary>
+    public void ResetInitialization()
+    {
+        _isInitialized = false;
     }
 }

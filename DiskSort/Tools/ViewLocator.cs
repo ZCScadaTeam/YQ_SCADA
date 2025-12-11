@@ -43,13 +43,13 @@ public class ViewLocator : IDataTemplate
 		if (type is { })
 		{
 			var instance = Activator.CreateInstance(type);
-			if (instance is { })
+			if (instance is Control instanceControl)
 			{
-				return (Control)instance;
+				return instanceControl;
 			}
 			else
 			{
-				return new TextBlock { Text = "Create Instance Failed: " + type.FullName };
+				return new TextBlock { Text = "Create Instance Failed (Not a Control): " + type.FullName };
 			}
 		}
 		else
@@ -60,6 +60,12 @@ public class ViewLocator : IDataTemplate
 
 	public bool Match(object? data)
 	{
+		// 排除LogItem等数据模型类型，只处理ViewModel
+		if (data?.GetType().Name == "LogItem")
+		{
+			return false;
+		}
+		
 		return data is ObservableObject || data is IDockable;
 	}
 }
