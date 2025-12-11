@@ -32,7 +32,7 @@ public partial class SplashWindowViewModel : ViewModelBase, IDialogContext
 		else
 		{
 			while (App.Core.ServiceStatus.IsRunning == false)
-				Thread.Sleep(100);
+				Thread.Sleep(50);
 			RequestClose?.Invoke(this, true);
 			return false;
 		}

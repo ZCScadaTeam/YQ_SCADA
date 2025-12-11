@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Models;
 using INET.Tools;
 using System.Collections.ObjectModel;
+using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Services.Business;
 using DiskSortMachine.APP.Services.Communication;
 using ZC.IOC;
@@ -17,6 +18,7 @@ public partial class ScannerViewModel : ViewModelBase
     private readonly AppLogger _logger;
     private readonly AutoPlcMesPrintService _autoPlcMesPrint;
     private readonly ScannerService _scannerService;
+    private readonly StatisticsService _statisticsService;
 
     // 累计索引计数器（不会在清除记录时重置）
     private int _scanRecordIndex = 0;
@@ -65,15 +67,18 @@ public partial class ScannerViewModel : ViewModelBase
     public ScannerViewModel(
         [Inject(Name = "@Scanner")] AppLogger logger,
         AutoPlcMesPrintService autoPlcMesPrint,
-        ScannerService scannerService)
+        ScannerService scannerService,
+        StatisticsService statisticsService)
     {
         _logger = logger;
         _autoPlcMesPrint = autoPlcMesPrint;
         _scannerService = scannerService;
+        _statisticsService = statisticsService;
 
         try
         {
             _logger.Info($"ScannerViewModel构造函数开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            LoadPersistedData();
             SubscribeEvents();
             Initialize();
             _logger.Info("ScannerViewModel构造函数完成");
@@ -88,6 +93,20 @@ public partial class ScannerViewModel : ViewModelBase
     private void Initialize()
     {
         AddLog("扫码枪界面初始化完成", LogLevel.Info);
+    }
+
+    /// <summary>
+    /// 加载持久化数据
+    /// </summary>
+    private void LoadPersistedData()
+    {
+        var stats = _statisticsService.GetScannerStats();
+        TodayScanCount = stats.TodayScanCount;
+        TodaySuccessCount = stats.TodaySuccessCount;
+        TodayFailCount = stats.TodayFailCount;
+        _scanRecordIndex = stats.ScanRecordIndex;
+
+        _logger.Info($"加载扫码枪统计数据：扫码={TodayScanCount}, 成功={TodaySuccessCount}, 失败={TodayFailCount}, 索引={_scanRecordIndex}");
     }
 
     private void SubscribeEvents()
@@ -145,6 +164,15 @@ public partial class ScannerViewModel : ViewModelBase
                 TodayFailCount++;
                 LastScanData = "扫码失败";
             }
+
+            // 更新持久化数据
+            _statisticsService.UpdateScannerStats(stats =>
+            {
+                stats.TodayScanCount = TodayScanCount;
+                stats.TodaySuccessCount = TodaySuccessCount;
+                stats.TodayFailCount = TodayFailCount;
+                stats.ScanRecordIndex = _scanRecordIndex;
+            });
         });
 
         if (result.Success)
@@ -186,6 +214,16 @@ public partial class ScannerViewModel : ViewModelBase
         TodaySuccessCount = 0;
         TodayFailCount = 0;
         _scanRecordIndex = 0; // 重置统计时才重置索引
+
+        // 更新持久化数据
+        _statisticsService.UpdateScannerStats(stats =>
+        {
+            stats.TodayScanCount = 0;
+            stats.TodaySuccessCount = 0;
+            stats.TodayFailCount = 0;
+            stats.ScanRecordIndex = 0;
+        });
+
         AddLog("重置统计数据", LogLevel.Info);
     }
 

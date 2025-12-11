@@ -15,6 +15,11 @@ public class AutoPlcNgRequestService : OpStationServiceBase
     private readonly AutoPlcService _autoPlcService;
     private readonly RfidService _rfidService;
 
+    /// <summary>
+    /// NG写入处理事件
+    /// </summary>
+    public event EventHandler<NgWriteEventArgs>? NgWriteProcessed;
+
     public AutoPlcNgRequestService(
         [Inject(Name = "@AutoPlcNgRequest")] AppLogger logger,
         AutoPlcService autoPlcService,
@@ -171,6 +176,17 @@ public class AutoPlcNgRequestService : OpStationServiceBase
                 _logger.Error("MES数据写入FID设备失败");
             }
 
+            // 触发事件通知UI
+            NgWriteProcessed?.Invoke(this, new NgWriteEventArgs
+            {
+                GearNumber = gearNumber,
+                Quantity = quantity,
+                DeviceId = deviceId,
+                LineCode = lineCode,
+                Success = success,
+                Message = success ? "FID写入成功" : "FID写入失败"
+            });
+
             return success;
         }
         catch (Exception ex)
@@ -179,4 +195,18 @@ public class AutoPlcNgRequestService : OpStationServiceBase
             return false;
         }
     }
+}
+
+
+/// <summary>
+/// NG写入事件参数
+/// </summary>
+public class NgWriteEventArgs : EventArgs
+{
+    public byte GearNumber { get; set; }
+    public byte Quantity { get; set; }
+    public string DeviceId { get; set; } = string.Empty;
+    public string LineCode { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string? Message { get; set; }
 }

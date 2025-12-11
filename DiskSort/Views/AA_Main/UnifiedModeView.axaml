@@ -43,15 +43,19 @@
 		<TabItem Header="分流线数据">
 			<aaMain:FlowLineView DataContext="{Binding FlowLineViewModel}" />
 		</TabItem>
-		<TabItem Header="收包机">
+		<TabItem Header="收包机数据">
 			<aaMain:PackageMachineView DataContext="{Binding PackageMachineViewModel}" />
 		</TabItem>
-		<TabItem Header="扫码枪">
+		<TabItem Header="扫码数据">
 			<aaMain:ScannerView DataContext="{Binding ScannerViewModel}" />
+		</TabItem>
+		<TabItem Header="NG RFID写入记录">
+			<aaMain:NgRfidView DataContext="{Binding NgRfidViewModel}" />
 		</TabItem>
 		<TabItem Header="RFID测试">
 			<aaMain:RfidTestView DataContext="{Binding RfidTestViewModel}" />
 		</TabItem>
+		
 	</TabControl>
 </UserControl>
 

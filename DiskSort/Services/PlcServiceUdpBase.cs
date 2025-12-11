@@ -94,12 +94,7 @@ public abstract partial class PlcServiceUdpBase : MainTaskService
 	}
 }
 
-// 保留PlcUdpClient用于向后兼容，但标记为过时
-[Obsolete("请使用IPlcClient和PlcClientFactory代替")]
-public class PlcUdpClient : OmronFinsUdp
-{
-	public Socket Socket => CoreSocket;
-}
+
 
 [ObservableObject]
 public abstract partial class PlcServiceTcpBase : MainTaskService
@@ -200,16 +195,4 @@ public abstract partial class PlcServiceTcpBase : MainTaskService
 
 		int a = 0;
 	}
-}
-
-// 保留PlcTcpClient用于向后兼容，但标记为过时
-[Obsolete("请使用IPlcClient和PlcClientFactory代替")]
-public class PlcTcpClient : ModbusTcpNet
-{
-	public bool IsConnected => Socket!=null && Socket.Connected;
-	public PlcTcpClient( ) : base()
-	{
-	}
-
-	public Socket Socket => CoreSocket;
 }

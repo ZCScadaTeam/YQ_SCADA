@@ -133,11 +133,12 @@ AddView<LogCtrl, LogViewModel>();
 AddView<UserLogCtrl, UserLogViewModel>();
 //AddView<MesModeView, MesModeViewModel>();
 
-// 新增：四个Tab的View注册（必须在UnifiedModeViewModel之前注册）
+// 新增：五个Tab的View注册（必须在UnifiedModeViewModel之前注册）
 AddView<FlowLineView, FlowLineViewModel>();
 AddView<PackageMachineView, PackageMachineViewModel>();
 AddView<ScannerView, ScannerViewModel>();
 AddView<RfidTestView, RfidTestViewModel>();
+AddView<NgRfidView, NgRfidViewModel>();
 
 // 统一模式视图注册
 AddView<UnifiedModeView, UnifiedModeViewModel>();
@@ -206,6 +207,7 @@ app.IOC.AddSingleton<DiskSortMachine.APP.Serives.MES.MesInterceptionService>();
 
 // ========== 业务服务注册 ==========
 app.IOC.AddSingleton<GearMappingService>();
+app.IOC.AddSingleton<StatisticsService>(); // 统计数据持久化服务
 
 // PLC心跳服务
 app.IOC.AddSingleton<PlcHeartbeatService>();
@@ -243,8 +245,19 @@ AppDomain.CurrentDomain.UnhandledException += (s, e) =>
 
 AppDomain.CurrentDomain.ProcessExit += (sender, args) =>
 {
+	logger.Debug("程序退出....");
 	
-	logger.Debug("程序退出....");			
+	// 保存统计数据
+	try
+	{
+		var statisticsService = app.IOC.Get<StatisticsService>();
+		statisticsService?.Stop();
+		logger.Info("统计数据已保存");
+	}
+	catch (Exception ex)
+	{
+		logger.Error(ex, "保存统计数据失败");
+	}
 };
 App.Create(args);
 return;

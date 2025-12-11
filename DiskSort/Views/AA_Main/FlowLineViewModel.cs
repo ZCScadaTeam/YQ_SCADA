@@ -5,6 +5,7 @@ using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
 using INET.Tools;
 using System.Collections.ObjectModel;
+using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Services.Business;
 using DiskSortMachine.APP.Services.Communication;
 using ZC.IOC;
@@ -20,6 +21,7 @@ public partial class FlowLineViewModel : ViewModelBase
     private readonly FlowControlService _flowControl;
     private readonly Station3Service _station3;
     private readonly WePlcService _wePlcService;
+    private readonly StatisticsService _statisticsService;
 
     // 累计索引计数器（不会在清除记录时重置）
     private int _flowRecordIndex = 0;
@@ -66,16 +68,19 @@ public partial class FlowLineViewModel : ViewModelBase
         [Inject(Name = "@FlowLine")] AppLogger logger,
         FlowControlService flowControl,
         Station3Service station3,
-        WePlcService wePlcService)
+        WePlcService wePlcService,
+        StatisticsService statisticsService)
     {
         _logger = logger;
         _flowControl = flowControl;
         _station3 = station3;
         _wePlcService = wePlcService;
+        _statisticsService = statisticsService;
 
         try
         {
             _logger.Info($"FlowLineViewModel构造函数开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            LoadPersistedData();
             SubscribeEvents();
             Initialize();
             _logger.Info("FlowLineViewModel构造函数完成");
@@ -90,6 +95,21 @@ public partial class FlowLineViewModel : ViewModelBase
     private void Initialize()
     {
         AddLog("分流线数据界面初始化完成", LogLevel.Info);
+    }
+
+    /// <summary>
+    /// 加载持久化数据
+    /// </summary>
+    private void LoadPersistedData()
+    {
+        var stats = _statisticsService.GetFlowLineStats();
+        TodayFlowCount = stats.TodayTotalCount;
+        Station1Count = stats.TodayLeftCount;
+        Station2Count = stats.TodayRightCount;
+        Station3Count = stats.TodayStraightCount;
+        _flowRecordIndex = stats.FlowRecordIndex;
+
+        _logger.Info($"加载分流线统计数据：总数={TodayFlowCount}, 工位1={Station1Count}, 工位2={Station2Count}, 工位3={Station3Count}, 索引={_flowRecordIndex}");
     }
 
     private void SubscribeEvents()
@@ -166,6 +186,16 @@ public partial class FlowLineViewModel : ViewModelBase
                 Station1Count++;
             else if (e.Station == WorkStationType.Station2)
                 Station2Count++;
+
+            // 更新持久化数据
+            _statisticsService.UpdateFlowLineStats(stats =>
+            {
+                stats.TodayTotalCount = TodayFlowCount;
+                stats.TodayLeftCount = Station1Count;
+                stats.TodayRightCount = Station2Count;
+                stats.TodayStraightCount = Station3Count;
+                stats.FlowRecordIndex = _flowRecordIndex;
+            });
         });
 
         AddLog($"{e.Station}分流: {e.Direction}, Bin: {e.GearNumber}", LogLevel.Info);
@@ -188,6 +218,16 @@ public partial class FlowLineViewModel : ViewModelBase
         {
             TodayFlowCount++;
             Station3Count++;
+
+            // 更新持久化数据
+            _statisticsService.UpdateFlowLineStats(stats =>
+            {
+                stats.TodayTotalCount = TodayFlowCount;
+                stats.TodayLeftCount = Station1Count;
+                stats.TodayRightCount = Station2Count;
+                stats.TodayStraightCount = Station3Count;
+                stats.FlowRecordIndex = _flowRecordIndex;
+            });
         });
 
         var signal = e.ControlSignal == 1 ? "直流" : "侧流";
@@ -226,6 +266,17 @@ public partial class FlowLineViewModel : ViewModelBase
         Station2Count = 0;
         Station3Count = 0;
         _flowRecordIndex = 0; // 重置统计时才重置索引
+
+        // 更新持久化数据
+        _statisticsService.UpdateFlowLineStats(stats =>
+        {
+            stats.TodayTotalCount = 0;
+            stats.TodayLeftCount = 0;
+            stats.TodayRightCount = 0;
+            stats.TodayStraightCount = 0;
+            stats.FlowRecordIndex = 0;
+        });
+
         AddLog("重置统计数据", LogLevel.Info);
     }
 

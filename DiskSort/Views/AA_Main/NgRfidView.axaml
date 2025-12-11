@@ -1,0 +1,175 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
+             x:DataType="aaMain:NgRfidViewModel"
+             x:Class="DiskSortMachine.APP.Views.AA_Main.NgRfidView">
+	<UserControl.Resources>
+		<SolidColorBrush x:Key="Brush.Surface" Color="#F4F6F8" />
+		<SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF" />
+		<SolidColorBrush x:Key="Brush.Primary" Color="#1976D2" />
+		<SolidColorBrush x:Key="Brush.Success" Color="#4CAF50" />
+		<SolidColorBrush x:Key="Brush.Warning" Color="#FF9800" />
+		<SolidColorBrush x:Key="Brush.Error" Color="#F44336" />
+		<SolidColorBrush x:Key="Brush.Border" Color="#DFE3E8" />
+		<SolidColorBrush x:Key="Brush.Text" Color="#263238" />
+		<SolidColorBrush x:Key="Brush.TextSecondary" Color="#637381" />
+	</UserControl.Resources>
+
+	<Grid Background="{StaticResource Brush.Surface}" Margin="16">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+
+		<!-- 标题栏 -->
+		<Border Grid.Row="0" Background="{StaticResource Brush.Card}" 
+		        CornerRadius="8" Padding="20,16" Margin="0,0,0,16"
+		        BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+
+				<StackPanel Grid.Column="0">
+					<TextBlock Text="NG RFID写入记录" FontSize="20" FontWeight="Bold" 
+					           Foreground="{StaticResource Brush.Text}" />
+					<TextBlock Text="监控NG产品的RFID写入操作" FontSize="13" 
+					           Foreground="{StaticResource Brush.TextSecondary}" Margin="0,4,0,0" />
+				</StackPanel>
+
+				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+					<StackPanel>
+						<TextBlock Text="AutoPLC状态" FontSize="12" 
+						           Foreground="{StaticResource Brush.TextSecondary}" />
+						<TextBlock Text="{Binding AutoPlcStatus}" FontSize="14" FontWeight="SemiBold"
+						           Foreground="{StaticResource Brush.Success}" Margin="0,2,0,0" />
+					</StackPanel>
+					<StackPanel>
+						<TextBlock Text="RFID2状态" FontSize="12" 
+						           Foreground="{StaticResource Brush.TextSecondary}" />
+						<TextBlock Text="{Binding Rfid2Status}" FontSize="14" FontWeight="SemiBold"
+						           Foreground="{StaticResource Brush.Success}" Margin="0,2,0,0" />
+					</StackPanel>
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!-- 统计卡片 -->
+		<Grid Grid.Row="1" ColumnDefinitions="*,16,*,16,*,16,*,16,*" Margin="0,0,0,16">
+			<!-- 今日NG总数 -->
+			<Border Grid.Column="0" Background="{StaticResource Brush.Card}" 
+			        CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+				<StackPanel>
+					<TextBlock Text="今日NG总数" FontSize="12" 
+					           Foreground="{StaticResource Brush.TextSecondary}" />
+					<TextBlock Text="{Binding TodayNgCount}" FontSize="28" FontWeight="Bold"
+					           Foreground="{StaticResource Brush.Primary}" Margin="0,4,0,0" />
+				</StackPanel>
+			</Border>
+
+			<!-- 写入成功 -->
+			<Border Grid.Column="2" Background="{StaticResource Brush.Card}" 
+			        CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+				<StackPanel>
+					<TextBlock Text="写入成功" FontSize="12" 
+					           Foreground="{StaticResource Brush.TextSecondary}" />
+					<TextBlock Text="{Binding TodaySuccessCount}" FontSize="28" FontWeight="Bold"
+					           Foreground="{StaticResource Brush.Success}" Margin="0,4,0,0" />
+				</StackPanel>
+			</Border>
+
+			<!-- 写入失败 -->
+			<Border Grid.Column="4" Background="{StaticResource Brush.Card}" 
+			        CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+				<StackPanel>
+					<TextBlock Text="写入失败" FontSize="12" 
+					           Foreground="{StaticResource Brush.TextSecondary}" />
+					<TextBlock Text="{Binding TodayFailCount}" FontSize="28" FontWeight="Bold"
+					           Foreground="{StaticResource Brush.Error}" Margin="0,4,0,0" />
+				</StackPanel>
+			</Border>
+
+			<!-- 当前档位号 -->
+			<Border Grid.Column="6" Background="{StaticResource Brush.Card}" 
+			        CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+				<StackPanel>
+					<TextBlock Text="当前档位号" FontSize="12" 
+					           Foreground="{StaticResource Brush.TextSecondary}" />
+					<TextBlock Text="{Binding CurrentGearNumber}" FontSize="28" FontWeight="Bold"
+					           Foreground="{StaticResource Brush.Text}" Margin="0,4,0,0" />
+				</StackPanel>
+			</Border>
+
+			<!-- 当前设备ID -->
+			<Border Grid.Column="8" Background="{StaticResource Brush.Card}" 
+			        CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+				<StackPanel>
+					<TextBlock Text="当前设备ID" FontSize="12" 
+					           Foreground="{StaticResource Brush.TextSecondary}" />
+					<TextBlock Text="{Binding CurrentDeviceId}" FontSize="16" FontWeight="Bold"
+					           Foreground="{StaticResource Brush.Text}" Margin="0,4,0,0" />
+				</StackPanel>
+			</Border>
+		</Grid>
+
+		<!-- 主内容区 -->
+		<TabControl Grid.Row="2">
+			<TabItem Header="NG写入记录">
+				<Grid>
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="*" />
+					</Grid.RowDefinitions>
+
+					<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="8">
+						<Button Content="清除记录" Command="{Binding ClearNgRecordsCommand}" Padding="12,6" />
+						<Button Content="重置统计" Command="{Binding ResetStatisticsCommand}" Padding="12,6" />
+					</StackPanel>
+
+					<DataGrid Grid.Row="1" ItemsSource="{Binding NgRecords}" 
+					          IsReadOnly="True" AutoGenerateColumns="False"
+					          GridLinesVisibility="Horizontal" Margin="8">
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="60" />
+							<DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Width="80" />
+							<DataGridTextColumn Header="档位号" Binding="{Binding GearNumber}" Width="80" />
+							<DataGridTextColumn Header="数量" Binding="{Binding Quantity}" Width="60" />
+							<DataGridTextColumn Header="设备ID" Binding="{Binding DeviceId}" Width="120" />
+							<DataGridTextColumn Header="线别" Binding="{Binding LineCode}" Width="80" />
+							<DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="80" />
+							<DataGridTextColumn Header="消息" Binding="{Binding Message}" Width="*" />
+						</DataGrid.Columns>
+					</DataGrid>
+				</Grid>
+			</TabItem>
+
+			<TabItem Header="日志">
+				<Grid>
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="*" />
+					</Grid.RowDefinitions>
+
+					<Button Grid.Row="0" Content="清除日志" 
+					        Command="{Binding ClearLogsCommand}"
+					        HorizontalAlignment="Right" Margin="8" Padding="12,6" />
+
+					<DataGrid Grid.Row="1" ItemsSource="{Binding LogRecords}" 
+					          IsReadOnly="True" AutoGenerateColumns="False"
+					          GridLinesVisibility="Horizontal" Margin="8,0,8,8">
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss.fff}'}" Width="100" />
+							<DataGridTextColumn Header="级别" Binding="{Binding Level}" Width="80" />
+							<DataGridTextColumn Header="消息" Binding="{Binding Message}" Width="*" />
+						</DataGrid.Columns>
+					</DataGrid>
+				</Grid>
+			</TabItem>
+		</TabControl>
+	</Grid>
+</UserControl>

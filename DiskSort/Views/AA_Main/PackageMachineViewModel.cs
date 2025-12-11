@@ -4,6 +4,7 @@ using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Serives.MES;
 using INET.Tools;
 using System.Collections.ObjectModel;
+using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Services.Business;
 using DiskSortMachine.APP.Services.Communication;
 using DiskSortMachine.APP.Services.MES;
@@ -21,6 +22,7 @@ public partial class PackageMachineViewModel : ViewModelBase
     private readonly AutoPlcService _autoPlcService;
     private readonly MesPrintService _mesPrint;
     private readonly MesInterceptionService _mesInterception;
+    private readonly StatisticsService _statisticsService;
 
     // 累计索引计数器（不会在清除记录时重置）
     private int _mesRecordIndex = 0;
@@ -74,17 +76,20 @@ public partial class PackageMachineViewModel : ViewModelBase
         AutoPlcMesPrintService autoPlcMesPrint,
         AutoPlcService autoPlcService,
         MesPrintService mesPrint,
-        MesInterceptionService mesInterception)
+        MesInterceptionService mesInterception,
+        StatisticsService statisticsService)
     {
         _logger = logger;
         _autoPlcMesPrint = autoPlcMesPrint;
         _autoPlcService = autoPlcService;
         _mesPrint = mesPrint;
         _mesInterception = mesInterception;
+        _statisticsService = statisticsService;
 
         try
         {
             _logger.Info($"PackageMachineViewModel构造函数开始，线程ID: {Thread.CurrentThread.ManagedThreadId}");
+            LoadPersistedData();
             SubscribeEvents();
             Initialize();
             _logger.Info("PackageMachineViewModel构造函数完成");
@@ -99,6 +104,20 @@ public partial class PackageMachineViewModel : ViewModelBase
     private void Initialize()
     {
         AddLog("收包机界面初始化完成", LogLevel.Info);
+    }
+
+    /// <summary>
+    /// 加载持久化数据
+    /// </summary>
+    private void LoadPersistedData()
+    {
+        var stats = _statisticsService.GetPackageMachineStats();
+        TodayProcessedCount = stats.TodayProcessedCount;
+        TodaySuccessCount = stats.TodaySuccessCount;
+        TodayFailCount = stats.TodayFailCount;
+        _mesRecordIndex = stats.MesRecordIndex;
+
+        _logger.Info($"加载收包机统计数据：处理={TodayProcessedCount}, 成功={TodaySuccessCount}, 失败={TodayFailCount}, 索引={_mesRecordIndex}");
     }
 
     private void SubscribeEvents()
@@ -165,9 +184,16 @@ public partial class PackageMachineViewModel : ViewModelBase
             CurrentPackageBarcode = package.Barcode;
             CurrentPackageBin = package.BinNumber.ToString();
             CurrentPackageQuantity = package.Quantity.ToString();
+
+            // 更新持久化数据
+            _statisticsService.UpdatePackageMachineStats(stats =>
+            {
+                stats.TodayProcessedCount = TodayProcessedCount;
+                stats.MesRecordIndex = _mesRecordIndex;
+            });
         });
 
-        AddLog($"包裹处理: {package.Barcode}, Bin: {package.BinNumber}", LogLevel.Info);
+        AddLog($"包裹处理: {package.Barcode}, Bin: {package.BinNumber}, 线别: {package.PipelineName}, 侧边: {package.SideCode}", LogLevel.Info);
 
         AddMesRecord(new MesRecord
         {
@@ -175,6 +201,8 @@ public partial class PackageMachineViewModel : ViewModelBase
             Barcode = package.Barcode,
             BinNumber = package.BinNumber.ToString(),
             Quantity = package.Quantity,
+            PipelineName = package.PipelineName ?? string.Empty,  // 填充线别
+            SideCode = package.SideCode ?? string.Empty,          // 填充侧边
             Status = "已上传",
             Message = "MES上传成功"
         });
@@ -201,6 +229,16 @@ public partial class PackageMachineViewModel : ViewModelBase
         TodaySuccessCount = 0;
         TodayFailCount = 0;
         _mesRecordIndex = 0; // 重置统计时才重置索引
+
+        // 更新持久化数据
+        _statisticsService.UpdatePackageMachineStats(stats =>
+        {
+            stats.TodayProcessedCount = 0;
+            stats.TodaySuccessCount = 0;
+            stats.TodayFailCount = 0;
+            stats.MesRecordIndex = 0;
+        });
+
         AddLog("重置统计数据", LogLevel.Info);
     }
 
