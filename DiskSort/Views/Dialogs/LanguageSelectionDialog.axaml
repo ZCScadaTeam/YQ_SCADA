@@ -1,0 +1,150 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:dialog="clr-namespace:DiskSortMachine.APP.Views.Dialogs"
+        xmlns:converter="clr-namespace:DiskSortMachine.APP.Converter"
+        xmlns:iconPacks="clr-namespace:IconPacks.Avalonia.Material;assembly=IconPacks.Avalonia.Material"
+        xmlns:loc="clr-namespace:DiskSortMachine.APP.Extensions"
+        mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="450"
+        Width="400" Height="450"
+        Background="White"
+        WindowStartupLocation="CenterOwner"
+        x:Class="DiskSortMachine.APP.Views.Dialogs.LanguageSelectionDialog"
+        x:DataType="dialog:LanguageSelectionDialogViewModel"
+        CanResize="False"
+        Effect="{DynamicResource DialogShadow}"
+        SystemDecorations="None"
+        CornerRadius="8"
+        Title="{loc:Localize Key=Language.Title}">
+    
+    <Window.DataContext>
+        <dialog:LanguageSelectionDialogViewModel />
+    </Window.DataContext>
+    
+    <Window.Resources>
+        <DropShadowEffect x:Key="DialogShadow"
+                          Color="#000"
+                          Opacity="0.15"
+                          BlurRadius="10"/>
+        
+        <!-- Converters -->
+        <converter:SelectedBackgroundConverter x:Key="SelectedBackgroundConverter" />
+        <converter:SelectedIndicatorConverter x:Key="SelectedIndicatorConverter" />
+    </Window.Resources>
+    
+    <Border Background="#FFF"
+            CornerRadius="12"
+            Padding="20"
+            Effect="{DynamicResource DialogShadow}"
+            Width="380">
+        
+        <StackPanel Spacing="18">
+            <!-- 顶部图标与标题 -->
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <iconPacks:PackIconMaterial Kind="Translate"
+                                            Width="28"
+                                            Height="28"
+                                            Foreground="#0078D4" />
+                
+                <TextBlock Text="{loc:Localize Key=Language.Switch}" 
+                           FontWeight="SemiBold"
+                           FontSize="18" 
+                           Foreground="#333" />
+            </StackPanel>
+            
+            <!-- 提示文本 -->
+            <TextBlock Text="{loc:Localize Key=Language.Title}" 
+                       FontSize="14"
+                       Foreground="#666" 
+                       TextWrapping="Wrap" />
+            
+            <!-- 语言选项列表 -->
+            <ListBox ItemsSource="{Binding Languages}"
+                     SelectedItem="{Binding SelectedLanguage}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Padding="0"
+                     Margin="0,10,0,0">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedBackgroundConverter}}"
+                                CornerRadius="8"
+                                Padding="15,12"
+                                Margin="0,4">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <!-- 选中指示器 -->
+                                <Border Width="24" Height="24" 
+                                        CornerRadius="12"
+                                        Background="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedIndicatorConverter}}"
+                                        BorderBrush="#0078D4"
+                                        BorderThickness="2">
+                                    <iconPacks:PackIconMaterial Kind="Check"
+                                                                Width="16"
+                                                                Height="16"
+                                                                Foreground="White"
+                                                                IsVisible="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                                </Border>
+                                
+                                <!-- 语言图标 -->
+                                <iconPacks:PackIconMaterial Kind="Earth"
+                                                            Width="24"
+                                                            Height="24"
+                                                            Foreground="#0078D4" />
+                                
+                                <!-- 语言信息 -->
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding DisplayName}" 
+                                               FontSize="16"
+                                               FontWeight="SemiBold"
+                                               Foreground="#333" />
+                                    <TextBlock Text="{Binding NativeName}" 
+                                               FontSize="13"
+                                               Foreground="#666" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+                
+                <ListBox.Styles>
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0" />
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                </ListBox.Styles>
+            </ListBox>
+            
+            <!-- 按钮区域 -->
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="10" 
+                        Margin="0,10,0,0">
+                <Button Content="{loc:Localize Key=Common.Cancel}"
+                        Command="{Binding CancelCommand}"
+                        Background="#E0E0E0"
+                        Foreground="#333"
+                        Width="100"
+                        Height="36"
+                        CornerRadius="6"
+                        FontSize="14" />
+                
+                <Button Content="{loc:Localize Key=Common.Confirm}"
+                        Command="{Binding ConfirmCommand}"
+                        Background="#0078D4"
+                        Foreground="White"
+                        Width="100"
+                        Height="36"
+                        CornerRadius="6"
+                        FontSize="14" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

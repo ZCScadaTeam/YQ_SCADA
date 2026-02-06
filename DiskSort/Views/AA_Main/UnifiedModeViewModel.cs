@@ -4,13 +4,16 @@ using Avalonia.Threading;
 using Avalonia.Controls;
 using DiskSortMachine.APP.Extensions;
 using DiskSortMachine.APP.Views.Dialogs;
+using DiskSortMachine.APP.Services.Localization;
+using DiskSortMachine.APP.ViewModels.Base;
+using DiskSortMachine.APP.Models.Localization;
 
 namespace DiskSortMachine.APP.Views.AA_Main;
 
 /// <summary>
 /// 统一模式视图模型，管理三个Tab页面的切换
 /// </summary>
-public partial class UnifiedModeViewModel : ViewModelBase
+public partial class UnifiedModeViewModel : LocalizableViewModel
 {
     [ObservableProperty]
     private FlowLineViewModel _flowLineViewModel;
@@ -64,16 +67,19 @@ public partial class UnifiedModeViewModel : ViewModelBase
         }
     }
     
-    public UnifiedModeViewModel()
+    public UnifiedModeViewModel():base(null)
     {
+        throw new InvalidOperationException("This constructor is for design-time support only. Use the parameterized constructor instead.");
     }
     
     public UnifiedModeViewModel(
+        LocalizationService localizationService,
         FlowLineViewModel flowLineViewModel,
         PackageMachineViewModel packageMachineViewModel,
         ScannerViewModel scannerViewModel,
         RfidTestViewModel rfidTestViewModel,
         NgRfidViewModel ngRfidViewModel)
+        : base(localizationService)
     {
         FlowLineViewModel = flowLineViewModel;
         PackageMachineViewModel = packageMachineViewModel;
@@ -156,12 +162,12 @@ public partial class UnifiedModeViewModel : ViewModelBase
             // 获取Tab名称
             string GetTabName(int index) => index switch
             {
-                0 => "分流线数据",
-                1 => "收包机",
-                2 => "扫码枪",
-                3 => "RFID测试",
-                4 => "NG RFID",
-                _ => "未知"
+                0 => GetString(TranslationKeys.UnifiedMode.FlowLineData),
+                1 => GetString(TranslationKeys.UnifiedMode.PackageMachineData),
+                2 => GetString(TranslationKeys.UnifiedMode.ScannerData),
+                3 => GetString(TranslationKeys.UnifiedMode.NgRfidRecord),
+                4 => GetString(TranslationKeys.UnifiedMode.RfidTest),
+                _ => "Unknown"
             };
 
             string currentTab = GetTabName(_previousTabIndex);

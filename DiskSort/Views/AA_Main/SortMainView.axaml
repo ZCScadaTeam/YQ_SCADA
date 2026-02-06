@@ -5,6 +5,7 @@
         xmlns:viewModels="clr-namespace:DiskSortMachine.APP.ViewModels"
         xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
         xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+        xmlns:loc="clr-namespace:DiskSortMachine.APP.Extensions"
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
         x:Class="DiskSortMachine.APP.Views.AA_Main.SortMainView"
         x:CompileBindings="True"
@@ -44,7 +45,7 @@
         <!-- 顶部标题栏 -->
         <Border Grid.Row="0" Background="{StaticResource Brush.Primary}" Padding="16,12" BorderBrush="{StaticResource Brush.PrimaryDark}" BorderThickness="0,0,0,2">
             <StackPanel Orientation="Horizontal" Spacing="15">
-                <TextBlock Text="收包机自动化系统" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="{loc:Localize Key=Navigation.Title}" FontSize="22" FontWeight="Bold" Foreground="White"/>
             </StackPanel>
         </Border>
 
@@ -54,61 +55,61 @@
             <Border Grid.Column="0" Background="{StaticResource Brush.Sidebar}" Width="180" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,1,0">
                 <StackPanel Margin="10" Spacing="10">
                     <StackPanel Spacing="6">
-                        <TextBlock Text="导航" Foreground="#607D8B" FontSize="12"/>
+                        <TextBlock Text="{loc:Localize Key=Navigation.NavigationLabel}" Foreground="#607D8B" FontSize="12"/>
                         <Separator Background="{StaticResource Brush.Border}"/>
                     </StackPanel>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowUnifiedModePageCommand  }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="TuneVariant" Width="20" Height="20" />
-                            <TextBlock Text="主界面"/>
+                            <TextBlock Text="{loc:Localize Key=Navigation.MainPage}"/>
                         </StackPanel>
                     </Button>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowProdConfigPageCommand  }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="TuneVariant" Width="20" Height="20" />
-                            <TextBlock Text="产品配方"/>
+                            <TextBlock Text="{loc:Localize Key=Navigation.ProductConfig}"/>
                         </StackPanel>
                     </Button>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowDataRecordPageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="ClipboardTextClockOutline" Width="20" Height="20" />
-                            <TextBlock Text="生产记录"/>
+                            <TextBlock Text="{loc:Localize Key=Navigation.ProductionRecord}"/>
                         </StackPanel>
                     </Button>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowAlarmPageCommand }" IsVisible="True">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="Alarm" Width="20" Height="20" />
-                            <TextBlock Text="报警记录"/>
+                            <TextBlock Text="{loc:Localize Key=Navigation.AlarmRecord}"/>
                         </StackPanel>
                     </Button>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowLogPageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="TextBoxOutline" Width="20" Height="20" />
-                            <TextBlock Text="实时日志"/>
+                            <TextBlock Text="{loc:Localize Key=Navigation.RealtimeLog}"/>
                         </StackPanel>
                     </Button>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowPlcIOPageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="Api" Width="20" Height="20" />
-                            <TextBlock Text="PLC监控"/>
+                            <TextBlock Text="{loc:Localize Key=Navigation.PlcMonitor}"/>
                         </StackPanel>
                     </Button>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowGearMappingPageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="Cog" Width="20" Height="20" />
-                            <TextBlock Text="档位配置"/>
+                            <TextBlock Text="{loc:Localize Key=Navigation.GearConfig}"/>
                         </StackPanel>
                     </Button>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowSystemConfigPageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="CogOutline" Width="20" Height="20" />
-                            <TextBlock Text="系统配置"/>
+                            <TextBlock Text="{loc:Localize Key=Navigation.SystemConfig}"/>
                         </StackPanel>
                     </Button>
                     
                     <!-- 分隔线 -->
                     <StackPanel Spacing="6" Margin="0,10,0,0">
-                        <TextBlock Text="操作" Foreground="#607D8B" FontSize="12"/>
+                        <TextBlock Text="{loc:Localize Key=Navigation.Operations}" Foreground="#607D8B" FontSize="12"/>
                         <Separator Background="{StaticResource Brush.Border}"/>
                     </StackPanel>
                     
@@ -116,9 +117,29 @@
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ManualMesPrintCommand }" Background="#E3F2FD">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="Printer" Width="20" Height="20" Foreground="#1976D2"/>
-                            <TextBlock Text="手动打印" Foreground="#1976D2" FontWeight="SemiBold"/>
+                            <TextBlock Text="{loc:Localize Key=Navigation.ManualPrint}" Foreground="#1976D2" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Button>
+                    
+                    <!-- 语言切换按钮 -->
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding SwitchLanguageCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="Translate" Width="20" Height="20"/>
+                            <TextBlock Text="{loc:Localize Key=Language.Switch}"/>
+                        </StackPanel>
+                    </Button>
+                    
+                    <!-- 当前语言显示 -->
+                    <Border Background="#F5F5F5" CornerRadius="4" Padding="8,4" Margin="0,5,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <iconPacks:PackIconMaterial Kind="Earth" Width="14" Height="14" Foreground="#607D8B" VerticalAlignment="Center"/>
+                            <TextBlock FontSize="11" Foreground="#607D8B" VerticalAlignment="Center">
+                                <Run Text="{loc:Localize Key=Language.Title}"/>
+                                <Run Text=": "/>
+                                <Run Text="{Binding CurrentLanguageName}" FontWeight="SemiBold"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Border>
             <ContentControl  Grid.Column="1" Content="{Binding CurMainContent }" />
@@ -134,7 +155,7 @@
                     <!-- AutoPLC状态 -->
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <iconPacks:PackIconMaterial Kind="Cpu64Bit" Width="16" Height="16" Foreground="#607D8B" VerticalAlignment="Center"/>
-                        <TextBlock Text="自动PLC:" FontSize="12" Foreground="#607D8B" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Localize Key=Status.AutoPlc}" FontSize="12" Foreground="#607D8B" VerticalAlignment="Center"/>
                         <Border Background="{Binding AutoPlcStatus, Converter={StaticResource StatusToBrushConverter}}" 
                                 CornerRadius="8" Padding="8,3" VerticalAlignment="Center">
                             <TextBlock Text="{Binding AutoPlcStatus}" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
@@ -144,7 +165,7 @@
                     <!-- WePLC状态 -->
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <iconPacks:PackIconMaterial Kind="Cpu64Bit" Width="16" Height="16" Foreground="#607D8B" VerticalAlignment="Center"/>
-                        <TextBlock Text="分流PLC:" FontSize="12" Foreground="#607D8B" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Localize Key=Status.WeFlowPlc}" FontSize="12" Foreground="#607D8B" VerticalAlignment="Center"/>
                         <Border Background="{Binding WePlcStatus, Converter={StaticResource StatusToBrushConverter}}" 
                                 CornerRadius="8" Padding="8,3" VerticalAlignment="Center">
                             <TextBlock Text="{Binding WePlcStatus}" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
@@ -157,7 +178,7 @@
                     <!-- MES环境切换 -->
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <iconPacks:PackIconMaterial Kind="CloudOutline" Width="16" Height="16" Foreground="#607D8B" VerticalAlignment="Center"/>
-                        <TextBlock Text="MES环境:" FontSize="12" Foreground="#607D8B" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Localize Key=MesEnvironment.Label}" FontSize="12" Foreground="#607D8B" VerticalAlignment="Center"/>
                         <Border Background="{Binding MesEnvironmentColor}" 
                                 CornerRadius="8" Padding="8,3" VerticalAlignment="Center">
                             <TextBlock Text="{Binding MesEnvironmentText}" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
@@ -171,7 +192,7 @@
                                 VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <iconPacks:PackIconMaterial Kind="SwapHorizontal" Width="14" Height="14" Foreground="#1976D2"/>
-                                <TextBlock Text="切换" FontSize="11" Foreground="#1976D2"/>
+                                <TextBlock Text="{loc:Localize Key=MesEnvironment.Switch}" FontSize="11" Foreground="#1976D2"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>

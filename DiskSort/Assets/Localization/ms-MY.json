@@ -1,0 +1,63 @@
+{
+  "Common": {
+    "Save": "Simpan",
+    "Cancel": "Batal",
+    "Confirm": "Sahkan",
+    "Delete": "Padam",
+    "Close": "Tutup",
+    "Yes": "Ya",
+    "No": "Tidak",
+    "OK": "OK",
+    "Error": "Ralat",
+    "Warning": "Amaran",
+    "Info": "Maklumat",
+    "Success": "Berjaya"
+  },
+  "Navigation": {
+    "Title": "Sistem Pembungkusan Automatik",
+    "Navigation": "Navigasi",
+    "MainPage": "Halaman Utama",
+    "ProductConfig": "Konfigurasi Produk",
+    "ProductionRecord": "Rekod Pengeluaran",
+    "AlarmRecord": "Rekod Penggera",
+    "RealtimeLog": "Log Masa Nyata",
+    "PlcMonitor": "Monitor PLC",
+    "GearConfig": "Konfigurasi Gear",
+    "SystemConfig": "Konfigurasi Sistem",
+    "Operations": "Operasi",
+    "ManualPrint": "Cetak Manual"
+  },
+  "Status": {
+    "Connected": "Disambungkan",
+    "Disconnected": "Terputus",
+    "SystemReady": "Sistem Sedia",
+    "AllDevicesConnected": "Semua Peranti Disambungkan",
+    "DevicesNotConnected": "Peranti Tidak Disambungkan",
+    "PartialDevicesConnected": "Sebahagian Peranti Tidak Disambungkan",
+    "AutoPlc": "PLC Auto",
+    "WeFlowPlc": "PLC Aliran"
+  },
+  "MesEnvironment": {
+    "Production": "Persekitaran Pengeluaran",
+    "Test": "Persekitaran Ujian",
+    "Switch": "Tukar",
+    "Label": "Persekitaran MES"
+  },
+  "Language": {
+    "Title": "Bahasa",
+    "Switch": "Tukar Bahasa",
+    "Chinese": "中文",
+    "English": "English",
+    "Thai": "ไทย",
+    "Malay": "Bahasa Melayu",
+    "SwitchSuccess": "Bahasa ditukar kepada {0}",
+    "SwitchFailed": "Gagal menukar bahasa"
+  },
+  "UnifiedMode": {
+    "FlowLineData": "Data Talian Aliran",
+    "PackageMachineData": "Data Mesin Pembungkusan",
+    "ScannerData": "Data Pengimbas",
+    "NgRfidRecord": "Rekod Penulisan NG RFID",
+    "RfidTest": "Ujian RFID"
+  }
+}

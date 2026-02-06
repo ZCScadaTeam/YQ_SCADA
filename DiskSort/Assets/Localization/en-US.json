@@ -1,0 +1,63 @@
+{
+  "Common": {
+    "Save": "Save",
+    "Cancel": "Cancel",
+    "Confirm": "Confirm",
+    "Delete": "Delete",
+    "Close": "Close",
+    "Yes": "Yes",
+    "No": "No",
+    "OK": "OK",
+    "Error": "Error",
+    "Warning": "Warning",
+    "Info": "Info",
+    "Success": "Success"
+  },
+  "Navigation": {
+    "Title": "Automatic Packaging System",
+    "Navigation": "Navigation",
+    "MainPage": "Main",
+    "ProductConfig": "Product Config",
+    "ProductionRecord": "Production Record",
+    "AlarmRecord": "Alarm Record",
+    "RealtimeLog": "Realtime Log",
+    "PlcMonitor": "PLC Monitor",
+    "GearConfig": "Gear Config",
+    "SystemConfig": "System Config",
+    "Operations": "Operations",
+    "ManualPrint": "Manual Print"
+  },
+  "Status": {
+    "Connected": "Connected",
+    "Disconnected": "Disconnected",
+    "SystemReady": "System Ready",
+    "AllDevicesConnected": "All Devices Connected",
+    "DevicesNotConnected": "Devices Not Connected",
+    "PartialDevicesConnected": "Partial Devices Connected",
+    "AutoPlc": "Auto PLC",
+    "WeFlowPlc": "Flow PLC"
+  },
+  "MesEnvironment": {
+    "Production": "Production",
+    "Test": "Test",
+    "Switch": "Switch",
+    "Label": "MES Environment"
+  },
+  "Language": {
+    "Title": "Language",
+    "Switch": "Switch Language",
+    "Chinese": "中文",
+    "English": "English",
+    "Thai": "ไทย",
+    "Malay": "Bahasa Melayu",
+    "SwitchSuccess": "Language switched to {0}",
+    "SwitchFailed": "Failed to switch language"
+  },
+  "UnifiedMode": {
+    "FlowLineData": "Flow Line Data",
+    "PackageMachineData": "Package Machine Data",
+    "ScannerData": "Scanner Data",
+    "NgRfidRecord": "NG RFID Write Record",
+    "RfidTest": "RFID Test"
+  }
+}

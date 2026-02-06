@@ -1,0 +1,63 @@
+{
+  "Common": {
+    "Save": "保存",
+    "Cancel": "取消",
+    "Confirm": "确认",
+    "Delete": "删除",
+    "Close": "关闭",
+    "Yes": "是",
+    "No": "否",
+    "OK": "确定",
+    "Error": "错误",
+    "Warning": "警告",
+    "Info": "信息",
+    "Success": "成功"
+  },
+  "Navigation": {
+    "Title": "收包机自动化系统",
+    "Navigation": "导航",
+    "MainPage": "主界面",
+    "ProductConfig": "产品配方",
+    "ProductionRecord": "生产记录",
+    "AlarmRecord": "报警记录",
+    "RealtimeLog": "实时日志",
+    "PlcMonitor": "PLC监控",
+    "GearConfig": "档位配置",
+    "SystemConfig": "系统配置",
+    "Operations": "操作",
+    "ManualPrint": "手动打印"
+  },
+  "Status": {
+    "Connected": "已连接",
+    "Disconnected": "未连接",
+    "SystemReady": "系统就绪",
+    "AllDevicesConnected": "所有设备已连接",
+    "DevicesNotConnected": "设备未连接",
+    "PartialDevicesConnected": "部分设备未连接",
+    "AutoPlc": "自动PLC",
+    "WeFlowPlc": "分流PLC"
+  },
+  "MesEnvironment": {
+    "Production": "正式环境",
+    "Test": "测试环境",
+    "Switch": "切换",
+    "Label": "MES环境"
+  },
+  "Language": {
+    "Title": "语言",
+    "Switch": "切换语言",
+    "Chinese": "中文",
+    "English": "English",
+    "Thai": "ไทย",
+    "Malay": "Bahasa Melayu",
+    "SwitchSuccess": "语言已切换为 {0}",
+    "SwitchFailed": "语言切换失败"
+  },
+  "UnifiedMode": {
+    "FlowLineData": "分流线数据",
+    "PackageMachineData": "收包机数据",
+    "ScannerData": "扫码数据",
+    "NgRfidRecord": "NG RFID写入记录",
+    "RfidTest": "RFID测试"
+  }
+}

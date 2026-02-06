@@ -21,6 +21,10 @@ public class SystemConfigModel
     
     public bool IsPrintEnabled { get; set; }
     
+    /// <summary>
+    /// 语言设置（语言代码，如 "zh-CN", "en-US", "th-TH", "ms-MY"）
+    /// </summary>
+    public string Language { get; set; } = "zh-CN";
 
 }
 

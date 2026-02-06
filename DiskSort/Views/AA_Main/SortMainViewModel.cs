@@ -1,10 +1,13 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Models;
+using DiskSortMachine.APP.Models.Localization;
 using DiskSortMachine.APP.Services.Business;
 using DiskSortMachine.APP.Services.Communication;
+using DiskSortMachine.APP.Services.Localization;
 using DiskSortMachine.APP.Services.MES;
 using DiskSortMachine.APP.Serives.MES;
+using DiskSortMachine.APP.ViewModels.Base;
 using DiskSortMachine.APP.Views.Curves;
 using DiskSortMachine.APP.Views.Curves.CustomCtrl;
 using DiskSortMachine.APP.Views.Dialogs;
@@ -18,24 +21,32 @@ using AlarmRecordViewModel = DiskSortMachine.APP.Views.Query.AlarmRecordViewMode
 
 namespace DiskSortMachine.APP.Views.AA_Main;
 
-public partial class SortMainViewModel : ViewModelBase
+public partial class SortMainViewModel : LocalizableViewModel
 {
     private readonly AutoPlcService _autoPlcService;
     private readonly WePlcService _wePlcService;
     private readonly MesEnvironmentManager _mesEnvManager;
     private readonly MesInterceptionService _mesInterceptionService;
     private readonly AutoPlcMesPrintService _autoPlcMesPrintService;
+    private readonly LanguageConfigManager _languageConfigManager;
+    
+    #region 多语言支持
+    
+    [ObservableProperty]
+    private string _currentLanguageName = "中文";
+    
+    #endregion
     
     #region PLC连接状态
     
     [ObservableProperty]
-    private string _autoPlcStatus = "未连接";
+    private string _autoPlcStatus = "";
     
     [ObservableProperty]
-    private string _wePlcStatus = "未连接";
+    private string _wePlcStatus = "";
     
     [ObservableProperty]
-    private string _statusMessage = "系统就绪";
+    private string _statusMessage = "";
     
     private System.Timers.Timer? _statusUpdateTimer;
     
@@ -44,7 +55,7 @@ public partial class SortMainViewModel : ViewModelBase
     #region MES环境状态
     
     [ObservableProperty]
-    private string _mesEnvironmentText = "正式环境";
+    private string _mesEnvironmentText = "";
     
     [ObservableProperty]
     private string _mesEnvironmentColor = "#4CAF50";
@@ -116,9 +127,11 @@ public partial class SortMainViewModel : ViewModelBase
     
     private readonly AppLogger _logger;
     
-    public SortMainViewModel()
+    public SortMainViewModel() : base(null!)
     {
-      
+        // This constructor is for design-time support only
+        // It should not be used at runtime
+        throw new InvalidOperationException("This constructor is for design-time support only. Use the parameterized constructor instead.");
     }
     
     public SortMainViewModel(
@@ -138,8 +151,10 @@ public partial class SortMainViewModel : ViewModelBase
         MesEnvironmentManager mesEnvManager,
         MesInterceptionService mesInterceptionService,
         AutoPlcMesPrintService autoPlcMesPrintService,
+        LocalizationService localizationService,
+        LanguageConfigManager languageConfigManager,
         [Inject(Name = "主界面框架")]AppLogger logger
-        )
+        ) : base(localizationService)
     {
         CurDiskWorkRecordViewModel = diskworkRecordViewModel;
         CurGearMappingViewModel = gearMappingViewModel;
@@ -149,6 +164,7 @@ public partial class SortMainViewModel : ViewModelBase
         _mesEnvManager = mesEnvManager;
         _mesInterceptionService = mesInterceptionService;
         _autoPlcMesPrintService = autoPlcMesPrintService;
+        _languageConfigManager = languageConfigManager;
         CurPnViewModel = pnViewModel;
         CurAlarmRecordViewModel = alarmRecordViewModel;
         CurDataRecordViewModel = dataRecordViewModel;
@@ -159,6 +175,9 @@ public partial class SortMainViewModel : ViewModelBase
         CurMesModeViewModel = mesModeViewModel;
         CurUnifiedModeViewModel = unifiedModeViewModel;
        
+        // 初始化当前语言名称
+        UpdateCurrentLanguageName();
+        
         // 订阅PLC连接状态变化
         SubscribePlcStatus();
         
@@ -213,21 +232,21 @@ public partial class SortMainViewModel : ViewModelBase
                 var autoConnected = _autoPlcService.IsConnected;
                 var weConnected = _wePlcService.IsConnected;
                 
-                AutoPlcStatus = autoConnected ? "已连接" : "未连接";
-                WePlcStatus = weConnected ? "已连接" : "未连接";
+                AutoPlcStatus = autoConnected ? GetString(TranslationKeys.Status.Connected) : GetString(TranslationKeys.Status.Disconnected);
+                WePlcStatus = weConnected ? GetString(TranslationKeys.Status.Connected) : GetString(TranslationKeys.Status.Disconnected);
                 
                 // 更新状态消息
                 if (autoConnected && weConnected)
                 {
-                    StatusMessage = "所有设备已连接";
+                    StatusMessage = GetString(TranslationKeys.Status.AllDevicesConnected);
                 }
                 else if (!autoConnected && !weConnected)
                 {
-                    StatusMessage = "设备未连接";
+                    StatusMessage = GetString(TranslationKeys.Status.DevicesNotConnected);
                 }
                 else
                 {
-                    StatusMessage = "部分设备未连接";
+                    StatusMessage = GetString(TranslationKeys.Status.PartialDevicesConnected);
                 }
             }
             catch (Exception ex)
@@ -386,12 +405,12 @@ public partial class SortMainViewModel : ViewModelBase
             
             if (currentEnv == MesEnvironment.Production)
             {
-                MesEnvironmentText = "正式环境";
+                MesEnvironmentText = GetString(TranslationKeys.MesEnvironment.Production);
                 MesEnvironmentColor = "#4CAF50"; // 绿色
             }
             else
             {
-                MesEnvironmentText = "测试环境";
+                MesEnvironmentText = GetString(TranslationKeys.MesEnvironment.Test);
                 MesEnvironmentColor = "#FF9800"; // 橙色
             }
             
@@ -550,6 +569,135 @@ public partial class SortMainViewModel : ViewModelBase
                 button: MessageBoxButton.OK,
                 icon: MessageBoxIcon.Error);
         }
+    }
+    
+    #endregion
+    
+    #region 多语言切换功能
+    
+    /// <summary>
+    /// 更新当前语言名称显示
+    /// </summary>
+    private void UpdateCurrentLanguageName()
+    {
+        CurrentLanguageName = _localization.CurrentLanguage switch
+        {
+            Models.Localization.Language.ChineseSimplified => "中文",
+            Models.Localization.Language.English => "English",
+            Models.Localization.Language.Thai => "ไทย",
+            Models.Localization.Language.Malay => "Bahasa Melayu",
+            _ => "中文"
+        };
+    }
+    
+    /// <summary>
+    /// 语言切换命令
+    /// </summary>
+    [RelayCommand]
+    private async Task SwitchLanguage()
+    {
+        try
+        {
+            _logger.Info("用户触发语言切换");
+            
+            // 创建并显示语言选择对话框
+            var dialog = new LanguageSelectionDialog();
+            var viewModel = new LanguageSelectionDialogViewModel();
+            
+            // 设置当前语言
+            viewModel.SetCurrentLanguage(_localization.CurrentLanguage);
+            
+            dialog.DataContext = viewModel;
+            
+            // 设置关闭回调
+            Language? selectedLanguage = null;
+            viewModel.CloseAction = (result) =>
+            {
+                selectedLanguage = result;
+                dialog.Close();
+            };
+            
+            // 显示对话框
+            await dialog.ShowDialog(Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
+                ? desktop.MainWindow
+                : null);
+            
+            // 如果用户取消或没有选择
+            if (selectedLanguage == null)
+            {
+                _logger.Info("用户取消了语言切换");
+                return;
+            }
+            
+            // 如果选择的语言与当前语言相同，不需要切换
+            if (selectedLanguage.Value == _localization.CurrentLanguage)
+            {
+                await MessageDialogExtensions.ShowInfoAsync(GetString(TranslationKeys.Language.Title), 
+                    $"当前已经是 {GetLanguageDisplayName(selectedLanguage.Value)} 语言");
+                return;
+            }
+            
+            // 执行语言切换
+            await _localization.SwitchLanguageAsync(selectedLanguage.Value);
+            
+            // 保存语言偏好
+            await _languageConfigManager.SaveLanguagePreferenceAsync(selectedLanguage.Value);
+            
+            // 显示切换成功消息
+            var successMessage = GetString(TranslationKeys.Language.SwitchSuccess, GetLanguageDisplayName(selectedLanguage.Value));
+            await MessageDialogExtensions.ShowSuccessAsync(GetString(TranslationKeys.Language.Title), successMessage);
+            
+            _logger.Info($"语言已成功切换到: {GetLanguageDisplayName(selectedLanguage.Value)}");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "语言切换失败");
+            var errorMessage = GetString(TranslationKeys.Language.SwitchFailed);
+            await MessageDialogExtensions.ShowErrorAsync(GetString(TranslationKeys.Common.Error), 
+                $"{errorMessage}: {ex.Message}");
+        }
+    }
+    
+    /// <summary>
+    /// 获取语言显示名称
+    /// </summary>
+    private string GetLanguageDisplayName(Language language)
+    {
+        return language switch
+        {
+            Models.Localization.Language.ChineseSimplified => "中文",
+            Models.Localization.Language.English => "English",
+            Models.Localization.Language.Thai => "ไทย",
+            Models.Localization.Language.Malay => "Bahasa Melayu",
+            _ => "中文"
+        };
+    }
+    
+    /// <summary>
+    /// 语言切换事件处理
+    /// 重写基类方法以更新需要多语言的属性
+    /// </summary>
+    protected override void OnLanguageChanged(object? sender, LanguageChangedEventArgs e)
+    {
+        base.OnLanguageChanged(sender, e);
+        
+        _logger.Info($"SortMainViewModel响应语言切换: {e.OldLanguage} -> {e.NewLanguage}");
+        
+        // 更新当前语言名称
+        UpdateCurrentLanguageName();
+        
+        // 更新PLC连接状态文本
+        UpdatePlcStatus();
+        
+        // 更新MES环境显示文本
+        UpdateMesEnvironmentDisplay();
+        
+        // 触发所有多语言相关属性的变更通知
+        OnPropertyChanged(nameof(CurrentLanguageName));
+        OnPropertyChanged(nameof(AutoPlcStatus));
+        OnPropertyChanged(nameof(WePlcStatus));
+        OnPropertyChanged(nameof(StatusMessage));
+        OnPropertyChanged(nameof(MesEnvironmentText));
     }
     
     #endregion

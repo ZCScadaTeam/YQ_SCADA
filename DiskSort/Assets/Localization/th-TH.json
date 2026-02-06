@@ -1,0 +1,63 @@
+{
+  "Common": {
+    "Save": "บันทึก",
+    "Cancel": "ยกเลิก",
+    "Confirm": "ยืนยัน",
+    "Delete": "ลบ",
+    "Close": "ปิด",
+    "Yes": "ใช่",
+    "No": "ไม่",
+    "OK": "ตกลง",
+    "Error": "ข้อผิดพลาด",
+    "Warning": "คำเตือน",
+    "Info": "ข้อมูล",
+    "Success": "สำเร็จ"
+  },
+  "Navigation": {
+    "Title": "ระบบบรรจุภัณฑ์อัตโนมัติ",
+    "Navigation": "การนำทาง",
+    "MainPage": "หน้าหลัก",
+    "ProductConfig": "การกำหนดค่าผลิตภัณฑ์",
+    "ProductionRecord": "บันทึกการผลิต",
+    "AlarmRecord": "บันทึกการเตือน",
+    "RealtimeLog": "บันทึกเรียลไทม์",
+    "PlcMonitor": "ตรวจสอบ PLC",
+    "GearConfig": "การกำหนดค่าเกียร์",
+    "SystemConfig": "การกำหนดค่าระบบ",
+    "Operations": "การดำเนินการ",
+    "ManualPrint": "พิมพ์ด้วยตนเอง"
+  },
+  "Status": {
+    "Connected": "เชื่อมต่อแล้ว",
+    "Disconnected": "ไม่ได้เชื่อมต่อ",
+    "SystemReady": "ระบบพร้อม",
+    "AllDevicesConnected": "อุปกรณ์ทั้งหมดเชื่อมต่อแล้ว",
+    "DevicesNotConnected": "อุปกรณ์ไม่ได้เชื่อมต่อ",
+    "PartialDevicesConnected": "อุปกรณ์บางส่วนไม่ได้เชื่อมต่อ",
+    "AutoPlc": "PLC อัตโนมัติ",
+    "WeFlowPlc": "PLC การไหล"
+  },
+  "MesEnvironment": {
+    "Production": "สภาพแวดล้อมการผลิต",
+    "Test": "สภาพแวดล้อมทดสอบ",
+    "Switch": "สลับ",
+    "Label": "สภาพแวดล้อม MES"
+  },
+  "Language": {
+    "Title": "ภาษา",
+    "Switch": "เปลี่ยนภาษา",
+    "Chinese": "中文",
+    "English": "English",
+    "Thai": "ไทย",
+    "Malay": "Bahasa Melayu",
+    "SwitchSuccess": "เปลี่ยนภาษาเป็น {0} แล้ว",
+    "SwitchFailed": "การเปลี่ยนภาษาล้มเหลว"
+  },
+  "UnifiedMode": {
+    "FlowLineData": "ข้อมูลสายการไหล",
+    "PackageMachineData": "ข้อมูลเครื่องบรรจุ",
+    "ScannerData": "ข้อมูลสแกนเนอร์",
+    "NgRfidRecord": "บันทึกการเขียน NG RFID",
+    "RfidTest": "ทดสอบ RFID"
+  }
+}

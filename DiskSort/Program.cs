@@ -186,6 +186,10 @@ app.IOC.AddSingleton<RestClient>(
 
 app.IOC.AddSingleton<PnDbService>();
 
+// ========== 多语言服务注册 ==========
+app.IOC.AddSingleton<DiskSortMachine.APP.Services.Localization.LocalizationService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.Services.Localization.LanguageConfigManager>();
+
 app.IOC.AddSingleton<AutoTestUiProxy>(creator: (ioc) =>
 	{
 		var viewModel =ioc.Get<AutoTestViewModel>();

@@ -93,6 +93,36 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 			throw;
 		}
 	}
+	
+	/// <summary>
+	/// 初始化多语言服务
+	/// </summary>
+	private void InitializeLocalizationService()
+	{
+		var logger = GetLogger("App");
+		try
+		{
+			logger.Info("开始初始化多语言服务...");
+			
+			// 获取LanguageConfigManager和LocalizationService实例
+			var languageConfigManager = IOC.Get<DiskSortMachine.APP.Services.Localization.LanguageConfigManager>();
+			var localizationService = IOC.Get<DiskSortMachine.APP.Services.Localization.LocalizationService>();
+			
+			// 从配置文件加载用户偏好的语言
+			var preferredLanguage = languageConfigManager.LoadLanguagePreference();
+			logger.Info($"用户偏好语言: {preferredLanguage}");
+			
+			// 切换到用户偏好的语言
+			localizationService.SwitchLanguageAsync(preferredLanguage).Wait();
+			
+			logger.Info($"多语言服务初始化完成，当前语言: {localizationService.CurrentLanguage}");
+		}
+		catch (Exception ex)
+		{
+			logger.Error(ex, "多语言服务初始化失败，将使用默认语言（中文简体）");
+			// 不抛出异常，允许应用继续运行
+		}
+	}
 
 	protected override Task OnInitialize(object? context = null)
 	{
@@ -113,6 +143,9 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 
 		IOC.AddTransient<KeyValueStorage>();
 		IOC.AddSingleton<AdminPermissionService>();
+		
+		// 初始化多语言服务
+		InitializeLocalizationService();
 		
 		return base.OnInitialize(context);
 	}

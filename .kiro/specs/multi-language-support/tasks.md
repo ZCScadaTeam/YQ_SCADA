@@ -20,14 +20,24 @@
   - 创建`Models/Localization/LanguageChangedEventArgs.cs`事件参数类
   - _需求: 1.5, 5.1_
 
-- [ ] 2. 创建翻译键常量类
+- [x] 2. 创建翻译键常量类
+
+
+
+
+
   - 创建`Models/Localization/TranslationKeys.cs`静态类
   - 定义嵌套静态类：Common, Navigation, Status, MesEnvironment, Language
   - 为每个类别添加常量字符串（如"Common.Save", "Navigation.MainPage"）
   - 确保键名与JSON资源文件结构一致
   - _需求: 10.2_
 
-- [ ] 3. 创建JSON资源文件
+- [x] 3. 创建JSON资源文件
+
+
+
+
+
   - 在`Assets/Localization/`目录下创建四个JSON文件
   - 创建`zh-CN.json`（中文简体）
   - 创建`en-US.json`（英文）
@@ -37,7 +47,12 @@
   - 确保所有文件的键结构完全一致
   - _需求: 2.1, 2.4_
 
-- [ ] 4. 更新项目文件以包含资源文件
+- [x] 4. 更新项目文件以包含资源文件
+
+
+
+
+
   - 修改`DiskSortMachine.APP.csproj`
   - 添加`<AvaloniaResource Include="Assets/Localization/**" />`
   - 确保资源文件被复制到输出目录
@@ -47,7 +62,12 @@
 
 ## 第二阶段：核心服务实现
 
-- [ ] 5. 实现LocalizationService核心功能
+- [x] 5. 实现LocalizationService核心功能
+
+
+
+
+
   - 创建`Services/Localization/LocalizationService.cs`
   - 实现INotifyPropertyChanged接口
   - 添加CurrentLanguage属性
@@ -55,7 +75,9 @@
   - 实现资源缓存字典：`Dictionary<Language, Dictionary<string, string>>`
   - _需求: 1.1, 1.2_
 
-- [ ] 5.1 实现资源文件加载方法
+- [x] 5.1 实现资源文件加载方法
+
+
   - 实现`LoadResourceFile(Language language)`私有方法
   - 使用JsonSerializer反序列化JSON文件
   - 支持嵌套JSON结构的扁平化（如{"Common": {"Save": "保存"}} → "Common.Save": "保存"）
@@ -63,7 +85,9 @@
   - 记录详细的加载日志（Info级别）
   - _需求: 2.2, 2.3, 8.1_
 
-- [ ] 5.2 实现翻译文本查询方法
+- [x] 5.2 实现翻译文本查询方法
+
+
   - 实现`GetString(string key, params object[] args)`公共方法
   - 从当前语言的资源字典中查找键值
   - 如果键不存在，记录警告日志并返回键名
@@ -71,7 +95,9 @@
   - 验证参数数量与占位符匹配，不匹配时记录警告
   - _需求: 1.3, 1.4, 8.2_
 
-- [ ] 5.3 实现语言切换方法
+- [x] 5.3 实现语言切换方法
+
+
   - 实现`SwitchLanguageAsync(Language language)`公共方法
   - 使用锁机制防止并发切换
   - 调用LoadResourceFile加载新语言资源（使用缓存）
@@ -95,14 +121,21 @@
 
 ## 第三阶段：配置管理
 
-- [ ] 6. 实现LanguageConfigManager
+- [x] 6. 实现LanguageConfigManager
+
+
+
+
+
   - 创建`Services/Localization/LanguageConfigManager.cs`
   - 实现`LoadLanguagePreference()`方法
   - 从`SystemConfig.json`读取Language字段
   - 如果字段不存在或无效，返回默认语言（ChineseSimplified）
   - _需求: 7.2, 7.3_
 
-- [ ] 6.1 实现配置保存方法
+- [x] 6.1 实现配置保存方法
+
+
   - 实现`SaveLanguagePreferenceAsync(Language language)`方法
   - 读取现有的SystemConfig.json内容
   - 更新或添加Language字段
@@ -111,7 +144,9 @@
   - 添加文件IO异常处理
   - _需求: 7.1, 7.4_
 
-- [ ] 6.2 更新SystemConfigModel
+- [x] 6.2 更新SystemConfigModel
+
+
   - 修改`Models/SystemConfigModel.cs`
   - 添加`Language`属性（类型为string，存储语言代码如"zh-CN"）
   - 添加默认值"zh-CN"
@@ -129,7 +164,11 @@
 
 ## 第四阶段：XAML绑定支持
 
-- [ ] 7. 实现LocalizeExtension标记扩展
+- [x] 7. 实现LocalizeExtension标记扩展
+
+
+
+
   - 创建`Extensions/LocalizeExtension.cs`
   - 继承自MarkupExtension
   - 添加Key属性（string类型）
@@ -138,7 +177,8 @@
   - 使用索引器语法绑定到翻译文本：`Source=LocalizationService.Instance, Path=[Key]`
   - _需求: 3.1, 3.4_
 
-- [ ] 7.1 在LocalizationService中实现索引器
+- [x] 7.1 在LocalizationService中实现索引器
+
   - 在LocalizationService中添加索引器：`public string this[string key] { get; }`
   - 索引器内部调用GetString方法
   - 确保索引器变更时触发PropertyChanged（使用Indexer[]作为属性名）
@@ -154,7 +194,12 @@
 
 ## 第五阶段：ViewModel支持
 
-- [ ] 8. 创建LocalizableViewModel基类
+- [x] 8. 创建LocalizableViewModel基类
+
+
+
+
+
   - 创建`ViewModels/Base/LocalizableViewModel.cs`
   - 继承自ViewModelBase
   - 注入LocalizationService依赖
@@ -164,7 +209,9 @@
   - 在Dispose方法中取消订阅事件
   - _需求: 4.1, 4.4, 4.5_
 
-- [ ] 8.1 创建LocalizedProperty特性（可选）
+- [x] 8.1 创建LocalizedProperty特性（可选）
+
+
   - 创建`Attributes/LocalizedPropertyAttribute.cs`
   - 用于标记需要多语言支持的属性
   - 在OnLanguageChanged中自动更新标记的属性
@@ -181,14 +228,21 @@
 
 ## 第六阶段：服务注册和初始化
 
-- [ ] 9. 在IOC容器中注册多语言服务
+- [x] 9. 在IOC容器中注册多语言服务
+
+
+
+
+
   - 修改`Program.cs`
   - 注册LocalizationService为单例
   - 注册LanguageConfigManager为单例
   - 确保LocalizationService在应用启动时初始化
   - _需求: 1.1_
 
-- [ ] 9.1 实现应用启动时的语言加载
+- [x] 9.1 实现应用启动时的语言加载
+
+
   - 在AppCore.Initialize方法中
   - 调用LanguageConfigManager.LoadLanguagePreference()
   - 调用LocalizationService.SwitchLanguageAsync加载用户偏好的语言
@@ -199,7 +253,12 @@
 
 ## 第七阶段：主界面集成
 
-- [ ] 10. 更新SortMainViewModel支持多语言
+- [x] 10. 更新SortMainViewModel支持多语言
+
+
+
+
+
   - 修改`Views/AA_Main/SortMainViewModel.cs`
   - 继承自LocalizableViewModel（而不是ViewModelBase）
   - 注入LocalizationService依赖
@@ -207,7 +266,9 @@
   - 添加SwitchLanguageCommand命令
   - _需求: 5.1, 5.2_
 
-- [ ] 10.1 实现语言切换命令
+- [x] 10.1 实现语言切换命令
+
+
   - 实现`SwitchLanguageCommand`的Execute方法
   - 显示语言选择对话框或菜单
   - 调用LocalizationService.SwitchLanguageAsync切换语言
@@ -216,13 +277,24 @@
   - 添加异常处理和错误提示
   - _需求: 5.2, 5.3, 7.1_
 
-- [ ] 10.2 重写OnLanguageChanged方法
+
+
+- [x] 10.2 重写OnLanguageChanged方法
+
+
+
+
   - 更新CurrentLanguageName属性
   - 更新StatusMessage等动态文本属性
   - 触发所有多语言属性的PropertyChanged通知
   - _需求: 4.2_
 
-- [ ] 11. 更新SortMainView.axaml使用多语言绑定
+- [x] 11. 更新SortMainView.axaml使用多语言绑定
+
+
+
+
+
   - 修改`Views/AA_Main/SortMainView.axaml`
   - 添加xmlns引用：`xmlns:loc="clr-namespace:DiskSortMachine.APP.Extensions"`
   - 将顶部标题文本替换为：`{loc:Localize Key=Navigation.Title}`
@@ -230,7 +302,9 @@
   - 将状态栏文本替换为多语言绑定
   - _需求: 6.1, 6.2_
 
-- [ ] 11.1 添加语言切换按钮
+- [x] 11.1 添加语言切换按钮
+
+
   - 在左侧导航栏的"操作"区域添加语言切换按钮
   - 按钮图标使用`PackIconMaterial.Kind="Translate"`
   - 按钮文本绑定到`{loc:Localize Key=Language.Switch}`
@@ -238,7 +312,9 @@
   - 添加当前语言显示（如"当前: 中文"）
   - _需求: 5.1, 5.4_
 
-- [ ] 11.2 创建语言选择对话框
+- [x] 11.2 创建语言选择对话框
+
+
   - 创建`Views/Dialogs/LanguageSelectionDialog.axaml`
   - 显示四种语言的选项（中文、English、ไทย、Bahasa Melayu）
   - 使用RadioButton或ListBox选择
@@ -250,7 +326,12 @@
 
 ## 第八阶段：其他界面适配
 
-- [ ] 12. 适配UnifiedModeView多语言
+- [x] 12. 适配UnifiedModeView多语言
+
+
+
+
+
   - 修改`Views/AA_Main/UnifiedModeView.axaml`
   - 将Tab标题替换为多语言绑定
   - 将按钮文本替换为多语言绑定

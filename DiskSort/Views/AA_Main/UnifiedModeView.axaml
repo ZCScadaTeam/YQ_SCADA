@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             xmlns:loc="clr-namespace:DiskSortMachine.APP.Extensions"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="450"
              x:DataType="aaMain:UnifiedModeViewModel"
              x:Class="DiskSortMachine.APP.Views.AA_Main.UnifiedModeView">
@@ -40,19 +41,19 @@
 	</Design.DataContext>
 
 	<TabControl x:Name="ModeTabControl" SelectedIndex="{Binding SelectedTabIndex}">
-		<TabItem Header="分流线数据">
+		<TabItem Header="{loc:Localize Key=UnifiedMode.FlowLineData}">
 			<aaMain:FlowLineView DataContext="{Binding FlowLineViewModel}" />
 		</TabItem>
-		<TabItem Header="收包机数据">
+		<TabItem Header="{loc:Localize Key=UnifiedMode.PackageMachineData}">
 			<aaMain:PackageMachineView DataContext="{Binding PackageMachineViewModel}" />
 		</TabItem>
-		<TabItem Header="扫码数据">
+		<TabItem Header="{loc:Localize Key=UnifiedMode.ScannerData}">
 			<aaMain:ScannerView DataContext="{Binding ScannerViewModel}" />
 		</TabItem>
-		<TabItem Header="NG RFID写入记录">
+		<TabItem Header="{loc:Localize Key=UnifiedMode.NgRfidRecord}">
 			<aaMain:NgRfidView DataContext="{Binding NgRfidViewModel}" />
 		</TabItem>
-		<TabItem Header="RFID测试">
+		<TabItem Header="{loc:Localize Key=UnifiedMode.RfidTest}">
 			<aaMain:RfidTestView DataContext="{Binding RfidTestViewModel}" />
 		</TabItem>
 		
