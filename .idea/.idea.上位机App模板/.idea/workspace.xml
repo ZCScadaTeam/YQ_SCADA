@@ -8,12 +8,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="edd176fd-d5f5-40f6-b2df-0711864e6271" name="更改" comment="">
-      <change beforePath="$PROJECT_DIR$/DiskSort/Services/Business/AutoPlcMesPrintService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/Business/AutoPlcMesPrintService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Tools/ViewLocator.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Tools/ViewLocator.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainViewModel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainViewModel.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/LogCtrl.axaml" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/LogCtrl.axaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/LogCtrl.axaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/LogCtrl.axaml.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/LogViewModel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/LogViewModel.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.上位机App模板/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.上位机App模板/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -82,6 +77,7 @@
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/DiskWorkRecord.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/PnData.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/PrintRecipe.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://D:/1_Code/阿特斯项目/自动收包机/收包机App模板/DiskSort/Services/Business/AutoPlcMesPrintService.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainViewModel.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="mock://D:/1_Code/阿特斯项目/自动收包机/收包机App模板/DiskSort/Views/Curves/CustomCtrl/LogCtrl.axaml" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/bin/Debug/net8.0/win-x64/Assets/Formulas/1.json" root0="FORCE_HIGHLIGHTING" />
@@ -212,15 +208,7 @@
       <workItem from="1765260719619" duration="19957000" />
       <workItem from="1765329093663" duration="31004000" />
       <workItem from="1765415964721" duration="4583000" />
-      <workItem from="1765447763268" duration="3733000" />
-    </task>
-    <task id="LOCAL-00005" summary="a">
-      <option name="closed" value="true" />
-      <created>1762668739293</created>
-      <option name="number" value="00005" />
-      <option name="presentableId" value="LOCAL-00005" />
-      <option name="project" value="LOCAL" />
-      <updated>1762668739293</updated>
+      <workItem from="1765447763268" duration="4194000" />
     </task>
     <task id="LOCAL-00006" summary="存档">
       <option name="closed" value="true" />
@@ -606,7 +594,15 @@
       <option name="project" value="LOCAL" />
       <updated>1765450408918</updated>
     </task>
-    <option name="localTasksCounter" value="54" />
+    <task id="LOCAL-00054" summary="1.手动打印完善&#10;2.log显示UI优化">
+      <option name="closed" value="true" />
+      <created>1765452068478</created>
+      <option name="number" value="00054" />
+      <option name="presentableId" value="LOCAL-00054" />
+      <option name="project" value="LOCAL" />
+      <updated>1765452068478</updated>
+    </task>
+    <option name="localTasksCounter" value="55" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -651,7 +647,8 @@
     <MESSAGE value="mes响应json解析优化" />
     <MESSAGE value="Mes通讯优化" />
     <MESSAGE value="111" />
-    <option name="LAST_COMMIT_MESSAGE" value="111" />
+    <MESSAGE value="1.手动打印完善&#10;2.log显示UI优化" />
+    <option name="LAST_COMMIT_MESSAGE" value="1.手动打印完善&#10;2.log显示UI优化" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
