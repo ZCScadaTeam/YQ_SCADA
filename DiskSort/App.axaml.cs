@@ -43,6 +43,18 @@ public partial class App :Avalonia. Application
 		}
 
 		base.OnFrameworkInitializationCompleted();
+		
+		// 标记LocalizationService为已初始化（UI线程现在可用）
+		try
+		{
+			var localizationService = Core.IOC.Get<DiskSortMachine.APP.Services.Localization.LocalizationService>();
+			localizationService.MarkAsInitialized();
+		}
+		catch (Exception ex)
+		{
+			Debug.WriteLine($"Failed to mark LocalizationService as initialized: {ex.Message}");
+		}
+		
 		if (Design.IsDesignMode==false)
 		{
 			Core.ServiceManager!

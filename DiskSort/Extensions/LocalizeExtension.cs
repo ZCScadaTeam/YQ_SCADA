@@ -2,6 +2,7 @@ using Avalonia.Data;
 using Avalonia.Markup.Xaml;
 using DiskSortMachine.APP.Services.Localization;
 using System;
+using System.Diagnostics;
 
 namespace DiskSortMachine.APP.Extensions;
 
@@ -22,8 +23,11 @@ public class LocalizeExtension : MarkupExtension
     /// <returns>绑定对象</returns>
     public override object ProvideValue(IServiceProvider serviceProvider)
     {
+        Debug.WriteLine($"[LocalizeExtension] ProvideValue called with Key: '{Key}'");
+        
         if (string.IsNullOrEmpty(Key))
         {
+            Debug.WriteLine($"[LocalizeExtension] Key is empty, returning empty binding");
             return new Binding();
         }
 
@@ -34,6 +38,8 @@ public class LocalizeExtension : MarkupExtension
             Path = $"[{Key}]",
             Mode = BindingMode.OneWay
         };
+
+        Debug.WriteLine($"[LocalizeExtension] Created binding with Path: '[{Key}]', Source: {LocalizationService.Instance != null}");
 
         return binding;
     }

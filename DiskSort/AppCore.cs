@@ -97,34 +97,45 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 	/// <summary>
 	/// 初始化多语言服务
 	/// </summary>
-	private void InitializeLocalizationService()
+	private async Task InitializeLocalizationServiceAsync()
 	{
 		var logger = GetLogger("App");
 		try
 		{
-			logger.Info("开始初始化多语言服务...");
+			logger.Info("[InitializeLocalizationServiceAsync] 开始初始化多语言服务...");
 			
 			// 获取LanguageConfigManager和LocalizationService实例
+			logger.Info("[InitializeLocalizationServiceAsync] 获取服务实例...");
 			var languageConfigManager = IOC.Get<DiskSortMachine.APP.Services.Localization.LanguageConfigManager>();
 			var localizationService = IOC.Get<DiskSortMachine.APP.Services.Localization.LocalizationService>();
+			logger.Info("[InitializeLocalizationServiceAsync] 服务实例获取成功");
+			
+			// 清除缓存，确保加载最新的资源文件
+			logger.Info("[InitializeLocalizationServiceAsync] 清除资源缓存...");
+			localizationService.ClearCache();
 			
 			// 从配置文件加载用户偏好的语言
+			logger.Info("[InitializeLocalizationServiceAsync] 加载用户偏好语言...");
 			var preferredLanguage = languageConfigManager.LoadLanguagePreference();
-			logger.Info($"用户偏好语言: {preferredLanguage}");
+			logger.Info($"[InitializeLocalizationServiceAsync] 用户偏好语言: {preferredLanguage}");
 			
 			// 切换到用户偏好的语言
-			localizationService.SwitchLanguageAsync(preferredLanguage).Wait();
+			logger.Info("[InitializeLocalizationServiceAsync] 开始切换语言...");
+			await localizationService.SwitchLanguageAsync(preferredLanguage);
+			logger.Info("[InitializeLocalizationServiceAsync] 语言切换完成");
 			
-			logger.Info($"多语言服务初始化完成，当前语言: {localizationService.CurrentLanguage}");
+			logger.Info($"[InitializeLocalizationServiceAsync] 多语言服务初始化完成，当前语言: {localizationService.CurrentLanguage}");
 		}
 		catch (Exception ex)
 		{
-			logger.Error(ex, "多语言服务初始化失败，将使用默认语言（中文简体）");
+			logger.Error(ex, "[InitializeLocalizationServiceAsync] 多语言服务初始化失败，将使用默认语言（中文简体）");
+			logger.Error($"[InitializeLocalizationServiceAsync] 异常详情: {ex.Message}");
+			logger.Error($"[InitializeLocalizationServiceAsync] 堆栈跟踪: {ex.StackTrace}");
 			// 不抛出异常，允许应用继续运行
 		}
 	}
 
-	protected override Task OnInitialize(object? context = null)
+	protected override async Task OnInitialize(object? context = null)
 	{
 		var appConfig = IOC.Get<IAppConfigBase>();
 		IOC.AddTransient<ISqlSugarClient>(creator: ioc =>
@@ -145,9 +156,9 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 		IOC.AddSingleton<AdminPermissionService>();
 		
 		// 初始化多语言服务
-		InitializeLocalizationService();
+		await InitializeLocalizationServiceAsync();
 		
-		return base.OnInitialize(context);
+		return;
 	}
 
 	protected virtual void OnDatabaseClientCreated(ISqlSugarClient dbClient)
