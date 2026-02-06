@@ -53,10 +53,9 @@
 		<TabItem Header="{loc:Localize Key='UnifiedMode.NgRfidRecord'}">
 			<aaMain:NgRfidView DataContext="{Binding NgRfidViewModel}" />
 		</TabItem>
-		<TabItem Header="{loc:Localize Key='UnifiedMode.RfidTest'}">
+		<!--<TabItem Header="{loc:Localize Key='UnifiedMode.RfidTest'}">
 			<aaMain:RfidTestView DataContext="{Binding RfidTestViewModel}" />
-		</TabItem>
-		
+		</TabItem>-->
 	</TabControl>
 </UserControl>
 
