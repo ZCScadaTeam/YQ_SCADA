@@ -59,5 +59,19 @@
     "ScannerData": "扫码数据",
     "NgRfidRecord": "NG RFID写入记录",
     "RfidTest": "RFID测试"
+  },
+  "Actions": {
+    "ClearRecords": "清除记录",
+    "ClearLogs": "清除日志",
+    "ResetStatistics": "重置统计"
+  },
+  "Messages": {
+    "Uploaded": "已上传",
+    "UploadSuccess": "MES上传成功",
+    "ScanSuccess": "扫码成功",
+    "ScanFailed": "扫码失败",
+    "WriteSuccess": "RFID写入成功",
+    "WriteFailed": "RFID写入失败",
+    "Ready": "就绪"
   }
 }

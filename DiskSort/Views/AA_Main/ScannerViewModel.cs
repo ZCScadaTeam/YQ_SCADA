@@ -1,6 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Models;
+using DiskSortMachine.APP.Models.Localization;
+using DiskSortMachine.APP.Services.Localization;
+using DiskSortMachine.APP.ViewModels.Base;
 using INET.Tools;
 using System.Collections.ObjectModel;
 using DiskSortMachine.APP.Services;
@@ -13,7 +16,7 @@ namespace DiskSortMachine.APP.Views.AA_Main;
 /// <summary>
 /// 扫码枪Tab - 显示扫码记录和统计
 /// </summary>
-public partial class ScannerViewModel : ViewModelBase
+public partial class ScannerViewModel : LocalizableViewModel
 {
     private readonly AppLogger _logger;
     private readonly AutoPlcMesPrintService _autoPlcMesPrint;
@@ -59,7 +62,7 @@ public partial class ScannerViewModel : ViewModelBase
 
     #endregion
 
-    public ScannerViewModel()
+    public ScannerViewModel() : base(null!)
     {
         // 设计时构造函数
     }
@@ -68,7 +71,8 @@ public partial class ScannerViewModel : ViewModelBase
         [Inject(Name = "@Scanner")] AppLogger logger,
         AutoPlcMesPrintService autoPlcMesPrint,
         ScannerService scannerService,
-        StatisticsService statisticsService)
+        StatisticsService statisticsService,
+        LocalizationService localization) : base(localization)
     {
         _logger = logger;
         _autoPlcMesPrint = autoPlcMesPrint;
@@ -125,7 +129,9 @@ public partial class ScannerViewModel : ViewModelBase
                 Avalonia.Threading.Dispatcher.UIThread.Post(() =>
                 {
                     _logger.Debug($"在UI线程更新Scanner状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
-                    ScannerStatus = connected ? "已连接" : "未连接";
+                    ScannerStatus = connected 
+                        ? GetString(TranslationKeys.Status.Connected) 
+                        : GetString(TranslationKeys.Status.Disconnected);
                 });
             };
             
@@ -134,7 +140,9 @@ public partial class ScannerViewModel : ViewModelBase
             Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
                 _logger.Debug($"在UI线程初始化Scanner状态，线程ID: {Thread.CurrentThread.ManagedThreadId}");
-                ScannerStatus = _scannerService.IsConnected ? "已连接" : "未连接";
+                ScannerStatus = _scannerService.IsConnected 
+                    ? GetString(TranslationKeys.Status.Connected) 
+                    : GetString(TranslationKeys.Status.Disconnected);
             });
             
             _logger.Debug("ScannerViewModel.SubscribeEvents完成");
@@ -162,7 +170,7 @@ public partial class ScannerViewModel : ViewModelBase
             else
             {
                 TodayFailCount++;
-                LastScanData = "扫码失败";
+                LastScanData = GetString(TranslationKeys.Messages.ScanFailed);
             }
 
             // 更新持久化数据
@@ -189,7 +197,25 @@ public partial class ScannerViewModel : ViewModelBase
             Timestamp = DateTime.Now,
             Barcode = result.Data ?? "-",
             Success = result.Success,
-            Message = result.Success ? "扫码成功" : result.ErrorMessage ?? "扫码失败"
+            Message = result.Success 
+                ? GetString(TranslationKeys.Messages.ScanSuccess) 
+                : result.ErrorMessage ?? GetString(TranslationKeys.Messages.ScanFailed)
+        });
+    }
+
+    /// <summary>
+    /// 语言切换时更新状态文本
+    /// </summary>
+    protected override void OnLanguageChanged(object? sender, LanguageChangedEventArgs e)
+    {
+        base.OnLanguageChanged(sender, e);
+        
+        // 更新扫码器状态
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            ScannerStatus = _scannerService.IsConnected 
+                ? GetString(TranslationKeys.Status.Connected) 
+                : GetString(TranslationKeys.Status.Disconnected);
         });
     }
 

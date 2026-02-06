@@ -1,8 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DiskSortMachine.APP.Models.Localization;
 using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Services.Business;
 using DiskSortMachine.APP.Services.Communication;
+using DiskSortMachine.APP.Services.Localization;
+using DiskSortMachine.APP.ViewModels.Base;
 using INET.Tools;
 using System.Collections.ObjectModel;
 using ZC.IOC;
@@ -12,7 +15,7 @@ namespace DiskSortMachine.APP.Views.AA_Main;
 /// <summary>
 /// NG RFID写入Tab - 显示NG RFID写入记录
 /// </summary>
-public partial class NgRfidViewModel : ViewModelBase
+public partial class NgRfidViewModel : LocalizableViewModel
 {
     private readonly AppLogger _logger;
     private readonly AutoPlcNgRequestService _ngRequestService;
@@ -68,7 +71,7 @@ public partial class NgRfidViewModel : ViewModelBase
 
     #endregion
 
-    public NgRfidViewModel()
+    public NgRfidViewModel() : base(null!)
     {
         // 设计时构造函数
     }
@@ -78,7 +81,8 @@ public partial class NgRfidViewModel : ViewModelBase
         AutoPlcNgRequestService ngRequestService,
         AutoPlcService autoPlcService,
         RfidService rfidService,
-        StatisticsService statisticsService)
+        StatisticsService statisticsService,
+        LocalizationService localization) : base(localization)
     {
         _logger = logger;
         _ngRequestService = ngRequestService;
@@ -166,7 +170,9 @@ public partial class NgRfidViewModel : ViewModelBase
         {
             try
             {
-                AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+                AutoPlcStatus = _autoPlcService.IsConnected 
+                    ? GetString(TranslationKeys.Status.Connected) 
+                    : GetString(TranslationKeys.Status.Disconnected);
             }
             catch (Exception ex)
             {
@@ -182,7 +188,7 @@ public partial class NgRfidViewModel : ViewModelBase
     {
         try
         {
-            Rfid2Status = "就绪";
+            Rfid2Status = GetString(TranslationKeys.Messages.Ready);
             AddLog("RFID2状态检查完成", LogLevel.Info);
         }
         catch (Exception ex)
@@ -190,6 +196,16 @@ public partial class NgRfidViewModel : ViewModelBase
             _logger.Error(ex, "检查RFID2状态失败");
             AddLog($"检查RFID2状态失败: {ex.Message}", LogLevel.Error);
         }
+    }
+
+    /// <summary>
+    /// 语言切换时更新状态文本
+    /// </summary>
+    protected override void OnLanguageChanged(object? sender, LanguageChangedEventArgs e)
+    {
+        base.OnLanguageChanged(sender, e);
+        UpdateAutoPlcStatus();
+        CheckRfidStatus();
     }
 
     private void OnNgWriteProcessed(object? sender, NgWriteEventArgs e)
@@ -232,8 +248,12 @@ public partial class NgRfidViewModel : ViewModelBase
             Quantity = e.Quantity,
             DeviceId = e.DeviceId,
             LineCode = e.LineCode,
-            Status = e.Success ? "成功" : "失败",
-            Message = e.Message ?? (e.Success ? "FID写入成功" : "FID写入失败")
+            Status = e.Success 
+                ? GetString(TranslationKeys.Common.Success) 
+                : GetString(TranslationKeys.Messages.WriteFailed),
+            Message = e.Message ?? (e.Success 
+                ? GetString(TranslationKeys.Messages.WriteSuccess) 
+                : GetString(TranslationKeys.Messages.WriteFailed))
         });
     }
 

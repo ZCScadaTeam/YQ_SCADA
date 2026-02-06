@@ -1,6 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Models;
+using DiskSortMachine.APP.Models.Localization;
+using DiskSortMachine.APP.Services.Localization;
+using DiskSortMachine.APP.ViewModels.Base;
 using DiskSortMachine.APP.Serives.MES;
 using INET.Tools;
 using System.Collections.ObjectModel;
@@ -15,7 +18,7 @@ namespace DiskSortMachine.APP.Views.AA_Main;
 /// <summary>
 /// 收包机Tab - 显示包裹处理和MES交互
 /// </summary>
-public partial class PackageMachineViewModel : ViewModelBase
+public partial class PackageMachineViewModel : LocalizableViewModel
 {
     private readonly AppLogger _logger;
     private readonly AutoPlcMesPrintService _autoPlcMesPrint;
@@ -66,7 +69,7 @@ public partial class PackageMachineViewModel : ViewModelBase
 
     #endregion
 
-    public PackageMachineViewModel()
+    public PackageMachineViewModel() : base(null!)
     {
         // 设计时构造函数
     }
@@ -77,7 +80,8 @@ public partial class PackageMachineViewModel : ViewModelBase
         AutoPlcService autoPlcService,
         MesPrintService mesPrint,
         MesInterceptionService mesInterception,
-        StatisticsService statisticsService)
+        StatisticsService statisticsService,
+        LocalizationService localization) : base(localization)
     {
         _logger = logger;
         _autoPlcMesPrint = autoPlcMesPrint;
@@ -165,13 +169,24 @@ public partial class PackageMachineViewModel : ViewModelBase
         {
             try
             {
-                AutoPlcStatus = _autoPlcService.IsConnected ? "已连接" : "未连接";
+                AutoPlcStatus = _autoPlcService.IsConnected 
+                    ? GetString(TranslationKeys.Status.Connected) 
+                    : GetString(TranslationKeys.Status.Disconnected);
             }
             catch (Exception ex)
             {
                 _logger.Error(ex, "更新AutoPLC状态失败");
             }
         });
+    }
+
+    /// <summary>
+    /// 语言切换时更新状态文本
+    /// </summary>
+    protected override void OnLanguageChanged(object? sender, LanguageChangedEventArgs e)
+    {
+        base.OnLanguageChanged(sender, e);
+        UpdateAutoPlcStatus();
     }
 
 
@@ -203,8 +218,8 @@ public partial class PackageMachineViewModel : ViewModelBase
             Quantity = package.Quantity,
             PipelineName = package.PipelineName ?? string.Empty,  // 填充线别
             SideCode = package.SideCode ?? string.Empty,          // 填充侧边
-            Status = "已上传",
-            Message = "MES上传成功"
+            Status = GetString(TranslationKeys.Messages.Uploaded),
+            Message = GetString(TranslationKeys.Messages.UploadSuccess)
         });
     }
 

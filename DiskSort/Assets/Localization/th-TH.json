@@ -59,5 +59,19 @@
     "ScannerData": "ข้อมูลสแกนเนอร์",
     "NgRfidRecord": "บันทึกการเขียน NG RFID",
     "RfidTest": "ทดสอบ RFID"
+  },
+  "Actions": {
+    "ClearRecords": "ล้างบันทึก",
+    "ClearLogs": "ล้างบันทึก",
+    "ResetStatistics": "รีเซ็ตสถิติ"
+  },
+  "Messages": {
+    "Uploaded": "อัปโหลดแล้ว",
+    "UploadSuccess": "อัปโหลด MES สำเร็จ",
+    "ScanSuccess": "สแกนสำเร็จ",
+    "ScanFailed": "สแกนล้มเหลว",
+    "WriteSuccess": "เขียน RFID สำเร็จ",
+    "WriteFailed": "เขียน RFID ล้มเหลว",
+    "Ready": "พร้อม"
   }
 }

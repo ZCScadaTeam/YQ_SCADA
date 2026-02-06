@@ -59,5 +59,19 @@
     "ScannerData": "Data Pengimbas",
     "NgRfidRecord": "Rekod Penulisan NG RFID",
     "RfidTest": "Ujian RFID"
+  },
+  "Actions": {
+    "ClearRecords": "Kosongkan Rekod",
+    "ClearLogs": "Kosongkan Log",
+    "ResetStatistics": "Set Semula Statistik"
+  },
+  "Messages": {
+    "Uploaded": "Dimuat Naik",
+    "UploadSuccess": "Muat Naik MES Berjaya",
+    "ScanSuccess": "Imbasan Berjaya",
+    "ScanFailed": "Imbasan Gagal",
+    "WriteSuccess": "Penulisan RFID Berjaya",
+    "WriteFailed": "Penulisan RFID Gagal",
+    "Ready": "Sedia"
   }
 }

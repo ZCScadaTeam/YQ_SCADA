@@ -3,6 +3,9 @@ using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Enums;
+using DiskSortMachine.APP.Models.Localization;
+using DiskSortMachine.APP.Services.Localization;
+using DiskSortMachine.APP.ViewModels.Base;
 using INET.Tools;
 using System.Collections.ObjectModel;
 using DiskSortMachine.APP.Services;
@@ -15,7 +18,7 @@ namespace DiskSortMachine.APP.Views.AA_Main;
 /// <summary>
 /// 分流线数据Tab - 显示分流记录和统计
 /// </summary>
-public partial class FlowLineViewModel : ViewModelBase
+public partial class FlowLineViewModel : LocalizableViewModel
 {
     private readonly AppLogger _logger;
     private readonly FlowControlService _flowControl;
@@ -59,7 +62,7 @@ public partial class FlowLineViewModel : ViewModelBase
 
     #endregion
 
-    public FlowLineViewModel()
+    public FlowLineViewModel() : base(null!)
     {
         // 设计时构造函数
     }
@@ -69,7 +72,8 @@ public partial class FlowLineViewModel : ViewModelBase
         FlowControlService flowControl,
         Station3Service station3,
         WePlcService wePlcService,
-        StatisticsService statisticsService)
+        StatisticsService statisticsService,
+        LocalizationService localization) : base(localization)
     {
         _logger = logger;
         _flowControl = flowControl;
@@ -160,7 +164,9 @@ public partial class FlowLineViewModel : ViewModelBase
         {
             try
             {
-                WePlcStatus = _wePlcService.IsConnected ? "已连接" : "未连接";
+                WePlcStatus = _wePlcService.IsConnected 
+                    ? GetString(TranslationKeys.Status.Connected) 
+                    : GetString(TranslationKeys.Status.Disconnected);
             }
             catch (Exception ex)
             {
@@ -173,6 +179,15 @@ public partial class FlowLineViewModel : ViewModelBase
     {
         _flowControl.FlowCompleted -= OnFlowCompleted;
         _station3.Station3Completed -= OnStation3Completed;
+    }
+
+    /// <summary>
+    /// 语言切换时更新状态文本
+    /// </summary>
+    protected override void OnLanguageChanged(object? sender, LanguageChangedEventArgs e)
+    {
+        base.OnLanguageChanged(sender, e);
+        UpdateWePlcStatus();
     }
 
     private void OnFlowCompleted(object? sender, FlowCompletedEventArgs e)

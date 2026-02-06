@@ -59,5 +59,19 @@
     "ScannerData": "Scanner Data",
     "NgRfidRecord": "NG RFID Write Record",
     "RfidTest": "RFID Test"
+  },
+  "Actions": {
+    "ClearRecords": "Clear Records",
+    "ClearLogs": "Clear Logs",
+    "ResetStatistics": "Reset Statistics"
+  },
+  "Messages": {
+    "Uploaded": "Uploaded",
+    "UploadSuccess": "MES Upload Success",
+    "ScanSuccess": "Scan Success",
+    "ScanFailed": "Scan Failed",
+    "WriteSuccess": "RFID Write Success",
+    "WriteFailed": "RFID Write Failed",
+    "Ready": "Ready"
   }
 }

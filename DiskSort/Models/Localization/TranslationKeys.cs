@@ -96,4 +96,28 @@ public static class TranslationKeys
         public const string NgRfidRecord = "UnifiedMode.NgRfidRecord";
         public const string RfidTest = "UnifiedMode.RfidTest";
     }
+
+    /// <summary>
+    /// 操作按钮文本键
+    /// </summary>
+    public static class Actions
+    {
+        public const string ClearRecords = "Actions.ClearRecords";
+        public const string ClearLogs = "Actions.ClearLogs";
+        public const string ResetStatistics = "Actions.ResetStatistics";
+    }
+
+    /// <summary>
+    /// 消息文本键
+    /// </summary>
+    public static class Messages
+    {
+        public const string Uploaded = "Messages.Uploaded";
+        public const string UploadSuccess = "Messages.UploadSuccess";
+        public const string ScanSuccess = "Messages.ScanSuccess";
+        public const string ScanFailed = "Messages.ScanFailed";
+        public const string WriteSuccess = "Messages.WriteSuccess";
+        public const string WriteFailed = "Messages.WriteFailed";
+        public const string Ready = "Messages.Ready";
+    }
 }
