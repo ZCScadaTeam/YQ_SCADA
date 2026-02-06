@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             xmlns:loc="clr-namespace:DiskSortMachine.APP.Extensions"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
              x:DataType="aaMain:FlowLineViewModel"
              x:Class="DiskSortMachine.APP.Views.AA_Main.FlowLineView">
@@ -26,25 +27,25 @@
             <Border Background="{StaticResource Brush.Card}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
                 <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto">
                     <StackPanel Grid.Column="0" Spacing="4">
-                        <TextBlock Text="WE PLC状态" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{loc:Localize Key='FlowLine.WePlcStatus'}" FontSize="12" Foreground="#607D8B"/>
                         <TextBlock Text="{Binding WePlcStatus}" FontSize="18" FontWeight="Bold"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="4">
-                        <TextBlock Text="今日分流总数" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{loc:Localize Key='FlowLine.TodayFlowCount'}" FontSize="12" Foreground="#607D8B"/>
                         <TextBlock Text="{Binding TodayFlowCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Brush.Primary}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Spacing="4">
-                        <TextBlock Text="工位一" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{loc:Localize Key='FlowLine.Station1'}" FontSize="12" Foreground="#607D8B"/>
                         <TextBlock Text="{Binding Station1Count}" FontSize="18" FontWeight="Bold"/>
                     </StackPanel>
                     <StackPanel Grid.Column="3" Spacing="4">
-                        <TextBlock Text="工位二" FontSize="12" Foreground="#607D8B"/>
+                        <TextBlock Text="{loc:Localize Key='FlowLine.Station2'}" FontSize="12" Foreground="#607D8B"/>
                         <TextBlock Text="{Binding Station2Count}" FontSize="18" FontWeight="Bold"/>
                     </StackPanel>
                     <StackPanel Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="4" Margin="0,12,0,0">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Content="清除记录" Command="{Binding ClearFlowRecordsCommand}" Padding="12,6"/>
-                            <Button Content="重置统计" Command="{Binding ResetStatisticsCommand}" Padding="12,6"/>
+                            <Button Content="{loc:Localize Key='Actions.ClearRecords'}" Command="{Binding ClearFlowRecordsCommand}" Padding="12,6"/>
+                            <Button Content="{loc:Localize Key='Actions.ResetStatistics'}" Command="{Binding ResetStatisticsCommand}" Padding="12,6"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -53,7 +54,7 @@
             <!-- 分流记录 -->
             <Border Background="{StaticResource Brush.Card}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
                 <StackPanel Spacing="12">
-                    <TextBlock Text="分流记录" FontSize="16" FontWeight="Bold"/>
+                    <TextBlock Text="{loc:Localize Key='FlowLine.FlowRecords'}" FontSize="16" FontWeight="Bold"/>
                     <DataGrid ItemsSource="{Binding FlowRecords}" 
                               AutoGenerateColumns="False" 
                               IsReadOnly="True"
@@ -63,12 +64,12 @@
                               FontSize="14"
                               Height="400">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="180"/>
-                            <DataGridTextColumn Header="索引" Binding="{Binding Index}" Width="80"/>
-                            <DataGridTextColumn Header="Bin" Binding="{Binding GearNumber}" Width="80"/>
-                            <DataGridTextColumn Header="条码" Binding="{Binding DeviceId}" Width="150"/>
-                            <DataGridTextColumn Header="数量" Binding="{Binding Quantity}" Width="80"/>
-                            <DataGridTextColumn Header="分流方向" Binding="{Binding Direction}" Width="*"/>
+                            <DataGridTextColumn Header="{loc:Localize Key='FlowLine.Time'}" Binding="{Binding Timestamp, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="180"/>
+                            <DataGridTextColumn Header="{loc:Localize Key='FlowLine.Index'}" Binding="{Binding Index}" Width="80"/>
+                            <DataGridTextColumn Header="{loc:Localize Key='FlowLine.Bin'}" Binding="{Binding GearNumber}" Width="80"/>
+                            <DataGridTextColumn Header="{loc:Localize Key='FlowLine.Barcode'}" Binding="{Binding DeviceId}" Width="150"/>
+                            <DataGridTextColumn Header="{loc:Localize Key='FlowLine.Quantity'}" Binding="{Binding Quantity}" Width="80"/>
+                            <DataGridTextColumn Header="{loc:Localize Key='FlowLine.Direction'}" Binding="{Binding Direction}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>
@@ -78,8 +79,8 @@
             <Border Background="{StaticResource Brush.Card}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
                 <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="日志记录" FontSize="16" FontWeight="Bold"/>
-                        <Button Grid.Column="1" Content="清除日志" Command="{Binding ClearLogsCommand}" Padding="8,4"/>
+                        <TextBlock Text="{loc:Localize Key='FlowLine.LogRecords'}" FontSize="16" FontWeight="Bold"/>
+                        <Button Grid.Column="1" Content="{loc:Localize Key='Actions.ClearLogs'}" Command="{Binding ClearLogsCommand}" Padding="8,4"/>
                     </Grid>
                     <ListBox ItemsSource="{Binding LogRecords}" Height="200">
                         <ListBox.ItemTemplate>

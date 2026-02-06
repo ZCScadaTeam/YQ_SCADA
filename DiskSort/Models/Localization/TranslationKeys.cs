@@ -120,4 +120,84 @@ public static class TranslationKeys
         public const string WriteFailed = "Messages.WriteFailed";
         public const string Ready = "Messages.Ready";
     }
+
+    /// <summary>
+    /// FlowLine视图文本键
+    /// </summary>
+    public static class FlowLine
+    {
+        public const string WePlcStatus = "FlowLine.WePlcStatus";
+        public const string TodayFlowCount = "FlowLine.TodayFlowCount";
+        public const string Station1 = "FlowLine.Station1";
+        public const string Station2 = "FlowLine.Station2";
+        public const string FlowRecords = "FlowLine.FlowRecords";
+        public const string LogRecords = "FlowLine.LogRecords";
+        public const string Time = "FlowLine.Time";
+        public const string Index = "FlowLine.Index";
+        public const string Bin = "FlowLine.Bin";
+        public const string Barcode = "FlowLine.Barcode";
+        public const string Quantity = "FlowLine.Quantity";
+        public const string Direction = "FlowLine.Direction";
+    }
+
+    /// <summary>
+    /// PackageMachine视图文本键
+    /// </summary>
+    public static class PackageMachine
+    {
+        public const string AutoPlcStatus = "PackageMachine.AutoPlcStatus";
+        public const string TodayProcessedCount = "PackageMachine.TodayProcessedCount";
+        public const string SuccessCount = "PackageMachine.SuccessCount";
+        public const string FailCount = "PackageMachine.FailCount";
+        public const string CurrentPackageInfo = "PackageMachine.CurrentPackageInfo";
+        public const string BinNumber = "PackageMachine.BinNumber";
+        public const string MesRecords = "PackageMachine.MesRecords";
+        public const string LogRecords = "PackageMachine.LogRecords";
+        public const string PipelineName = "PackageMachine.PipelineName";
+        public const string SideCode = "PackageMachine.SideCode";
+    }
+
+    /// <summary>
+    /// Scanner视图文本键
+    /// </summary>
+    public static class Scanner
+    {
+        public const string ScannerStatus = "Scanner.ScannerStatus";
+        public const string TodayScanCount = "Scanner.TodayScanCount";
+        public const string SuccessCount = "Scanner.SuccessCount";
+        public const string FailCount = "Scanner.FailCount";
+        public const string RecentScan = "Scanner.RecentScan";
+        public const string ScanData = "Scanner.ScanData";
+        public const string ScanTime = "Scanner.ScanTime";
+        public const string ScanRecords = "Scanner.ScanRecords";
+        public const string ScanContent = "Scanner.ScanContent";
+        public const string LogRecords = "Scanner.LogRecords";
+    }
+
+    /// <summary>
+    /// NgRfid视图文本键
+    /// </summary>
+    public static class NgRfid
+    {
+        public const string Title = "NgRfid.Title";
+        public const string Description = "NgRfid.Description";
+        public const string AutoPlcStatus = "NgRfid.AutoPlcStatus";
+        public const string Rfid2Status = "NgRfid.Rfid2Status";
+        public const string TodayNgCount = "NgRfid.TodayNgCount";
+        public const string WriteSuccess = "NgRfid.WriteSuccess";
+        public const string WriteFailed = "NgRfid.WriteFailed";
+        public const string CurrentGearNumber = "NgRfid.CurrentGearNumber";
+        public const string CurrentDeviceId = "NgRfid.CurrentDeviceId";
+        public const string NgWriteRecords = "NgRfid.NgWriteRecords";
+        public const string LogTab = "NgRfid.LogTab";
+        public const string SerialNumber = "NgRfid.SerialNumber";
+        public const string Time = "NgRfid.Time";
+        public const string GearNumber = "NgRfid.GearNumber";
+        public const string Quantity = "NgRfid.Quantity";
+        public const string DeviceId = "NgRfid.DeviceId";
+        public const string LineCode = "NgRfid.LineCode";
+        public const string StatusColumn = "NgRfid.StatusColumn";
+        public const string Message = "NgRfid.Message";
+        public const string Level = "NgRfid.Level";
+    }
 }

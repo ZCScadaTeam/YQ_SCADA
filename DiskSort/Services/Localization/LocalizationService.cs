@@ -184,14 +184,12 @@ public class LocalizationService : INotifyPropertyChanged
     {
         try
         {
-            _logger.Debug($"[GetString] Requested key: '{key}', CurrentLanguage: {CurrentLanguage}");
             
             // 获取当前语言的资源字典
             var resourceDictionary = _resourceCache.TryGetValue(CurrentLanguage, out var dict)
                 ? dict
                 : LoadResourceFile(CurrentLanguage);
 
-            _logger.Debug($"[GetString] Resource dictionary has {resourceDictionary.Count} entries");
 
             // 查找翻译键
             if (!resourceDictionary.TryGetValue(key, out var translatedText))
@@ -200,8 +198,6 @@ public class LocalizationService : INotifyPropertyChanged
                 _logger.Debug($"[GetString] Available keys: {string.Join(", ", resourceDictionary.Keys.Take(10))}...");
                 return key;
             }
-
-            _logger.Debug($"[GetString] Found translation for '{key}': '{translatedText}'");
 
             // 如果没有参数，直接返回翻译文本
             if (args == null || args.Length == 0)

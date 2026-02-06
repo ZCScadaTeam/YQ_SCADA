@@ -55,7 +55,7 @@
             <Border Grid.Column="0" Background="{StaticResource Brush.Sidebar}" Width="180" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,1,0">
                 <StackPanel Margin="10" Spacing="10">
                     <StackPanel Spacing="6">
-                        <TextBlock Text="{loc:Localize Key=Navigation.NavigationLabel}" Foreground="#607D8B" FontSize="12"/>
+                        <TextBlock Text="{loc:Localize Key='Navigation.Navigation'}" Foreground="#607D8B" FontSize="12"/>
                         <Separator Background="{StaticResource Brush.Border}"/>
                     </StackPanel>
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowUnifiedModePageCommand  }">
