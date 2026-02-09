@@ -6,55 +6,26 @@ using ZC.IOC;
 namespace DiskSortMachine.APP.DataCollection.Services;
 
 /// <summary>
-/// 状态管理器 - 管理报警状态并检测状态变化
+/// 状态管理器 - 管理报警状态并检测状态变化（仅内存缓存）
 /// </summary>
 public class StateManager
 {
     private readonly ConcurrentDictionary<string, AlarmState> _alarmStates;
-    private readonly DatabaseService _databaseService;
     private readonly AppLogger _logger;
 
-    public StateManager(
-        DatabaseService databaseService,
-        [Inject(Name = "StateManager")] AppLogger logger)
+    public StateManager([Inject(Name = "StateManager")] AppLogger logger)
     {
-        _databaseService = databaseService ?? throw new ArgumentNullException(nameof(databaseService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _alarmStates = new ConcurrentDictionary<string, AlarmState>();
     }
 
     /// <summary>
-    /// 从数据库加载最后已知的报警状态
+    /// 初始化状态管理器（仅内存，无需从数据库加载）
     /// </summary>
-    public async Task LoadLastStatesAsync()
+    public Task InitializeAsync()
     {
-        try
-        {
-            _logger.Info("开始从数据库加载报警状态缓存...");
-
-            var caches = await _databaseService.GetAllAlarmStateCachesAsync();
-
-            foreach (var cache in caches)
-            {
-                var key = GetStateKey(cache.PlcName, cache.Address);
-                var state = new AlarmState
-                {
-                    PlcName = cache.PlcName,
-                    Address = cache.Address,
-                    IsActive = cache.IsActive,
-                    LastChangeTime = cache.LastChangeTime
-                };
-
-                _alarmStates[key] = state;
-            }
-
-            _logger.Info($"从数据库加载报警状态完成: 共 {caches.Count} 条记录");
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "从数据库加载报警状态失败");
-            throw;
-        }
+        _logger.Info("状态管理器初始化完成（内存模式）");
+        return Task.CompletedTask;
     }
 
     /// <summary>
@@ -133,7 +104,7 @@ public class StateManager
                 });
         }
 
-        _logger.Debug($"更新报警状态: PLC={plcName}, 数量={newStates.Count}");
+        //_logger.Debug($"更新报警状态: PLC={plcName}, 数量={newStates.Count}");
     }
 
     /// <summary>
@@ -146,45 +117,6 @@ public class StateManager
     {
         var key = GetStateKey(plcName, address);
         return _alarmStates.TryGetValue(key, out var state) && state.IsActive;
-    }
-
-    /// <summary>
-    /// 持久化状态到数据库
-    /// </summary>
-    /// <param name="plcName">PLC名称</param>
-    /// <param name="states">状态字典</param>
-    public async Task PersistStatesToDatabaseAsync(string plcName, Dictionary<string, bool> states)
-    {
-        try
-        {
-            var caches = new List<AlarmStateCache>();
-            var now = DateTime.Now;
-
-            foreach (var kvp in states)
-            {
-                var cache = new AlarmStateCache
-                {
-                    PlcName = plcName,
-                    Address = kvp.Key,
-                    IsActive = kvp.Value,
-                    LastChangeTime = now,
-                    UpdateTime = now
-                };
-
-                caches.Add(cache);
-            }
-
-            if (caches.Count > 0)
-            {
-                await _databaseService.UpsertAlarmStateCachesBatchAsync(caches);
-                _logger.Debug($"持久化报警状态到数据库: PLC={plcName}, 数量={caches.Count}");
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, $"持久化报警状态到数据库失败: PLC={plcName}");
-            // 不抛出异常，避免影响主流程
-        }
     }
 
     /// <summary>

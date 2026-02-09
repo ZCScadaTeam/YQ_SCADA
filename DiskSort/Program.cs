@@ -233,17 +233,42 @@ app.IOC.AddSingleton<AutoPlcNgRequestService>();
 
 #region 数据采集平台服务注册
 
+// ========== 配置加载器 ==========
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Config.DataCollectionConfigLoader>();
+
+// ========== 配置对象（从配置文件加载） ==========
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Config.DatabaseConfig>(creator: ioc =>
+{
+    var configLoader = ioc.Get<DiskSortMachine.APP.DataCollection.Config.DataCollectionConfigLoader>();
+    var configRoot = configLoader.LoadDatabaseConfig();
+    return configRoot.DatabaseConfig;
+});
+
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Config.MesConfig>(creator: ioc =>
+{
+    var configLoader = ioc.Get<DiskSortMachine.APP.DataCollection.Config.DataCollectionConfigLoader>();
+    var configRoot = configLoader.LoadMesConfig();
+    return configRoot.MesConfig;
+});
+
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Config.StatusConfig>(creator: ioc =>
+{
+    var configLoader = ioc.Get<DiskSortMachine.APP.DataCollection.Config.DataCollectionConfigLoader>();
+    var configRoot = configLoader.LoadStatusConfig();
+    return configRoot.StatusConfig;
+});
+
 // ========== 基础设施层服务 ==========
 app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Infrastructure.PlcConnectionPool>();
 app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Config.AlarmConfigLoader>();
 app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.DatabaseService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.StateManager>();
 
-// ========== 数据采集服务（注册为单例，在AppCore.StartDeviceServices中添加到ServiceManager） ==========
-app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.AlarmCollectorService>();
-app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.StatusCollectorService>();
+// ========== 数据采集服务 ==========
 app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.MesUploadService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.PlcDataCollectionService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.AlarmCollectorService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.StatusCollectorService>();
 
 #endregion
 	

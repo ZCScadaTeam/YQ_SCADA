@@ -1,6 +1,7 @@
 using DiskSort.DataCollection.Infrastructure;
 using DiskSortMachine.APP.DataCollection.Config;
 using DiskSortMachine.APP.DataCollection.Infrastructure;
+using DiskSortMachine.APP.Services;
 using INET.Tools;
 using ZC.IOC;
 
@@ -22,7 +23,6 @@ public class PlcDataCollectionService : IDisposable
     private readonly DataCollectionConfigLoader _configLoaderService;
     private readonly AppLogger _logger;
     private bool _disposed;
-    private bool _isRunning;
 
     public PlcDataCollectionService(
         PlcConnectionPool connectionPool,
@@ -51,12 +51,6 @@ public class PlcDataCollectionService : IDisposable
     /// </summary>
     public async Task StartAsync()
     {
-        if (_isRunning)
-        {
-            _logger.Warn("数据采集平台已在运行中");
-            return;
-        }
-
         _logger.Info("========================================");
         _logger.Info("启动PLC数据采集平台");
         _logger.Info("========================================");
@@ -64,20 +58,20 @@ public class PlcDataCollectionService : IDisposable
         try
         {
             // 1. 加载和验证配置
-            _logger.Info("步骤 1/7: 加载配置文件");
+            _logger.Info("步骤 1/5: 加载配置文件");
             await LoadAndValidateConfigsAsync();
 
             // 2. 初始化数据库
-            _logger.Info("步骤 2/7: 初始化数据库");
+            _logger.Info("步骤 2/5: 初始化数据库");
             await InitializeDatabaseAsync();
 
             // 3. 初始化PLC连接池
-            _logger.Info("步骤 3/7: 初始化PLC连接池");
+            _logger.Info("步骤 3/5: 初始化PLC连接池");
             await InitializePlcConnectionPoolAsync();
 
-            // 4. 加载报警状态缓存
-            _logger.Info("步骤 4/7: 加载报警状态缓存");
-            await LoadAlarmStateCacheAsync();
+            // 4. 初始化报警状态管理器
+            _logger.Info("步骤 4/5: 初始化报警状态管理器");
+            await _stateManager.InitializeAsync();
 
             // 5. 启动MES上传服务
             _logger.Info("步骤 5/7: 启动MES上传服务");
@@ -85,13 +79,11 @@ public class PlcDataCollectionService : IDisposable
 
             // 6. 启动报警采集服务
             _logger.Info("步骤 6/7: 启动报警采集服务");
-            await StartAlarmCollectorServiceAsync();
+            await _alarmCollectorService.StartAsync();
 
             // 7. 启动设备状态采集服务
-            _logger.Info("步骤 7/7: 启动设备状态采集服务");
-            await StartStatusCollectorServiceAsync();
-
-            _isRunning = true;
+            /*_logger.Info("步骤 7/7: 启动设备状态采集服务");
+            await _statusCollectorService.StartAsync();*/
 
             _logger.Info("========================================");
             _logger.Info("PLC数据采集平台启动完成");
@@ -102,11 +94,7 @@ public class PlcDataCollectionService : IDisposable
         }
         catch (Exception ex)
         {
-            _logger.Error(ex, "启动PLC数据采集平台失败");
-            
-            // 启动失败时清理资源
-            await CleanupAsync();
-            
+            _logger.Error(ex, "PLC数据采集平台启动失败");
             throw;
         }
     }
@@ -116,36 +104,13 @@ public class PlcDataCollectionService : IDisposable
     /// </summary>
     public async Task StopAsync()
     {
-        if (!_isRunning)
-        {
-            _logger.Warn("数据采集平台未运行");
-            return;
-        }
-
-        _logger.Info("========================================");
         _logger.Info("停止PLC数据采集平台");
-        _logger.Info("========================================");
 
         try
         {
-            // 1. 停止报警采集服务
-            _logger.Info("步骤 1/4: 停止报警采集服务");
-            await _alarmCollectorService.StopAsync();
-
-            // 2. 停止设备状态采集服务
-            _logger.Info("步骤 2/4: 停止设备状态采集服务");
-            await _statusCollectorService.StopAsync();
-
-            // 3. 停止MES上传服务
-            _logger.Info("步骤 3/4: 停止MES上传服务");
-            await _mesUploadService.StopAsync();
-
-            // 4. 关闭PLC连接
-            _logger.Info("步骤 4/4: 关闭PLC连接");
-            _connectionPool.Dispose();
-
-            _isRunning = false;
-
+            // 清理资源
+            await CleanupAsync();
+            
             _logger.Info("========================================");
             _logger.Info("PLC数据采集平台已停止");
             _logger.Info("========================================");
@@ -261,23 +226,6 @@ public class PlcDataCollectionService : IDisposable
     }
 
     /// <summary>
-    /// 加载报警状态缓存
-    /// </summary>
-    private async Task LoadAlarmStateCacheAsync()
-    {
-        try
-        {
-            await _stateManager.LoadLastStatesAsync();
-            _logger.Info("报警状态缓存加载完成");
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "加载报警状态缓存失败");
-            throw;
-        }
-    }
-
-    /// <summary>
     /// 启动MES上传服务
     /// </summary>
     private void StartMesUploadService()
@@ -295,40 +243,6 @@ public class PlcDataCollectionService : IDisposable
     }
 
     /// <summary>
-    /// 启动报警采集服务
-    /// </summary>
-    private async Task StartAlarmCollectorServiceAsync()
-    {
-        try
-        {
-            await _alarmCollectorService.StartAsync();
-            _logger.Info("报警采集服务启动完成");
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "启动报警采集服务失败");
-            throw;
-        }
-    }
-
-    /// <summary>
-    /// 启动设备状态采集服务
-    /// </summary>
-    private async Task StartStatusCollectorServiceAsync()
-    {
-        try
-        {
-            await _statusCollectorService.StartAsync();
-            _logger.Info("设备状态采集服务启动完成");
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "启动设备状态采集服务失败");
-            throw;
-        }
-    }
-
-    /// <summary>
     /// 清理资源
     /// </summary>
     private async Task CleanupAsync()
@@ -337,17 +251,11 @@ public class PlcDataCollectionService : IDisposable
         {
             _logger.Info("清理资源");
 
-            // 停止所有服务
-            if (_alarmCollectorService.IsRunning)
-            {
-                await _alarmCollectorService.StopAsync();
-            }
+            // 停止子服务
+            await _alarmCollectorService.StopAsync();
+            await _statusCollectorService.StopAsync();
 
-            if (_statusCollectorService.IsRunning)
-            {
-                await _statusCollectorService.StopAsync();
-            }
-
+            // 停止MES上传服务
             await _mesUploadService.StopAsync();
 
             // 关闭连接
@@ -362,11 +270,6 @@ public class PlcDataCollectionService : IDisposable
     }
 
     /// <summary>
-    /// 获取运行状态
-    /// </summary>
-    public bool IsRunning => _isRunning;
-
-    /// <summary>
     /// 获取系统状态摘要
     /// </summary>
     public SystemStatusSummary GetSystemStatus()
@@ -375,7 +278,7 @@ public class PlcDataCollectionService : IDisposable
         
         return new SystemStatusSummary
         {
-            IsRunning = _isRunning,
+            IsRunning = true,
             TotalPlcCount = connections.Count,
             OnlinePlcCount = connections.Count(c => c.IsOnline),
             OfflinePlcCount = connections.Count(c => !c.IsOnline),
@@ -394,16 +297,7 @@ public class PlcDataCollectionService : IDisposable
         }
 
         _logger.Info("释放PLC数据采集平台资源");
-
-        // 同步停止
-        StopAsync().GetAwaiter().GetResult();
-
-        // 释放服务
-        _alarmCollectorService.Dispose();
-        _statusCollectorService.Dispose();
-        _mesUploadService.Dispose();
-        _connectionPool.Dispose();
-
+        _connectionPool?.Dispose();
         _disposed = true;
     }
 }

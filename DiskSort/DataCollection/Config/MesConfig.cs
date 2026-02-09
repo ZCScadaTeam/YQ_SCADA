@@ -8,17 +8,17 @@ public class MesConfig
     /// <summary>
     /// MES服务器基础URL
     /// </summary>
-    public string BaseUrl { get; set; } = string.Empty;
+    public string BaseUrl { get; set; } = "http://10.187.40.38:8022";
 
     /// <summary>
     /// 报警上传接口端点
     /// </summary>
-    public string AlarmUploadEndpoint { get; set; } = "/alarms/upload";
+    public string AlarmUploadEndpoint { get; set; } = "/maxwell-mes-ams/reportAlarmToMes";
 
     /// <summary>
     /// 状态上传接口端点
     /// </summary>
-    public string StatusUploadEndpoint { get; set; } = "/status/upload";
+    public string StatusUploadEndpoint { get; set; } = "/maxwell-mes-main/changeEqptStatus";
 
     /// <summary>
     /// 请求超时（毫秒）

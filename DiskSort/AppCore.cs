@@ -2,6 +2,7 @@ using AppZC.MgnDu.Core.Models;
 using AppZC.MgnDu.Core.Models.Cfg;
 using AppZC.MgnDu.Core.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
+using DiskSortMachine.APP.DataCollection.Services;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Services.Business;
@@ -55,42 +56,18 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 		var logger = GetLogger("App");
 		try
 		{
-			logger.Info($"主窗口已加载，开始注册并启动设备服务... 线程ID: {Thread.CurrentThread.ManagedThreadId}");
+			logger.Info($"主窗口已加载，开始启动设备服务... 线程ID: {Thread.CurrentThread.ManagedThreadId}");
 			
-			// 先注册服务到ServiceManager
-			logger.Debug("正在注册自动收包机服务到ServiceManager...");
-			ServiceManager!
-				// 通信服务
-				.AddService(IOC.Get<DiskSortMachine.APP.Services.Communication.AutoPlcService>())
-				.AddService(IOC.Get<DiskSortMachine.APP.Services.Communication.WePlcService>())
-				.AddService(IOC.Get<RfidService>())
-				.AddService(IOC.Get<DiskSortMachine.APP.Services.Communication.ScannerService>())
-				// PLC心跳服务
-				.AddService(IOC.Get<PlcHeartbeatService>())
-				// WE-包装线PLC业务服务（对应老程序的WePLC）
-				.AddService(IOC.Get<FlowControlService>())
-				.AddService(IOC.Get<Station3Service>())
-				.AddService(IOC.Get<Station3SideFlowService>())
-				.AddService(IOC.Get<Station1BackupService>())
-				.AddService(IOC.Get<MesPrintMonitorService>())
-				// 自动收包机PLC业务服务（对应老程序的PLC22）
-				.AddService(IOC.Get<AutoPlcStation1Service>())
-				.AddService(IOC.Get<AutoPlcStation2Service>())
-				.AddService(IOC.Get<AutoPlcMesPrintService>())
-				.AddService(IOC.Get<AutoPlcNgRequestService>())
-				// 数据采集平台服务
-				.AddService(IOC.Get<DiskSortMachine.APP.DataCollection.Services.PlcDataCollectionService>())
-				.AddService(IOC.Get<DiskSortMachine.APP.DataCollection.Services.AlarmCollectorService>())
-				.AddService(IOC.Get<DiskSortMachine.APP.DataCollection.Services.StatusCollectorService>())
-				.AddService(IOC.Get<DiskSortMachine.APP.DataCollection.Services.MesUploadService>());
-			
-			logger.Info("自动收包机服务注册完成");
-			
-			// 然后启动所有服务
+			// 启动 ServiceManager 中的服务（如果有的话）
 			logger.Debug("调用ServiceManager.Start()");
-			ServiceManager.Start();
+			ServiceManager!.Start();
+			
+			// 手动启动 PLC数据采集平台主服务（普通服务）
+			logger.Debug("启动PLC数据采集平台主服务...");
+			var plcDataService = IOC.Get<PlcDataCollectionService>();
+			_ = plcDataService.StartAsync();
+			
 			logger.Info("设备服务启动完成");
-			logger.Info("服务列表：WePlc, AutoPlc, RFID1, RFID2, Scanner, PlcHeartbeat, FlowControl, Station3, Station3SideFlow, Station1Backup, MesPrintMonitor, AutoPlcStation1, AutoPlcStation2, AutoPlcMesPrint, AutoPlcNgRequest, PlcDataCollection, AlarmCollector, StatusCollector, MesUpload");
 		}
 		catch (Exception ex)
 		{

@@ -1,6 +1,6 @@
 {
   "MesConfig": {
-    "BaseUrl": "http://mes-server/api",
+    "BaseUrl": "http://10.187.40.38:8022/maxwell-mes-wms",
     "AlarmUploadEndpoint": "/alarms/upload",
     "StatusUploadEndpoint": "/status/upload",
     "Timeout": 5000,

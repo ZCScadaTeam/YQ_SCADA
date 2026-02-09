@@ -47,6 +47,15 @@ public class DataCollectionConfigLoader
     }
 
     /// <summary>
+    /// 加载状态配置
+    /// </summary>
+    public StatusConfigRoot LoadStatusConfig()
+    {
+        var configPath = Path.Combine(_configBasePath, "StatusConfig.json");
+        return LoadConfig<StatusConfigRoot>(configPath, "状态配置");
+    }
+
+    /// <summary>
     /// 通用配置加载方法
     /// </summary>
     private T LoadConfig<T>(string filePath, string configName) where T : new()

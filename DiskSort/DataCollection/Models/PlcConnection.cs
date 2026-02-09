@@ -46,7 +46,7 @@ public class PlcConnection
     /// <summary>
     /// 扫描间隔（毫秒）
     /// </summary>
-    public int ScanInterval { get; set; }
+    public int ScanInterval { get; set; } = 1000;
 
     /// <summary>
     /// 重连间隔（毫秒）

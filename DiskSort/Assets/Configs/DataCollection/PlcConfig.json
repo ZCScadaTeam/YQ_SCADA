@@ -7,10 +7,10 @@
       "PlcType": "S1200",
       "Rack": 0,
       "Slot": 1,
-      "ScanInterval": 200,
+      "ScanInterval": 1000,
       "ReconnectInterval": 5000,
       "Timeout": 3000,
-      "AlarmConfigFile": "Assets/AlarmConfigs/立库1报警配置.xlsx",
+      "AlarmConfigFile": "立库报警配置.csv",
       "Enabled": true
     },
     {
@@ -20,10 +20,10 @@
       "PlcType": "S1200",
       "Rack": 0,
       "Slot": 1,
-      "ScanInterval": 200,
+      "ScanInterval": 1000,
       "ReconnectInterval": 5000,
       "Timeout": 3000,
-      "AlarmConfigFile": "Assets/AlarmConfigs/立库2报警配置.xlsx",
+      "AlarmConfigFile": "立库报警配置.csv",
       "Enabled": true
     },
     {
@@ -33,10 +33,10 @@
       "PlcType": "S1200",
       "Rack": 0,
       "Slot": 1,
-      "ScanInterval": 200,
+      "ScanInterval": 1000,
       "ReconnectInterval": 5000,
       "Timeout": 3000,
-      "AlarmConfigFile": "Assets/AlarmConfigs/立库3报警配置.xlsx",
+      "AlarmConfigFile": "立库报警配置.csv",
       "Enabled": true
     },
     {
@@ -46,10 +46,10 @@
       "PlcType": "S1200",
       "Rack": 0,
       "Slot": 1,
-      "ScanInterval": 200,
+      "ScanInterval": 1000,
       "ReconnectInterval": 5000,
       "Timeout": 3000,
-      "AlarmConfigFile": "Assets/AlarmConfigs/立库4报警配置.xlsx",
+      "AlarmConfigFile": "立库报警配置.csv",
       "Enabled": true
     },
     {
@@ -59,10 +59,10 @@
       "PlcType": "S1200",
       "Rack": 0,
       "Slot": 1,
-      "ScanInterval": 200,
+      "ScanInterval": 1000,
       "ReconnectInterval": 5000,
       "Timeout": 3000,
-      "AlarmConfigFile": "Assets/AlarmConfigs/立库5报警配置.xlsx",
+      "AlarmConfigFile": "立库报警配置.csv",
       "Enabled": true
     },
     {
@@ -72,10 +72,10 @@
       "PlcType": "S1200",
       "Rack": 0,
       "Slot": 1,
-      "ScanInterval": 200,
+      "ScanInterval": 1000,
       "ReconnectInterval": 5000,
       "Timeout": 3000,
-      "AlarmConfigFile": "Assets/AlarmConfigs/立库6报警配置.xlsx",
+      "AlarmConfigFile": "立库报警配置.csv",
       "Enabled": true
     },
     {
@@ -85,10 +85,10 @@
       "PlcType": "S1200",
       "Rack": 0,
       "Slot": 1,
-      "ScanInterval": 200,
+      "ScanInterval": 1000,
       "ReconnectInterval": 5000,
       "Timeout": 3000,
-      "AlarmConfigFile": "Assets/AlarmConfigs/立库7报警配置.xlsx",
+      "AlarmConfigFile": "立库报警配置.csv",
       "Enabled": true
     },
     {
@@ -98,10 +98,10 @@
       "PlcType": "S1200",
       "Rack": 0,
       "Slot": 1,
-      "ScanInterval": 200,
+      "ScanInterval": 1000,
       "ReconnectInterval": 5000,
       "Timeout": 3000,
-      "AlarmConfigFile": "Assets/AlarmConfigs/立库8报警配置.xlsx",
+      "AlarmConfigFile": "立库报警配置.csv",
       "Enabled": true
     },
     {
@@ -111,10 +111,10 @@
       "PlcType": "S1200",
       "Rack": 0,
       "Slot": 1,
-      "ScanInterval": 200,
+      "ScanInterval": 1000,
       "ReconnectInterval": 5000,
       "Timeout": 3000,
-      "AlarmConfigFile": "Assets/AlarmConfigs/立库9报警配置.xlsx",
+      "AlarmConfigFile": "立库报警配置.csv",
       "Enabled": true
     },
     {
@@ -124,10 +124,10 @@
       "PlcType": "S1200",
       "Rack": 0,
       "Slot": 1,
-      "ScanInterval": 200,
+      "ScanInterval": 1000,
       "ReconnectInterval": 5000,
       "Timeout": 3000,
-      "AlarmConfigFile": "Assets/AlarmConfigs/立库10报警配置.xlsx",
+      "AlarmConfigFile": "立库报警配置.csv",
       "Enabled": true
     }
   ]

@@ -52,7 +52,7 @@
   },
   
   "Mes": {
-    "BaseUrl": "http://10.187.40.38:8022/maxwell-mes-wms",
+    "BaseUrl": "http://10.187.40.38:8022/maxwell-mes-main",
     "TestUrl": "http://10.187.40.41:8839/maxwell-mes-wms",
     "UseTestEnvironment": true,
     "Timeout": 30000,

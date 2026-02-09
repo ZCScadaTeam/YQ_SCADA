@@ -32,9 +32,9 @@ public class AlarmDefinition
     public string Category { get; set; } = string.Empty;
 
     /// <summary>
-    /// 报警代码 (可选，用于MES上传)
+    /// 报警代码 (用于MES上传，如果未指定则使用地址)
     /// </summary>
-    public string? AlarmCode { get; set; }
+    public string AlarmCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 所属PLC名称

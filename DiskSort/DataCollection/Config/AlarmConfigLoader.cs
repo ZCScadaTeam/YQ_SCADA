@@ -1,4 +1,3 @@
-using ClosedXML.Excel;
 using DiskSort.DataCollection.Infrastructure;
 using DiskSort.DataCollection.Models;
 using INET.Tools;
@@ -8,7 +7,7 @@ namespace DiskSortMachine.APP.DataCollection.Config;
 
 /// <summary>
 /// 报警配置加载器
-/// 从Excel文件加载报警地址配置
+/// 从CSV文件加载报警地址配置
 /// </summary>
 public class AlarmConfigLoader
 {
@@ -32,20 +31,20 @@ public class AlarmConfigLoader
     }
 
     /// <summary>
-    /// 从Excel文件加载报警配置
+    /// 从CSV文件加载报警配置
     /// </summary>
-    /// <param name="filePath">Excel文件路径（相对或绝对路径）</param>
+    /// <param name="filePath">CSV文件路径（相对或绝对路径）</param>
     /// <param name="plcName">PLC名称</param>
     /// <returns>报警定义列表</returns>
     public async Task<List<AlarmDefinition>> LoadFromExcelAsync(string filePath, string plcName)
     {
-        return await Task.Run(() => LoadFromExcel(filePath, plcName));
+        return await Task.Run(() => LoadFromCsv(filePath, plcName));
     }
 
     /// <summary>
-    /// 从Excel文件加载报警配置（同步版本）
+    /// 从CSV文件加载报警配置（同步版本）
     /// </summary>
-    public List<AlarmDefinition> LoadFromExcel(string filePath, string plcName)
+    public List<AlarmDefinition> LoadFromCsv(string filePath, string plcName)
     {
         try
         {
@@ -54,10 +53,19 @@ public class AlarmConfigLoader
                 ? filePath 
                 : Path.Combine(_configBasePath, filePath);
 
+            // 如果文件不存在，尝试添加.csv扩展名
             if (!File.Exists(fullPath))
             {
-                _logger.Error($"报警配置文件不存在: {fullPath}");
-                return new List<AlarmDefinition>();
+                var csvPath = Path.ChangeExtension(fullPath, ".csv");
+                if (File.Exists(csvPath))
+                {
+                    fullPath = csvPath;
+                }
+                else
+                {
+                    _logger.Error($"报警配置文件不存在: {fullPath}");
+                    return new List<AlarmDefinition>();
+                }
             }
 
             _logger.Info($"开始加载报警配置: {fullPath}");
@@ -65,51 +73,47 @@ public class AlarmConfigLoader
             var definitions = new List<AlarmDefinition>();
             var errors = new List<string>();
 
-            using (var workbook = new XLWorkbook(fullPath))
+            // 读取CSV文件
+            var lines = File.ReadAllLines(fullPath, System.Text.Encoding.UTF8);
+            
+            if (lines.Length == 0)
             {
-                // 获取第一个工作表
-                var worksheet = workbook.Worksheet(1);
+                _logger.Error("CSV文件为空");
+                return new List<AlarmDefinition>();
+            }
+
+            // 解析表头
+            var headerLine = lines[0];
+            var columnMap = ParseCsvHeaders(headerLine);
+            
+            if (!ValidateColumnMap(columnMap, out var validationError))
+            {
+                _logger.Error($"表头验证失败: {validationError}");
+                return new List<AlarmDefinition>();
+            }
+
+            // 读取数据行
+            for (int i = 1; i < lines.Length; i++)
+            {
+                var line = lines[i].Trim();
                 
-                // 查找表头行
-                var headerRow = FindHeaderRow(worksheet);
-                if (headerRow == null)
-                {
-                    _logger.Error($"未找到有效的表头行，期望包含: 地址/Address, 描述/Description");
-                    return new List<AlarmDefinition>();
-                }
+                // 跳过空行
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
 
-                // 解析列索引
-                var columnMap = ParseColumnHeaders(headerRow);
-                if (!ValidateColumnMap(columnMap, out var validationError))
+                try
                 {
-                    _logger.Error($"表头验证失败: {validationError}");
-                    return new List<AlarmDefinition>();
-                }
-
-                // 读取数据行
-                var lastRow = worksheet.LastRowUsed()?.RowNumber() ?? 0;
-                for (int rowNum = headerRow.RowNumber() + 1; rowNum <= lastRow; rowNum++)
-                {
-                    var row = worksheet.Row(rowNum);
-                    
-                    // 跳过空行
-                    if (row.IsEmpty())
-                        continue;
-
-                    try
+                    var definition = ParseCsvRow(line, columnMap, plcName, i + 1);
+                    if (definition != null)
                     {
-                        var definition = ParseRow(row, columnMap, plcName, rowNum);
-                        if (definition != null)
-                        {
-                            definitions.Add(definition);
-                        }
+                        definitions.Add(definition);
                     }
-                    catch (Exception ex)
-                    {
-                        var error = $"行 {rowNum} 解析失败: {ex.Message}";
-                        errors.Add(error);
-                        _logger.Warn(error);
-                    }
+                }
+                catch (Exception ex)
+                {
+                    var error = $"行 {i + 1} 解析失败: {ex.Message}";
+                    errors.Add(error);
+                    _logger.Warn(error);
                 }
             }
 
@@ -224,76 +228,86 @@ public class AlarmConfigLoader
     #region 私有辅助方法
 
     /// <summary>
-    /// 查找表头行
+    /// 解析CSV表头
     /// </summary>
-    private IXLRow? FindHeaderRow(IXLWorksheet worksheet)
-    {
-        // 在前10行中查找包含"地址"或"Address"的行
-        for (int i = 1; i <= Math.Min(10, worksheet.LastRowUsed()?.RowNumber() ?? 0); i++)
-        {
-            var row = worksheet.Row(i);
-            var cellValues = row.CellsUsed().Select(c => c.GetString().Trim()).ToList();
-            
-            if (cellValues.Any(v => 
-                v.Contains("地址", StringComparison.OrdinalIgnoreCase) || 
-                v.Contains("Address", StringComparison.OrdinalIgnoreCase)))
-            {
-                return row;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    /// 解析列标题
-    /// </summary>
-    private Dictionary<string, int> ParseColumnHeaders(IXLRow headerRow)
+    private Dictionary<string, int> ParseCsvHeaders(string headerLine)
     {
         var columnMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var headers = SplitCsvLine(headerLine);
 
-        foreach (var cell in headerRow.CellsUsed())
+        for (int i = 0; i < headers.Length; i++)
         {
-            var header = cell.GetString().Trim();
-            var columnIndex = cell.Address.ColumnNumber;
+            var header = headers[i].Trim();
 
             // 地址列
             if (header.Contains("地址", StringComparison.OrdinalIgnoreCase) || 
                 header.Contains("Address", StringComparison.OrdinalIgnoreCase))
             {
-                columnMap["Address"] = columnIndex;
+                columnMap["Address"] = i;
             }
             // 描述列
             else if (header.Contains("描述", StringComparison.OrdinalIgnoreCase) || 
                      header.Contains("Description", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("说明", StringComparison.OrdinalIgnoreCase))
             {
-                columnMap["Description"] = columnIndex;
+                columnMap["Description"] = i;
             }
             // 级别列
             else if (header.Contains("级别", StringComparison.OrdinalIgnoreCase) || 
                      header.Contains("Level", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("等级", StringComparison.OrdinalIgnoreCase))
             {
-                columnMap["Level"] = columnIndex;
+                columnMap["Level"] = i;
             }
             // 类别列
             else if (header.Contains("类别", StringComparison.OrdinalIgnoreCase) || 
                      header.Contains("Category", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("分类", StringComparison.OrdinalIgnoreCase))
             {
-                columnMap["Category"] = columnIndex;
+                columnMap["Category"] = i;
             }
             // 报警代码列
             else if (header.Contains("代码", StringComparison.OrdinalIgnoreCase) || 
                      header.Contains("Code", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("编码", StringComparison.OrdinalIgnoreCase))
             {
-                columnMap["Code"] = columnIndex;
+                columnMap["Code"] = i;
             }
         }
 
         return columnMap;
+    }
+
+    /// <summary>
+    /// 分割CSV行（处理引号内的逗号）
+    /// </summary>
+    private string[] SplitCsvLine(string line)
+    {
+        var result = new List<string>();
+        var current = new System.Text.StringBuilder();
+        bool inQuotes = false;
+
+        for (int i = 0; i < line.Length; i++)
+        {
+            char c = line[i];
+
+            if (c == '"')
+            {
+                inQuotes = !inQuotes;
+            }
+            else if (c == ',' && !inQuotes)
+            {
+                result.Add(current.ToString());
+                current.Clear();
+            }
+            else
+            {
+                current.Append(c);
+            }
+        }
+
+        result.Add(current.ToString());
+        return result.ToArray();
     }
 
     /// <summary>
@@ -319,17 +333,25 @@ public class AlarmConfigLoader
     }
 
     /// <summary>
-    /// 解析数据行
+    /// 解析CSV数据行
     /// </summary>
-    private AlarmDefinition? ParseRow(IXLRow row, Dictionary<string, int> columnMap, string plcName, int rowNum)
+    private AlarmDefinition? ParseCsvRow(string line, Dictionary<string, int> columnMap, string plcName, int rowNum)
     {
+        var values = SplitCsvLine(line);
+
         // 读取地址
-        var customAddress = row.Cell(columnMap["Address"]).GetString().Trim();
+        var customAddress = values.Length > columnMap["Address"] 
+            ? values[columnMap["Address"]].Trim().Trim('"') 
+            : string.Empty;
+        
         if (string.IsNullOrWhiteSpace(customAddress))
             return null;
 
         // 读取描述
-        var description = row.Cell(columnMap["Description"]).GetString().Trim();
+        var description = values.Length > columnMap["Description"] 
+            ? values[columnMap["Description"]].Trim().Trim('"') 
+            : string.Empty;
+        
         if (string.IsNullOrWhiteSpace(description))
             return null;
 
@@ -347,9 +369,9 @@ public class AlarmConfigLoader
 
         // 读取级别（可选，默认为2-警告）
         var level = 2;
-        if (columnMap.ContainsKey("Level"))
+        if (columnMap.ContainsKey("Level") && values.Length > columnMap["Level"])
         {
-            var levelStr = row.Cell(columnMap["Level"]).GetString().Trim();
+            var levelStr = values[columnMap["Level"]].Trim().Trim('"');
             if (!string.IsNullOrWhiteSpace(levelStr))
             {
                 if (int.TryParse(levelStr, out var parsedLevel))
@@ -372,16 +394,16 @@ public class AlarmConfigLoader
 
         // 读取类别（可选）
         var category = string.Empty;
-        if (columnMap.ContainsKey("Category"))
+        if (columnMap.ContainsKey("Category") && values.Length > columnMap["Category"])
         {
-            category = row.Cell(columnMap["Category"]).GetString().Trim();
+            category = values[columnMap["Category"]].Trim().Trim('"');
         }
 
-        // 读取报警代码（可选）
-        string? alarmCode = null;
-        if (columnMap.ContainsKey("Code"))
+        // 读取报警代码（可选，如果没有提供则使用地址作为代码）
+        string alarmCode = customAddress; // 默认使用地址
+        if (columnMap.ContainsKey("Code") && values.Length > columnMap["Code"])
         {
-            var code = row.Cell(columnMap["Code"]).GetString().Trim();
+            var code = values[columnMap["Code"]].Trim().Trim('"');
             if (!string.IsNullOrWhiteSpace(code))
             {
                 alarmCode = code;

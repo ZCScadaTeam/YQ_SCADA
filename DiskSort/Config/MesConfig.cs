@@ -12,7 +12,7 @@ namespace DiskSortMachine.APP.Config
         /// MES服务器基础URL
         /// </summary>
         [Required]
-        public string MesBaseUrl { get; set; } = "http://localhost:8080";
+        public string MesBaseUrl { get; set; } = "http://10.187.40.38:8022/maxwell-mes-main";
 
         /// <summary>
         /// 全局备份根目录

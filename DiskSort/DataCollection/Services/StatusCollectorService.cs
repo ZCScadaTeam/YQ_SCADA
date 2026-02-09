@@ -3,6 +3,7 @@ using DiskSort.DataCollection.Models;
 using DiskSortMachine.APP.DataCollection.Config;
 using DiskSortMachine.APP.DataCollection.Infrastructure;
 using DiskSortMachine.APP.DataCollection.Models;
+using DiskSortMachine.APP.Services;
 using INET.Tools;
 using ZC.IOC;
 
@@ -22,7 +23,6 @@ public class StatusCollectorService : IDisposable
     private readonly Dictionary<string, List<StatusDefinition>> _plcStatusConfigs;
     private readonly StatusConfig _statusConfig;
     private bool _disposed;
-    private bool _isRunning;
 
     public StatusCollectorService(
         PlcConnectionPool connectionPool,
@@ -45,12 +45,6 @@ public class StatusCollectorService : IDisposable
     /// </summary>
     public async Task StartAsync()
     {
-        if (_isRunning)
-        {
-            _logger.Warn("设备状态采集服务已在运行中");
-            return;
-        }
-
         if (!_statusConfig.Enabled)
         {
             _logger.Info("设备状态采集服务已禁用");
@@ -88,7 +82,6 @@ public class StatusCollectorService : IDisposable
                 _logger.Info($"已启动PLC {connection.Name} 的状态采集任务");
             }
 
-            _isRunning = true;
             _logger.Info($"设备状态采集服务启动完成，共 {_collectorTasks.Count} 个采集任务");
         }
         catch (Exception ex)
@@ -103,12 +96,6 @@ public class StatusCollectorService : IDisposable
     /// </summary>
     public async Task StopAsync()
     {
-        if (!_isRunning)
-        {
-            _logger.Warn("设备状态采集服务未运行");
-            return;
-        }
-
         _logger.Info("停止设备状态采集服务");
 
         try
@@ -117,9 +104,11 @@ public class StatusCollectorService : IDisposable
             _cts.Cancel();
 
             // 等待所有采集任务完成
-            await Task.WhenAll(_collectorTasks);
+            if (_collectorTasks.Count > 0)
+            {
+                await Task.WhenAll(_collectorTasks);
+            }
 
-            _isRunning = false;
             _logger.Info("设备状态采集服务已停止");
         }
         catch (Exception ex)
@@ -269,7 +258,7 @@ public class StatusCollectorService : IDisposable
 
                     var collectDuration = (DateTime.Now - collectStartTime).TotalMilliseconds;
                     _logger.Info($"PLC {plcName} 状态数据已加入上传队列 (采集周期 #{collectCount}): " +
-                               $"{statusData.Count} 个状态, 耗时: {collectDuration:F0}ms");
+                                 $"{statusData.Count} 个状态, 耗时: {collectDuration:F0}ms");
                 }
 
                 // 等待上传间隔
@@ -483,11 +472,6 @@ public class StatusCollectorService : IDisposable
     }
 
     /// <summary>
-    /// 获取运行状态
-    /// </summary>
-    public bool IsRunning => _isRunning;
-
-    /// <summary>
     /// 获取采集任务数量
     /// </summary>
     public int GetCollectorTaskCount() => _collectorTasks.Count;
@@ -505,10 +489,8 @@ public class StatusCollectorService : IDisposable
         }
 
         _logger.Info("释放设备状态采集服务资源");
-
         _cts.Cancel();
         _cts.Dispose();
-
         _disposed = true;
     }
 }

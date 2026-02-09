@@ -100,7 +100,9 @@ public class PlcConnectionPool : IDisposable
     {
         if (_connections.TryGetValue(plcName, out var connection))
         {
-            return connection.IsOnline && connection.Client.IsConnected;
+            // 只检查我们自己维护的 IsOnline 标记
+            // Client.IsConnected 可能在连接成功后有延迟
+            return connection.IsOnline;
         }
         return false;
     }

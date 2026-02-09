@@ -1,0 +1,7 @@
+{
+  "StatusConfig": {
+    "UploadInterval": 5000,
+    "Enabled": true,
+    "StatusConfigFile": ""
+  }
+}

@@ -4,6 +4,7 @@ using DiskSortMachine.APP.DataCollection.Config;
 using DiskSortMachine.APP.DataCollection.Infrastructure;
 using DiskSortMachine.APP.DataCollection.Models;
 using DiskSortMachine.APP.Models;
+using DiskSortMachine.APP.Services;
 using INET.Tools;
 using ZC.IOC;
 
@@ -25,7 +26,6 @@ public class AlarmCollectorService : IDisposable
     private readonly List<Task> _collectorTasks;
     private readonly Dictionary<string, List<AlarmDefinition>> _plcAlarmConfigs;
     private bool _disposed;
-    private bool _isRunning;
 
     public AlarmCollectorService(
         PlcConnectionPool connectionPool,
@@ -52,12 +52,6 @@ public class AlarmCollectorService : IDisposable
     /// </summary>
     public async Task StartAsync()
     {
-        if (_isRunning)
-        {
-            _logger.Warn("报警采集服务已在运行中");
-            return;
-        }
-
         _logger.Info("启动报警采集服务");
 
         try
@@ -88,7 +82,6 @@ public class AlarmCollectorService : IDisposable
                 _logger.Info($"已启动PLC {connection.Name} 的报警采集任务");
             }
 
-            _isRunning = true;
             _logger.Info($"报警采集服务启动完成，共 {_collectorTasks.Count} 个采集任务");
         }
         catch (Exception ex)
@@ -103,12 +96,6 @@ public class AlarmCollectorService : IDisposable
     /// </summary>
     public async Task StopAsync()
     {
-        if (!_isRunning)
-        {
-            _logger.Warn("报警采集服务未运行");
-            return;
-        }
-
         _logger.Info("停止报警采集服务");
 
         try
@@ -117,9 +104,11 @@ public class AlarmCollectorService : IDisposable
             _cts.Cancel();
 
             // 等待所有采集任务完成
-            await Task.WhenAll(_collectorTasks);
+            if (_collectorTasks.Count > 0)
+            {
+                await Task.WhenAll(_collectorTasks);
+            }
 
-            _isRunning = false;
             _logger.Info("报警采集服务已停止");
         }
         catch (Exception ex)
@@ -192,7 +181,7 @@ public class AlarmCollectorService : IDisposable
         var scanInterval = connection.ScanInterval;
         var scanCount = 0;
 
-        _logger.Info($"PLC {plcName} 采集配置: 报警数={alarms.Count}, 扫描间隔={scanInterval}ms");
+       // _logger.Info($"PLC {plcName} 采集配置: 报警数={alarms.Count}, 扫描间隔={scanInterval}ms");
 
         while (!cancellationToken.IsCancellationRequested)
         {
@@ -233,15 +222,12 @@ public class AlarmCollectorService : IDisposable
                         await ProcessAlarmChangesAsync(plcName, changes, alarms);
                     }
 
-                    // 更新状态
+                    // 更新状态（仅内存）
                     _stateManager.UpdateStates(plcName, currentStates);
-
-                    // 定期持久化状态到数据库
-                    await _stateManager.PersistStatesToDatabaseAsync(plcName, currentStates);
                     
                     // 计算扫描周期时间
                     var scanDuration = (DateTime.Now - scanStartTime).TotalMilliseconds;
-                    _logger.Debug($"PLC {plcName} 扫描周期 #{scanCount} 完成，耗时: {scanDuration:F0}ms");
+                    //_logger.Debug($"PLC {plcName} 扫描周期 #{scanCount} 完成，耗时: {scanDuration:F0}ms");
                 }
 
                 // 等待扫描间隔
@@ -276,7 +262,7 @@ public class AlarmCollectorService : IDisposable
     {
         try
         {
-            _logger.Debug($"PLC {connection.Name} 开始批量读取报警数据，共 {alarms.Count} 个报警地址");
+            //_logger.Debug($"PLC {connection.Name} 开始批量读取报警数据，共 {alarms.Count} 个报警地址");
             
             // 使用BatchReadOptimizer按DB块分组
             var batchRequests = BatchReadOptimizer.GroupByDbBlock(alarms);
@@ -287,7 +273,7 @@ public class AlarmCollectorService : IDisposable
                 return null;
             }
 
-            _logger.Debug($"PLC {connection.Name} 批量读取优化: {alarms.Count} 个地址分为 {batchRequests.Count} 个批次");
+            //_logger.Debug($"PLC {connection.Name} 批量读取优化: {alarms.Count} 个地址分为 {batchRequests.Count} 个批次");
 
             var allStates = new Dictionary<string, bool>();
 
@@ -300,7 +286,7 @@ public class AlarmCollectorService : IDisposable
                     var readAddress = request.ReadAddress;
                     var byteCount = (ushort)request.ByteCount;
 
-                    _logger.Debug($"PLC {connection.Name} 读取: {readAddress}, 字节数: {byteCount}");
+                    //_logger.Debug($"PLC {connection.Name} 读取: {readAddress}, 字节数: {byteCount}");
 
                     var result = await Task.Run(() => 
                         connection.Client.Read(readAddress, byteCount));
@@ -323,7 +309,7 @@ public class AlarmCollectorService : IDisposable
                         allStates[kvp.Key] = kvp.Value;
                     }
 
-                    _logger.Debug($"PLC {connection.Name} 批量读取成功: {request}, 提取 {states.Count} 个状态");
+                    // _logger.Debug($"PLC {connection.Name} 批量读取成功: {request}, 提取 {states.Count} 个状态");
                 }
                 catch (Exception ex)
                 {
@@ -331,7 +317,7 @@ public class AlarmCollectorService : IDisposable
                 }
             }
 
-            _logger.Debug($"PLC {connection.Name} 批量读取完成，共获取 {allStates.Count} 个报警状态");
+            //_logger.Debug($"PLC {connection.Name} 批量读取完成，共获取 {allStates.Count} 个报警状态");
             return allStates;
         }
         catch (Exception ex)
@@ -371,8 +357,8 @@ public class AlarmCollectorService : IDisposable
                     // 记录报警状态变化详情
                     var stateText = change.NewState ? "激活" : "解除";
                     _logger.Info($"报警{stateText}: PLC={plcName}, 地址={change.Address}, " +
-                                $"描述={alarmDef.Description}, 级别={alarmDef.Level}, " +
-                                $"类别={alarmDef.Category}");
+                                 $"描述={alarmDef.Description}, 级别={alarmDef.Level}, " +
+                                 $"类别={alarmDef.Category}");
 
                     // 创建报警记录
                     var record = new AlarmRecord
@@ -380,7 +366,7 @@ public class AlarmCollectorService : IDisposable
                         PlcName = plcName,
                         PlcIpAddress = _connectionPool.GetConnection(plcName)?.IpAddress ?? "",
                         AlarmAddress = change.Address,
-                        AlarmCode = alarmDef.AlarmCode ?? change.Address,
+                        AlarmCode = alarmDef.AlarmCode,
                         AlarmDescription = alarmDef.Description,
                         AlarmLevel = alarmDef.Level,
                         AlarmCategory = alarmDef.Category,
@@ -396,14 +382,14 @@ public class AlarmCollectorService : IDisposable
                     var recordId = await _databaseService.InsertAlarmRecordAsync(record);
 
                     _logger.Info($"报警记录已保存到数据库: ID={recordId}, PLC={plcName}, " +
-                                $"地址={change.Address}, 状态={stateText}");
+                                 $"地址={change.Address}, 状态={stateText}");
 
                     // 队列MES上传
                     var uploadRequest = new AlarmUploadRequest
                     {
                         AlarmRecordId = recordId,
                         PlcName = plcName,
-                        AlarmCode = alarmDef.AlarmCode ?? change.Address,
+                        AlarmCode = alarmDef.AlarmCode,
                         Description = alarmDef.Description,
                         Timestamp = change.ChangeTime,
                         IsActive = change.NewState,
@@ -429,11 +415,6 @@ public class AlarmCollectorService : IDisposable
     }
 
     /// <summary>
-    /// 获取运行状态
-    /// </summary>
-    public bool IsRunning => _isRunning;
-
-    /// <summary>
     /// 获取采集任务数量
     /// </summary>
     public int GetCollectorTaskCount() => _collectorTasks.Count;
@@ -451,10 +432,8 @@ public class AlarmCollectorService : IDisposable
         }
 
         _logger.Info("释放报警采集服务资源");
-
         _cts.Cancel();
         _cts.Dispose();
-
         _disposed = true;
     }
 }
