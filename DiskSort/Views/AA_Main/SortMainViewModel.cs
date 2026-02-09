@@ -1,5 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DiskSortMachine.APP.DataCollection.Config;
+using DiskSortMachine.APP.DataCollection.Services;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Models.Localization;
 using DiskSortMachine.APP.Services.Business;
@@ -14,6 +16,7 @@ using DiskSortMachine.APP.Views.Dialogs;
 using DiskSortMachine.APP.Views.Query;
 using DiskSortMachine.APP.Views.SystemConfig;
 using INET.Tools;
+using Scada.APP.DataCollection.Config;
 using Ursa.Controls;
 using ZC;
 using ZC.IOC;
@@ -29,6 +32,8 @@ public partial class SortMainViewModel : LocalizableViewModel
     private readonly MesInterceptionService _mesInterceptionService;
     private readonly AutoPlcMesPrintService _autoPlcMesPrintService;
     private readonly LanguageConfigManager _languageConfigManager;
+    private readonly MesUploadService _mesUploadService;
+    private readonly MesConfig _mesConfig;
     
     #region 多语言支持
     
@@ -52,13 +57,19 @@ public partial class SortMainViewModel : LocalizableViewModel
     
     #endregion
     
-    #region MES环境状态
+    #region MES环境状态（数据采集平台）
     
     [ObservableProperty]
     private string _mesEnvironmentText = "";
     
     [ObservableProperty]
     private string _mesEnvironmentColor = "#4CAF50";
+    
+    [ObservableProperty]
+    private string _mesAlarmUrl = "";
+    
+    [ObservableProperty]
+    private string _mesStatusUrl = "";
     
     #endregion
     [ObservableProperty]
@@ -101,6 +112,9 @@ public partial class SortMainViewModel : LocalizableViewModel
     
     [ObservableProperty]
     private ViewModels.GearMappingViewModel _curGearMappingViewModel;
+    
+    [ObservableProperty]
+    private DataCollection.RealtimeAlarmViewModel _curRealtimeAlarmViewModel;
 	
     public object CurMainContent
     {
@@ -120,6 +134,7 @@ public partial class SortMainViewModel : LocalizableViewModel
                 PnViewModel=>CurPnViewModel,
                 DiskWorkRecordQueryPage =>CurDiskWorkRecordViewModel,
                 ViewModels.GearMappingViewModel=>CurGearMappingViewModel,
+                DataCollection.RealtimeAlarmViewModel=>CurRealtimeAlarmViewModel,
                 _ => CurUnifiedModeViewModel != null ? (object)CurUnifiedModeViewModel : CurAutoTestViewModel
             };
         }
@@ -146,6 +161,7 @@ public partial class SortMainViewModel : LocalizableViewModel
         PnViewModel pnViewModel,
         DiskWorkRecordQueryPage diskworkRecordViewModel,
         ViewModels.GearMappingViewModel gearMappingViewModel,
+        DataCollection.RealtimeAlarmViewModel realtimeAlarmViewModel,
         AutoPlcService autoPlcService,
         WePlcService wePlcService,
         MesEnvironmentManager mesEnvManager,
@@ -153,11 +169,14 @@ public partial class SortMainViewModel : LocalizableViewModel
         AutoPlcMesPrintService autoPlcMesPrintService,
         LocalizationService localizationService,
         LanguageConfigManager languageConfigManager,
+        MesUploadService mesUploadService,
+        MesConfig mesConfig,
         [Inject(Name = "主界面框架")]AppLogger logger
         ) : base(localizationService)
     {
         CurDiskWorkRecordViewModel = diskworkRecordViewModel;
         CurGearMappingViewModel = gearMappingViewModel;
+        CurRealtimeAlarmViewModel = realtimeAlarmViewModel;
         _logger = logger;
         _autoPlcService = autoPlcService;
         _wePlcService = wePlcService;
@@ -165,6 +184,8 @@ public partial class SortMainViewModel : LocalizableViewModel
         _mesInterceptionService = mesInterceptionService;
         _autoPlcMesPrintService = autoPlcMesPrintService;
         _languageConfigManager = languageConfigManager;
+        _mesUploadService = mesUploadService;
+        _mesConfig = mesConfig;
         CurPnViewModel = pnViewModel;
         CurAlarmRecordViewModel = alarmRecordViewModel;
         CurDataRecordViewModel = dataRecordViewModel;
@@ -184,7 +205,10 @@ public partial class SortMainViewModel : LocalizableViewModel
         // 初始化MES环境状态
         InitializeMesEnvironment();
         
-        ShowUnifiedModePage();
+        // 初始化数据采集平台MES环境状态
+        InitializeDataCollectionMesEnvironment();
+        
+        ShowMainPage();
     }
     
     /// <summary>
@@ -259,14 +283,9 @@ public partial class SortMainViewModel : LocalizableViewModel
     [RelayCommand]
     public void ShowMainPage()
     {
-        CurMainViewModel = CurUnifiedModeViewModel != null ? (object)CurUnifiedModeViewModel : CurAutoTestViewModel;
+        CurMainViewModel = CurRealtimeAlarmViewModel;
     }
     
-    [RelayCommand]
-    public void ShowUnifiedModePage()
-    {
-        CurMainViewModel = CurUnifiedModeViewModel != null ? (object)CurUnifiedModeViewModel : CurAutoTestViewModel;
-    }
     
     
     [RelayCommand]
@@ -377,6 +396,100 @@ public partial class SortMainViewModel : LocalizableViewModel
         {
             _logger.Error("切换档位配置界面错误");
             _logger.Error(e);
+        }
+    }
+    
+    [RelayCommand]
+    public void ShowRealtimeAlarmPage()
+    {
+        CurMainViewModel = CurRealtimeAlarmViewModel;
+    }
+    
+    /// <summary>
+    /// 初始化数据采集平台MES环境状态
+    /// </summary>
+    private void InitializeDataCollectionMesEnvironment()
+    {
+        UpdateDataCollectionMesEnvironmentDisplay();
+    }
+    
+    /// <summary>
+    /// 更新数据采集平台MES环境显示
+    /// </summary>
+    private void UpdateDataCollectionMesEnvironmentDisplay()
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            var currentEnv = _mesUploadService.GetCurrentEnvironment();
+            
+            if (currentEnv == MesEnvironment.Production)
+            {
+                MesEnvironmentText = "正式环境";
+                MesEnvironmentColor = "#4CAF50"; // 绿色
+            }
+            else
+            {
+                MesEnvironmentText = "测试环境";
+                MesEnvironmentColor = "#FF9800"; // 橙色
+            }
+            
+            MesAlarmUrl = _mesConfig.GetAlarmUploadUrl();
+            MesStatusUrl = _mesConfig.GetStatusUploadUrl();
+            
+            _logger.Info($"数据采集MES环境显示已更新: {MesEnvironmentText}");
+            _logger.Info($"报警URL: {MesAlarmUrl}");
+            _logger.Info($"状态URL: {MesStatusUrl}");
+        });
+    }
+    
+    /// <summary>
+    /// 切换数据采集平台MES环境
+    /// </summary>
+    [RelayCommand]
+    private async Task SwitchDataCollectionMesEnvironment()
+    {
+        try
+        {
+            var currentEnv = _mesUploadService.GetCurrentEnvironment();
+            var targetEnv = currentEnv == MesEnvironment.Production ? MesEnvironment.Test : MesEnvironment.Production;
+            var targetEnvText = targetEnv == MesEnvironment.Production ? "正式环境" : "测试环境";
+            
+            // 确认对话框
+            var result = await MessageBox.ShowAsync(
+                $"确定要切换到【{targetEnvText}】吗？\n\n" +
+                $"当前环境：{(currentEnv == MesEnvironment.Production ? "正式环境" : "测试环境")}\n\n" +
+                $"切换后将立即生效，无需重启程序。",
+                "确认切换MES环境",
+                button: MessageBoxButton.YesNo,
+                icon: MessageBoxIcon.Question);
+            
+            if (result != MessageBoxResult.Yes)
+            {
+                return;
+            }
+            
+            // 执行切换
+            _mesUploadService.SwitchEnvironment(targetEnv);
+            
+            // 更新显示
+            UpdateDataCollectionMesEnvironmentDisplay();
+            
+            await MessageBox.ShowAsync(
+                $"MES环境已成功切换到【{targetEnvText}】\n\n" +
+                $"报警URL：{_mesConfig.GetAlarmUploadUrl()}\n" +
+                $"状态URL：{_mesConfig.GetStatusUploadUrl()}",
+                "切换成功",
+                button: MessageBoxButton.OK,
+                icon: MessageBoxIcon.Success);
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "切换数据采集MES环境异常");
+            await MessageBox.ShowAsync(
+                $"切换MES环境时发生异常：{ex.Message}",
+                "错误",
+                button: MessageBoxButton.OK,
+                icon: MessageBoxIcon.Error);
         }
     }
     

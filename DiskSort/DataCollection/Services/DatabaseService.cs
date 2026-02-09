@@ -288,6 +288,17 @@ public class DatabaseService : IDisposable
         });
     }
 
+    /// <summary>
+    /// 获取最近的报警记录（用于实时监控界面）
+    /// </summary>
+    public async Task<List<AlarmRecord>> GetRecentAlarmsAsync(int count = 100)
+    {
+        return await _db.Queryable<AlarmRecord>()
+            .OrderByDescending(r => r.ActivationTime)
+            .Take(count)
+            .ToListAsync();
+    }
+
     #endregion
 
     #region 状态缓存操作

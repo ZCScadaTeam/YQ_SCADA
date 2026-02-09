@@ -46,6 +46,7 @@ using ScannerView = DiskSortMachine.APP.Views.AA_Main.ScannerView;
 using ScannerViewModel = DiskSortMachine.APP.Views.AA_Main.ScannerViewModel;
 using GearMappingView = DiskSortMachine.APP.Views.GearMapping.GearMappingView;
 using GearMappingViewModel = DiskSortMachine.APP.ViewModels.GearMappingViewModel;
+using MesConfig = Scada.APP.DataCollection.Config.MesConfig;
 
 /*ReflectionUtils.CreateStaticVoidMethodDelegate<string[]>(Assembly.Load("INET.CLI").EntryPoint!)
 	(args.Concat(["Desktop"]).ToArray());*/
@@ -59,7 +60,7 @@ if (Debugger.IsAttached)
 	Console.OutputEncoding =Encoding.UTF8;
 }
 // 程序入口处
-string mutexName = Assembly.GetEntryAssembly()?.GetName().Name ?? "DiskSortMachine.APP";
+string mutexName = Assembly.GetEntryAssembly()?.GetName().Name ?? "Scada.APP";
  _mutex = new Mutex(true, mutexName, out bool isNewInstance);
 
 if (!isNewInstance)
@@ -160,6 +161,9 @@ AddView<IODataPage,PlcSignalViewModel>();
 // 档位配置界面
 AddView<GearMappingView, GearMappingViewModel>();
 
+// 数据采集平台界面
+AddView<DiskSortMachine.APP.Views.DataCollection.RealtimeAlarmView, DiskSortMachine.APP.Views.DataCollection.RealtimeAlarmViewModel>();
+
 app.IOC.AddSingleton<AppService>();
 
 app.IOC.AddSingleton<IAutoTestUiUpdater, AutoTestViewModel>();
@@ -244,7 +248,7 @@ app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Config.DatabaseConfig>(c
     return configRoot.DatabaseConfig;
 });
 
-app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Config.MesConfig>(creator: ioc =>
+app.IOC.AddSingleton<MesConfig>(creator: ioc =>
 {
     var configLoader = ioc.Get<DiskSortMachine.APP.DataCollection.Config.DataCollectionConfigLoader>();
     var configRoot = configLoader.LoadMesConfig();
@@ -329,7 +333,7 @@ void AddViewSpecial<TView, TViewModel>(string key) where TView : Control where T
 
 public partial class Program
 {
-	private static string mainWindowTitle = "收包机自动化系统";
+	private static string mainWindowTitle = "数据采集系统";
 	
 	private static Mutex? _mutex;
 	private int a = 1;

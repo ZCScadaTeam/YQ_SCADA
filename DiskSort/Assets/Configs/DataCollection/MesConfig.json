@@ -1,8 +1,11 @@
 {
   "MesConfig": {
-    "BaseUrl": "http://10.187.40.38:8022/maxwell-mes-wms",
-    "AlarmUploadEndpoint": "/alarms/upload",
-    "StatusUploadEndpoint": "/status/upload",
+    "CurrentEnvironment": "Production",
+    "TestIp": "10.187.40.41",
+    "ProductionIp": "10.187.40.38",
+    "Port": 8022,
+    "AlarmUploadPath": "/maxwell-mes-ams/reportAlarmToMes",
+    "StatusUploadPath": "/maxwell-mes-main/changeEqptStatus",
     "Timeout": 5000,
     "MaxRetries": 3,
     "RetryDelayMs": 1000,

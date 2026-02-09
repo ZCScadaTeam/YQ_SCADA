@@ -1,5 +1,6 @@
 using System.Text.Json;
 using INET.Tools;
+using Scada.APP.DataCollection.Config;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.DataCollection.Config;
@@ -150,8 +151,6 @@ public class DataCollectionConfigLoader
 
         if (config.MesConfig.Enabled)
         {
-            if (string.IsNullOrWhiteSpace(config.MesConfig.BaseUrl))
-                errors.Add("MES BaseUrl不能为空");
 
             if (config.MesConfig.Timeout < 1000)
                 errors.Add($"MES超时时间过小: {config.MesConfig.Timeout}ms");

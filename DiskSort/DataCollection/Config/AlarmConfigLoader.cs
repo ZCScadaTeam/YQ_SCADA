@@ -21,7 +21,7 @@ public class AlarmConfigLoader
     {
         _logger = logger;
         _configBasePath = Path.Combine(Environment.CurrentDirectory, "Assets", "AlarmConfigs");
-        
+
         // 确保配置目录存在
         if (!Directory.Exists(_configBasePath))
         {
@@ -49,8 +49,8 @@ public class AlarmConfigLoader
         try
         {
             // 处理相对路径
-            var fullPath = Path.IsPathRooted(filePath) 
-                ? filePath 
+            var fullPath = Path.IsPathRooted(filePath)
+                ? filePath
                 : Path.Combine(_configBasePath, filePath);
 
             // 如果文件不存在，尝试添加.csv扩展名
@@ -75,7 +75,7 @@ public class AlarmConfigLoader
 
             // 读取CSV文件
             var lines = File.ReadAllLines(fullPath, System.Text.Encoding.UTF8);
-            
+
             if (lines.Length == 0)
             {
                 _logger.Error("CSV文件为空");
@@ -85,7 +85,7 @@ public class AlarmConfigLoader
             // 解析表头
             var headerLine = lines[0];
             var columnMap = ParseCsvHeaders(headerLine);
-            
+
             if (!ValidateColumnMap(columnMap, out var validationError))
             {
                 _logger.Error($"表头验证失败: {validationError}");
@@ -96,7 +96,7 @@ public class AlarmConfigLoader
             for (int i = 1; i < lines.Length; i++)
             {
                 var line = lines[i].Trim();
-                
+
                 // 跳过空行
                 if (string.IsNullOrWhiteSpace(line))
                     continue;
@@ -118,7 +118,7 @@ public class AlarmConfigLoader
             }
 
             _logger.Info($"报警配置加载完成: {definitions.Count} 条有效记录, {errors.Count} 条错误");
-            
+
             if (errors.Count > 0)
             {
                 _logger.Warn($"加载过程中的错误:\n{string.Join("\n", errors.Take(10))}");
@@ -143,11 +143,11 @@ public class AlarmConfigLoader
     public async Task<List<AlarmDefinition>> ReloadAsync(string filePath, string plcName)
     {
         _logger.Info($"热重载报警配置: {plcName}");
-        
+
         // 清除缓存
         _cachedConfigs.Remove(plcName);
         _fileLastModified.Remove(plcName);
-        
+
         return await LoadFromExcelAsync(filePath, plcName);
     }
 
@@ -159,8 +159,8 @@ public class AlarmConfigLoader
         if (!_fileLastModified.ContainsKey(plcName))
             return true;
 
-        var fullPath = Path.IsPathRooted(filePath) 
-            ? filePath 
+        var fullPath = Path.IsPathRooted(filePath)
+            ? filePath
             : Path.Combine(_configBasePath, filePath);
 
         if (!File.Exists(fullPath))
@@ -240,34 +240,34 @@ public class AlarmConfigLoader
             var header = headers[i].Trim();
 
             // 地址列
-            if (header.Contains("地址", StringComparison.OrdinalIgnoreCase) || 
+            if (header.Contains("地址", StringComparison.OrdinalIgnoreCase) ||
                 header.Contains("Address", StringComparison.OrdinalIgnoreCase))
             {
                 columnMap["Address"] = i;
             }
             // 描述列
-            else if (header.Contains("描述", StringComparison.OrdinalIgnoreCase) || 
+            else if (header.Contains("描述", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("Description", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("说明", StringComparison.OrdinalIgnoreCase))
             {
                 columnMap["Description"] = i;
             }
             // 级别列
-            else if (header.Contains("级别", StringComparison.OrdinalIgnoreCase) || 
+            else if (header.Contains("级别", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("Level", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("等级", StringComparison.OrdinalIgnoreCase))
             {
                 columnMap["Level"] = i;
             }
             // 类别列
-            else if (header.Contains("类别", StringComparison.OrdinalIgnoreCase) || 
+            else if (header.Contains("类别", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("Category", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("分类", StringComparison.OrdinalIgnoreCase))
             {
                 columnMap["Category"] = i;
             }
             // 报警代码列
-            else if (header.Contains("代码", StringComparison.OrdinalIgnoreCase) || 
+            else if (header.Contains("代码", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("Code", StringComparison.OrdinalIgnoreCase) ||
                      header.Contains("编码", StringComparison.OrdinalIgnoreCase))
             {
@@ -340,18 +340,18 @@ public class AlarmConfigLoader
         var values = SplitCsvLine(line);
 
         // 读取地址
-        var customAddress = values.Length > columnMap["Address"] 
-            ? values[columnMap["Address"]].Trim().Trim('"') 
+        var customAddress = values.Length > columnMap["Address"]
+            ? values[columnMap["Address"]].Trim().Trim('"')
             : string.Empty;
-        
+
         if (string.IsNullOrWhiteSpace(customAddress))
             return null;
 
         // 读取描述
-        var description = values.Length > columnMap["Description"] 
-            ? values[columnMap["Description"]].Trim().Trim('"') 
+        var description = values.Length > columnMap["Description"]
+            ? values[columnMap["Description"]].Trim().Trim('"')
             : string.Empty;
-        
+
         if (string.IsNullOrWhiteSpace(description))
             return null;
 
@@ -424,4 +424,19 @@ public class AlarmConfigLoader
     }
 
     #endregion
+
+    /// <summary>
+    /// 获取所有已加载的报警定义
+    /// </summary>
+    public List<AlarmDefinition> GetAllAlarmDefinitions()
+    {
+        var allDefinitions = new List<AlarmDefinition>();
+
+        foreach (var kvp in _cachedConfigs)
+        {
+            allDefinitions.AddRange(kvp.Value);
+        }
+
+        return allDefinitions;
+    }
 }

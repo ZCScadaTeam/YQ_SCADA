@@ -2,6 +2,7 @@ using System.Text;
 using DiskSortMachine.APP.Config;
 using INET.Tools;
 using System.Text.Json;
+using Scada.APP.DataCollection.Config;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.Services.MES;
@@ -170,22 +171,6 @@ public class MesEnvironmentManager
     {
         EnvironmentChanged?.Invoke(this, e);
     }
-}
-
-/// <summary>
-/// MES环境枚举
-/// </summary>
-public enum MesEnvironment
-{
-    /// <summary>
-    /// 正式环境
-    /// </summary>
-    Production,
-
-    /// <summary>
-    /// 测试环境
-    /// </summary>
-    Test
 }
 
 /// <summary>

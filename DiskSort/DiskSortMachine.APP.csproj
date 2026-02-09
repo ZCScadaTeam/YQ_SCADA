@@ -16,6 +16,8 @@
 		<PackageId>DiskSortMachine.APP</PackageId>
 		<ApplicationIcon>Assets\kpd_logo.ico</ApplicationIcon>
 		<LangVersion>preview</LangVersion>
+		<AssemblyName>Scada.APP</AssemblyName>
+		<RootNamespace>Scada.APP</RootNamespace>
 	</PropertyGroup>
 	<PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
 	  <PlatformTarget>x64</PlatformTarget>

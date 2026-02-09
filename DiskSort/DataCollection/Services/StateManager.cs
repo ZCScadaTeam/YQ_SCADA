@@ -13,6 +13,11 @@ public class StateManager
     private readonly ConcurrentDictionary<string, AlarmState> _alarmStates;
     private readonly AppLogger _logger;
 
+    /// <summary>
+    /// 报警状态变化事件
+    /// </summary>
+    public event EventHandler<AlarmStateChangedEventArgs>? AlarmStateChanged;
+
     public StateManager([Inject(Name = "StateManager")] AppLogger logger)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -84,6 +89,9 @@ public class StateManager
             var isActive = kvp.Value;
             var key = GetStateKey(plcName, address);
 
+            // 获取旧状态
+            var oldState = _alarmStates.TryGetValue(key, out var existingState) ? existingState.IsActive : false;
+
             // 更新或添加状态
             _alarmStates.AddOrUpdate(
                 key,
@@ -96,15 +104,36 @@ public class StateManager
                     LastChangeTime = now
                 },
                 // 更新现有状态
-                (_, existingState) =>
+                (_, state) =>
                 {
-                    existingState.IsActive = isActive;
-                    existingState.LastChangeTime = now;
-                    return existingState;
+                    state.IsActive = isActive;
+                    state.LastChangeTime = now;
+                    return state;
                 });
+
+            // 如果状态发生变化，触发事件
+            if (oldState != isActive)
+            {
+                OnAlarmStateChanged(new AlarmStateChangedEventArgs
+                {
+                    PlcName = plcName,
+                    Address = address,
+                    OldState = oldState,
+                    NewState = isActive,
+                    ChangeTime = now
+                });
+            }
         }
 
         //_logger.Debug($"更新报警状态: PLC={plcName}, 数量={newStates.Count}");
+    }
+
+    /// <summary>
+    /// 触发报警状态变化事件
+    /// </summary>
+    protected virtual void OnAlarmStateChanged(AlarmStateChangedEventArgs e)
+    {
+        AlarmStateChanged?.Invoke(this, e);
     }
 
     /// <summary>
@@ -148,6 +177,15 @@ public class StateManager
         return _alarmStates.Values
             .Where(s => s.IsActive)
             .ToList();
+    }
+
+    /// <summary>
+    /// 获取所有报警状态（包括激活和未激活）
+    /// </summary>
+    /// <returns>所有报警状态列表</returns>
+    public List<AlarmState> GetAllAlarms()
+    {
+        return _alarmStates.Values.ToList();
     }
 
     /// <summary>
@@ -223,6 +261,47 @@ public class AlarmChange
     /// 报警描述
     /// </summary>
     public string Description { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 旧状态
+    /// </summary>
+    public bool OldState { get; set; }
+
+    /// <summary>
+    /// 新状态
+    /// </summary>
+    public bool NewState { get; set; }
+
+    /// <summary>
+    /// 变化时间
+    /// </summary>
+    public DateTime ChangeTime { get; set; }
+
+    /// <summary>
+    /// 是否为激活事件
+    /// </summary>
+    public bool IsActivation => !OldState && NewState;
+
+    /// <summary>
+    /// 是否为解除事件
+    /// </summary>
+    public bool IsDeactivation => OldState && !NewState;
+}
+
+/// <summary>
+/// 报警状态变化事件参数
+/// </summary>
+public class AlarmStateChangedEventArgs : EventArgs
+{
+    /// <summary>
+    /// PLC名称
+    /// </summary>
+    public string PlcName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 报警地址
+    /// </summary>
+    public string Address { get; set; } = string.Empty;
 
     /// <summary>
     /// 旧状态

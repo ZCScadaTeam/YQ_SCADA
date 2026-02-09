@@ -8,171 +8,23 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="edd176fd-d5f5-40f6-b2df-0711864e6271" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/DiskSort/Assets/AlarmConfigs/立库报警配置.csv" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.kiro/specs/plc-data-collection-platform/tasks.md" beforeDir="false" afterPath="$PROJECT_DIR$/.kiro/specs/plc-data-collection-platform/tasks.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/AppCore.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/AppCore.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Assets/AlarmConfigs/使用指南.md" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Assets/AlarmConfigs/使用指南.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Assets/AlarmConfigs/报警配置模板.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Assets/Configs/AutoPackageConfig.LocalTest.json" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Assets/Configs/AutoPackageConfig.LocalTest.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/DiskSort/Assets/Configs/DataCollection/MesConfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Assets/Configs/DataCollection/MesConfig.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Assets/Configs/DataCollection/PlcConfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Assets/Configs/DataCollection/PlcConfig.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Config/MesConfig.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Config/MesConfig.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Config/AlarmConfigLoader.README.md" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Config/AlarmConfigLoader.README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Assets/Configs/NLog.config" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Assets/Configs/NLog.config" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Assets/Localization/zh-CN.json" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Assets/Localization/zh-CN.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Config/AlarmConfigLoader.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Config/AlarmConfigLoader.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Config/DataCollectionConfigLoader.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Config/DataCollectionConfigLoader.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Config/ExcelConfigGenerator.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Config/GenerateExcelConfigs.cs" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Config/MesConfig.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Config/MesConfig.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Infrastructure/AddressParser.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Infrastructure/AddressParser.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Infrastructure/PlcConnectionPool.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Infrastructure/PlcConnectionPool.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Models/AlarmDefinition.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Models/AlarmDefinition.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Models/PlcConnection.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Models/PlcConnection.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Services/AlarmCollectorService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Services/AlarmCollectorService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Services/PlcDataCollectionService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Services/PlcDataCollectionService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Services/DatabaseService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Services/DatabaseService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Services/MesUploadService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Services/MesUploadService.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Services/StateManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Services/StateManager.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Services/StatusCollectorService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Services/StatusCollectorService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/DiskSortMachine.APP.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DiskSortMachine.APP.csproj" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/DiskSort/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Program.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/ViewModels/AutoPackageMainViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/ViewModels/DiskSortConfigViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/ViewModels/Docks/FilesDocumentDock.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/ViewModels/Documents/FileViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/ViewModels/GearMappingViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/ViewModels/IDropTarget.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/ViewModels/NotepadFactory.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/ViewModels/Tools/FindViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/ViewModels/Tools/ReplaceViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/AutoTestViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/BaseModeViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/FlowLineView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/FlowLineView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/FlowLineViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/ManualModeContent.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/ManualModeContent.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/MesModeContent.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/MesModeContent.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/MesModeViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/NgRfidView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/NgRfidView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/NgRfidViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/Old/AutoTestView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/Old/AutoTestView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/Old/MesModeView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/Old/MesModeView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/PackageMachineView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/PackageMachineView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/PackageMachineViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/RfidTestView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/RfidTestView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/RfidTestViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/ScannerView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/ScannerView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/ScannerViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SharedControlPanel.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SharedControlPanel.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/StatusToBrushConverter.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/UI层实现总结.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/UI层服务注册说明.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/UnifiedModeView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/UnifiedModeView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/UnifiedModeViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/View和ViewModel注册说明.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/快速开始指南.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/索引功能实现总结.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/表格结构更新说明.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AboutUsPage.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AboutUsPage.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AboutUsPageViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Config/FormulaSaveAsOtherDialog.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Config/FormulaSaveAsOtherDialog.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Config/FormulaSaveAsOtherDialogViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Config/MarkPrintFormulaView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Config/MarkPrintFormulaView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Config/PnConfigView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Config/PnConfigView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Config/WorkFormulaView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Config/WorkFormulaView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/AlarmDatabaseInitializer.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/AlarmUsageExample.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CSVReader.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/DeviceStateCtrl.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/DeviceStateCtrl.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/DeviceStateViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/InputSelectorControl.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/InputSelectorControl.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/InputSelectorViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/LogCtrl.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/LogCtrl.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/LogItem.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/LogViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/ModelSelector.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/ModelSelector.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/ModelSelectorViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/ViewModelTarget.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/YieldConfigManager.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/YieldCtrl.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/YieldCtrl.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/YieldModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/CustomCtrl/YieldViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/DataRecordQueryPage.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/DataRecordQueryPage.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/DataRecordViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/IService/IExcelExportService.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/README_AlarmQuery.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/helper/RecipePathHelper.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/logger/UserLogCtrl.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/logger/UserLogCtrl.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/logger/UserLogViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/快速开始指南.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Curves/报警查询功能文件清单.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/DiskSortConfigPage.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/DiskSortConfigPage.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Documents/FileView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Documents/FileView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/GearMapping/GearMappingView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/GearMapping/GearMappingView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/HomePage.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/HomePage.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/HomePageViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/PLCIO/IODataPage.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/PLCIO/IODataPage.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/PLCIO/PlcSignalViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/PLCIO/SignalCollectionUpdater.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/PageRegistry.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/AlarmRecordQueryPage.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/AlarmRecordQueryPage.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/AlarmRecordViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/DiskSortReportPage.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/DiskSortReportPage.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/DiskSortReportViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/DiskWorkRecordQueryPage.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/DiskWorkRecordQueryPage.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/DiskWorkRecordViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/PnAddDialog.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/PnAddDialog.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/PnAddViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/PnQueryPage.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/PnQueryPage.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Query/PnViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/SystemConfig/CodeMode.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/SystemConfig/SystemConfigManager.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/SystemConfig/SystemConfigModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/SystemConfig/SystemConfigPage.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/SystemConfig/SystemConfigPage.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/SystemConfig/SystemConfigViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Tools/FindView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Tools/FindView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Tools/ReplaceView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Tools/ReplaceView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Tools/ServiceMangerView.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Tools/ServiceMangerView.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Tools/ServiceMangerViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/UserCtrl/ScanInputCtrl.axaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/UserCtrl/ScanInputCtrl.axaml.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/UserCtrl/ScanInputViewModel.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Services/MES/MesEnvironmentManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/MES/MesEnvironmentManager.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainView.axaml" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainView.axaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainViewModel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainViewModel.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Internal/MainWindow.axaml" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Views/Internal/MainWindow.axaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -199,6 +51,7 @@
 }</component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$USER_HOME$/AppData/Local/Temp/SourceGeneratedDocuments/CC5BDF4854D97717A16F8B2B/CommunityToolkit.Mvvm.SourceGenerators/CommunityToolkit.Mvvm.SourceGenerators.ObservablePropertyGenerator/DiskSortMachine.APP.Models.AlarmRecord.g.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$USER_HOME$/AppData/Local/Temp/SourceGeneratedDocuments/CC5BDF4854D97717A16F8B2B/CommunityToolkit.Mvvm.SourceGenerators/CommunityToolkit.Mvvm.SourceGenerators.ObservablePropertyGenerator/DiskSortMachine.APP.Views.DataCollection.RealtimeAlarmViewModel.g.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/ILViewer/fd1f7ec8e4824450a5b2b63b76a798ded1600/5d/d8f203aa/02000062pdb69.il" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/07fcbd67402145828f217a53f8dc011339f600/c8/b744c404/DeviceTcpNet.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/0d6fb169313847199651230bf3744fca2e00/85/ce1d2175/AppLogger.cs" root0="SKIP_HIGHLIGHTING" />
@@ -215,6 +68,7 @@
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/815b9891b35241efa7766754bf262d1b65a00/7c/c97e84bf/NetworkDeviceBase`2.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/815b9891b35241efa7766754bf262d1b65a00/93/0bfc3cb6/ModbusTcpNet.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/815b9891b35241efa7766754bf262d1b65a00/b8/6dc00b13/SiemensS7Net.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/9ac7842c6dba4174902fefe9f9db64dd1f930/18/6787aac8/HttpClientJsonExtensions.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/9c60568d0b54415dad3590c4497304461f9000/c6/25c9038e/ClrPropertyInfo.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/9c60568d0b54415dad3590c4497304461f9000/da/2a1072bb/Dispatcher.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/b186d41ef8a947f6942f0a686f2a497735600/7b/957b2320/ReadOnlyRestClientOptions.cs" root0="FORCE_HIGHLIGHTING" />
@@ -241,13 +95,14 @@
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/7ebd63def9f7d4712f2b21657fc91831af880b6463e58615e5866f11ed5f98/WaitHandle.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/9a5cc8ddf36e8c8f422071f068cc8edb16e814991aa851aa131f3fa14425ed/Application.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/cff9c7e3687557836477bb6cc88ea38dbd196b71/DiskSortMachine.APP.Models.Plc.WePlcDataStruct.g.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://D:/1_Code/阿特斯项目/数采App模板/DiskSort/DataCollection/Infrastructure/AddressParser.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock://D:/1_Code/阿特斯项目/数采App模板/DiskSort/Models/AlarmRecord.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/DiskWorkRecord.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/PnData.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/PrintRecipe.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/RecordData.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainViewModel.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/bin/Debug/net8.0/win-x64/Assets/Formulas/1.json" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/DiskSort/bin/Debug/net8.0/win-x64/Assets/Localization/zh-CN.json" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProblemsViewState">
@@ -384,15 +239,7 @@
       <workItem from="1770355375565" duration="7427000" />
       <workItem from="1770430632210" duration="2416000" />
       <workItem from="1770603652736" duration="60000" />
-      <workItem from="1770603862636" duration="16353000" />
-    </task>
-    <task id="LOCAL-00013" summary="11">
-      <option name="closed" value="true" />
-      <created>1762761712505</created>
-      <option name="number" value="00013" />
-      <option name="presentableId" value="LOCAL-00013" />
-      <option name="project" value="LOCAL" />
-      <updated>1762761712505</updated>
+      <workItem from="1770603862636" duration="23104000" />
     </task>
     <task id="LOCAL-00014" summary="增加操作界面信息提示">
       <option name="closed" value="true" />
@@ -778,7 +625,15 @@
       <option name="project" value="LOCAL" />
       <updated>1770618534201</updated>
     </task>
-    <option name="localTasksCounter" value="62" />
+    <task id="LOCAL-00062" summary="111111">
+      <option name="closed" value="true" />
+      <created>1770627404455</created>
+      <option name="number" value="00062" />
+      <option name="presentableId" value="LOCAL-00062" />
+      <option name="project" value="LOCAL" />
+      <updated>1770627404455</updated>
+    </task>
+    <option name="localTasksCounter" value="63" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -823,7 +678,8 @@
     <MESSAGE value="Mes通讯优化" />
     <MESSAGE value="1111" />
     <MESSAGE value="111" />
-    <option name="LAST_COMMIT_MESSAGE" value="111" />
+    <MESSAGE value="111111" />
+    <option name="LAST_COMMIT_MESSAGE" value="111111" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -852,6 +708,19 @@
             </endOffsets>
           </properties>
           <option name="timeStamp" value="7" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="DotNet Breakpoints">
+          <url>file://$PROJECT_DIR$/DiskSort/DataCollection/Services/MesUploadService.cs</url>
+          <line>330</line>
+          <properties documentPath="D:\1_Code\阿特斯项目\数采App模板\DiskSort\DataCollection\Services\MesUploadService.cs" containingFunctionPresentation="方法 'UploadToMesAsync'">
+            <startOffsets>
+              <option value="10052" />
+            </startOffsets>
+            <endOffsets>
+              <option value="10355" />
+            </endOffsets>
+          </properties>
+          <option name="timeStamp" value="21" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

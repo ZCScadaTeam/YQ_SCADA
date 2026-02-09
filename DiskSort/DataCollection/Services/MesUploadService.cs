@@ -4,6 +4,7 @@ using System.Threading.Channels;
 using DiskSortMachine.APP.DataCollection.Config;
 using DiskSortMachine.APP.DataCollection.Models;
 using INET.Tools;
+using Scada.APP.DataCollection.Config;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.DataCollection.Services;
@@ -16,7 +17,7 @@ public class MesUploadService : IDisposable
 {
     private readonly Channel<AlarmUploadRequest> _alarmUploadQueue;
     private readonly Channel<StatusUploadRequest> _statusUploadQueue;
-    private readonly HttpClient _httpClient;
+    private HttpClient _httpClient;
     private readonly DatabaseService _databaseService;
     private readonly MesConfig _mesConfig;
     private readonly AppLogger _logger;
@@ -24,6 +25,7 @@ public class MesUploadService : IDisposable
     private Task? _alarmProcessingTask;
     private Task? _statusProcessingTask;
     private bool _disposed;
+    private readonly object _httpClientLock = new object();
 
     public MesUploadService(
         [Inject(Name = "MesUpload")] AppLogger logger,
@@ -50,13 +52,57 @@ public class MesUploadService : IDisposable
         });
 
         // 配置HttpClient
-        _httpClient = new HttpClient
+        _httpClient = CreateHttpClient();
+
+        _logger.Info($"MES上传服务初始化完成，当前环境: {_mesConfig.GetEnvironmentName()}");
+        _logger.Info($"报警上传URL: {_mesConfig.GetAlarmUploadUrl()}");
+        _logger.Info($"状态上传URL: {_mesConfig.GetStatusUploadUrl()}");
+    }
+
+    /// <summary>
+    /// 创建HttpClient
+    /// </summary>
+    private HttpClient CreateHttpClient()
+    {
+        return new HttpClient
         {
-            BaseAddress = new Uri(_mesConfig.BaseUrl),
             Timeout = TimeSpan.FromMilliseconds(_mesConfig.Timeout)
         };
+    }
 
-        _logger.Info($"MES上传服务初始化完成，BaseUrl: {_mesConfig.BaseUrl}");
+    /// <summary>
+    /// 切换MES环境
+    /// </summary>
+    public void SwitchEnvironment(MesEnvironment environment)
+    {
+        lock (_httpClientLock)
+        {
+            _mesConfig.CurrentEnvironment = environment;
+            
+            // 重新创建HttpClient
+            _httpClient?.Dispose();
+            _httpClient = CreateHttpClient();
+
+            _logger.Info($"MES环境已切换到: {_mesConfig.GetEnvironmentName()}");
+            _logger.Info($"报警上传URL: {_mesConfig.GetAlarmUploadUrl()}");
+            _logger.Info($"状态上传URL: {_mesConfig.GetStatusUploadUrl()}");
+        }
+    }
+
+    /// <summary>
+    /// 获取当前环境
+    /// </summary>
+    public MesEnvironment GetCurrentEnvironment()
+    {
+        return _mesConfig.CurrentEnvironment;
+    }
+
+    /// <summary>
+    /// 获取当前环境名称
+    /// </summary>
+    public string GetCurrentEnvironmentName()
+    {
+        return _mesConfig.GetEnvironmentName();
     }
 
     /// <summary>
@@ -281,9 +327,10 @@ public class MesUploadService : IDisposable
         try
         {
             // 构建MES请求
+            // AlarmId 使用报警描述信息，而不是报警代码
             var mesRequest = new MesAlarmRequest
             {
-                AlarmId = request.AlarmCode,
+                AlarmId = request.Description, // 使用报警描述作为AlarmId
                 EqptId = request.PlcName,
                 Event = request.IsActive ? "1" : "0",
                 EvtTime = request.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")
@@ -292,17 +339,47 @@ public class MesUploadService : IDisposable
             // 包装为数组
             var requestArray = new[] { mesRequest };
 
-            _logger.Debug($"发送MES报警请求: AlarmId={mesRequest.AlarmId}, EqptId={mesRequest.EqptId}, " +
+            // 获取完整URL
+            var fullUrl = _mesConfig.GetAlarmUploadUrl();
+
+            _logger.Debug($"准备发送MES报警请求: AlarmId={mesRequest.AlarmId}, EqptId={mesRequest.EqptId}, " +
                          $"Event={mesRequest.Event}, EvtTime={mesRequest.EvtTime}");
+            _logger.Debug($"请求URL: {fullUrl}");
+
+            HttpClient client;
+            lock (_httpClientLock)
+            {
+                client = _httpClient;
+            }
 
             // 发送HTTP POST请求
-            var response = await _httpClient.PostAsJsonAsync(
-                _mesConfig.AlarmUploadEndpoint,
+            var response = await client.PostAsJsonAsync(
+                fullUrl,
                 requestArray,
                 cancellationToken);
 
-            // 读取响应
-            var mesResponse = await response.Content.ReadFromJsonAsync<MesResponse>(cancellationToken: cancellationToken);
+            // 先读取原始响应内容用于调试
+            var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
+            _logger.Debug($"MES响应状态码: {response.StatusCode}, 原始响应: {responseContent.Substring(0, Math.Min(500, responseContent.Length))}");
+
+            // 检查响应状态
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.Warn($"MES响应HTTP错误: {response.StatusCode}, 内容: {responseContent}");
+                return false;
+            }
+
+            // 尝试解析JSON响应
+            MesResponse? mesResponse = null;
+            try
+            {
+                mesResponse = System.Text.Json.JsonSerializer.Deserialize<MesResponse>(responseContent);
+            }
+            catch (System.Text.Json.JsonException jsonEx)
+            {
+                _logger.Error(jsonEx, $"MES响应JSON解析失败，原始内容: {responseContent}");
+                return false;
+            }
 
             if (mesResponse != null && mesResponse.IsSuccess)
             {
@@ -318,17 +395,18 @@ public class MesUploadService : IDisposable
         }
         catch (HttpRequestException ex)
         {
-            _logger.Error(ex, $"HTTP请求失败: {request.AlarmCode}, 错误: {ex.Message}");
+            _logger.Error(ex, $"HTTP请求失败: {request.Description}, 错误: {ex.Message}");
             return false;
         }
         catch (TaskCanceledException ex)
         {
-            _logger.Warn($"HTTP请求超时: {request.AlarmCode}, 超时时间: {_mesConfig.Timeout}ms");
+            _logger.Warn($"HTTP请求超时: {request.Description}, 超时时间: {_mesConfig.Timeout}ms");
             return false;
         }
         catch (Exception ex)
         {
-            _logger.Error(ex, $"上传到MES时发生异常: {request.AlarmCode}");
+            _logger.Error(ex, $"上传到MES时发生异常: {request.Description}");
+            _logger.Error($"上传mes异常{ex.Message} \n异常堆栈:{ex.StackTrace}");
             return false;
         }
     }
@@ -404,12 +482,22 @@ public class MesUploadService : IDisposable
                 StatusData = request.StatusData
             };
 
+            // 获取完整URL
+            var fullUrl = _mesConfig.GetStatusUploadUrl();
+
             _logger.Debug($"发送MES状态请求: EqptId={request.PlcName}, " +
                          $"StatusCount={request.StatusData.Count}");
+            _logger.Debug($"请求URL: {fullUrl}");
+
+            HttpClient client;
+            lock (_httpClientLock)
+            {
+                client = _httpClient;
+            }
 
             // 发送HTTP POST请求
-            var response = await _httpClient.PostAsJsonAsync(
-                _mesConfig.StatusUploadEndpoint,
+            var response = await client.PostAsJsonAsync(
+                fullUrl,
                 mesRequest,
                 cancellationToken);
 
@@ -496,7 +584,12 @@ public class MesUploadService : IDisposable
         _cts.Cancel();
         _alarmUploadQueue.Writer.Complete();
         _statusUploadQueue.Writer.Complete();
-        _httpClient.Dispose();
+        
+        lock (_httpClientLock)
+        {
+            _httpClient?.Dispose();
+        }
+        
         _cts.Dispose();
 
         _disposed = true;
