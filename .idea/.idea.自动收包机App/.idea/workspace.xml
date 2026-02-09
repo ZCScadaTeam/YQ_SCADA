@@ -7,25 +7,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="edd176fd-d5f5-40f6-b2df-0711864e6271" name="更改" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.kiro/specs/plc-data-collection-platform/tasks.md" beforeDir="false" afterPath="$PROJECT_DIR$/.kiro/specs/plc-data-collection-platform/tasks.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Assets/Configs/DataCollection/MesConfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Assets/Configs/DataCollection/MesConfig.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Assets/Configs/NLog.config" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Assets/Configs/NLog.config" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Assets/Localization/zh-CN.json" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Assets/Localization/zh-CN.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Config/AlarmConfigLoader.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Config/AlarmConfigLoader.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Config/DataCollectionConfigLoader.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Config/DataCollectionConfigLoader.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Config/MesConfig.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Config/MesConfig.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Services/DatabaseService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Services/DatabaseService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Services/MesUploadService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Services/MesUploadService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DataCollection/Services/StateManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DataCollection/Services/StateManager.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/DiskSortMachine.APP.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/DiskSortMachine.APP.csproj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Program.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Services/MES/MesEnvironmentManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/MES/MesEnvironmentManager.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainView.axaml" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainView.axaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainViewModel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainViewModel.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Views/Internal/MainWindow.axaml" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Views/Internal/MainWindow.axaml" afterDir="false" />
-    </list>
+    <list default="true" id="edd176fd-d5f5-40f6-b2df-0711864e6271" name="更改" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -95,6 +77,7 @@
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/7ebd63def9f7d4712f2b21657fc91831af880b6463e58615e5866f11ed5f98/WaitHandle.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/9a5cc8ddf36e8c8f422071f068cc8edb16e814991aa851aa131f3fa14425ed/Application.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/cff9c7e3687557836477bb6cc88ea38dbd196b71/DiskSortMachine.APP.Models.Plc.WePlcDataStruct.g.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://D:/1_Code/阿特斯项目/数采App模板/DiskSort/DataCollection/Config/AlarmConfigLoader.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock://D:/1_Code/阿特斯项目/数采App模板/DiskSort/DataCollection/Infrastructure/AddressParser.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock://D:/1_Code/阿特斯项目/数采App模板/DiskSort/Models/AlarmRecord.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/DiskWorkRecord.cs" root0="FORCE_HIGHLIGHTING" />
@@ -239,15 +222,7 @@
       <workItem from="1770355375565" duration="7427000" />
       <workItem from="1770430632210" duration="2416000" />
       <workItem from="1770603652736" duration="60000" />
-      <workItem from="1770603862636" duration="23104000" />
-    </task>
-    <task id="LOCAL-00014" summary="增加操作界面信息提示">
-      <option name="closed" value="true" />
-      <created>1762765786931</created>
-      <option name="number" value="00014" />
-      <option name="presentableId" value="LOCAL-00014" />
-      <option name="project" value="LOCAL" />
-      <updated>1762765786931</updated>
+      <workItem from="1770603862636" duration="23361000" />
     </task>
     <task id="LOCAL-00015" summary="111">
       <option name="closed" value="true" />
@@ -633,7 +608,15 @@
       <option name="project" value="LOCAL" />
       <updated>1770627404455</updated>
     </task>
-    <option name="localTasksCounter" value="63" />
+    <task id="LOCAL-00063" summary="111">
+      <option name="closed" value="true" />
+      <created>1770634242176</created>
+      <option name="number" value="00063" />
+      <option name="presentableId" value="LOCAL-00063" />
+      <option name="project" value="LOCAL" />
+      <updated>1770634242176</updated>
+    </task>
+    <option name="localTasksCounter" value="64" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -677,9 +660,9 @@
     <MESSAGE value="mes响应json解析优化" />
     <MESSAGE value="Mes通讯优化" />
     <MESSAGE value="1111" />
-    <MESSAGE value="111" />
     <MESSAGE value="111111" />
-    <option name="LAST_COMMIT_MESSAGE" value="111111" />
+    <MESSAGE value="111" />
+    <option name="LAST_COMMIT_MESSAGE" value="111" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
