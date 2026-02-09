@@ -230,6 +230,22 @@ app.IOC.AddSingleton<AutoPlcMesPrintService>();
 app.IOC.AddSingleton<AutoPlcNgRequestService>();
 
 #endregion
+
+#region 数据采集平台服务注册
+
+// ========== 基础设施层服务 ==========
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Infrastructure.PlcConnectionPool>();
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Config.AlarmConfigLoader>();
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.DatabaseService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.StateManager>();
+
+// ========== 数据采集服务（注册为单例，在AppCore.StartDeviceServices中添加到ServiceManager） ==========
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.AlarmCollectorService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.StatusCollectorService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.MesUploadService>();
+app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.PlcDataCollectionService>();
+
+#endregion
 	
 (await app.Initialize()).Unwrap("App初始化失败！");
 

@@ -77,7 +77,12 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 				.AddService(IOC.Get<AutoPlcStation1Service>())
 				.AddService(IOC.Get<AutoPlcStation2Service>())
 				.AddService(IOC.Get<AutoPlcMesPrintService>())
-				.AddService(IOC.Get<AutoPlcNgRequestService>());
+				.AddService(IOC.Get<AutoPlcNgRequestService>())
+				// 数据采集平台服务
+				.AddService(IOC.Get<DiskSortMachine.APP.DataCollection.Services.PlcDataCollectionService>())
+				.AddService(IOC.Get<DiskSortMachine.APP.DataCollection.Services.AlarmCollectorService>())
+				.AddService(IOC.Get<DiskSortMachine.APP.DataCollection.Services.StatusCollectorService>())
+				.AddService(IOC.Get<DiskSortMachine.APP.DataCollection.Services.MesUploadService>());
 			
 			logger.Info("自动收包机服务注册完成");
 			
@@ -85,7 +90,7 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 			logger.Debug("调用ServiceManager.Start()");
 			ServiceManager.Start();
 			logger.Info("设备服务启动完成");
-			logger.Info("服务列表：WePlc, AutoPlc, RFID1, RFID2, Scanner, PlcHeartbeat, FlowControl, Station3, Station3SideFlow, Station1Backup, MesPrintMonitor, AutoPlcStation1, AutoPlcStation2, AutoPlcMesPrint, AutoPlcNgRequest");
+			logger.Info("服务列表：WePlc, AutoPlc, RFID1, RFID2, Scanner, PlcHeartbeat, FlowControl, Station3, Station3SideFlow, Station1Backup, MesPrintMonitor, AutoPlcStation1, AutoPlcStation2, AutoPlcMesPrint, AutoPlcNgRequest, PlcDataCollection, AlarmCollector, StatusCollector, MesUpload");
 		}
 		catch (Exception ex)
 		{

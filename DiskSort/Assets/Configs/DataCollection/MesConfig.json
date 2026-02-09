@@ -1,0 +1,12 @@
+{
+  "MesConfig": {
+    "BaseUrl": "http://mes-server/api",
+    "AlarmUploadEndpoint": "/alarms/upload",
+    "StatusUploadEndpoint": "/status/upload",
+    "Timeout": 5000,
+    "MaxRetries": 3,
+    "RetryDelayMs": 1000,
+    "MaxRetryDelayMs": 30000,
+    "Enabled": true
+  }
+}

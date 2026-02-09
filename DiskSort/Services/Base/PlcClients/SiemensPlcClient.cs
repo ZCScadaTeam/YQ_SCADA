@@ -59,7 +59,11 @@ public class SiemensPlcClient : IPlcClient
     public Task<OperateResult<string>> ReadStringAsync(string address, ushort length = 0) => _client.ReadStringAsync(address, length);
     
     public OperateResult<bool[]> ReadBool(string address, ushort length) => _client.ReadBool(address, length);
-    
+    public OperateResult<bool> ReadBool(string address)
+    {
+       return _client.ReadBool(address);
+    }
+
     public OperateResult Write(string address, byte[] value) => _client.Write(address, value);
     
     public OperateResult Write(string address, short value) => _client.Write(address, value);

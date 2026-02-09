@@ -8,16 +8,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="edd176fd-d5f5-40f6-b2df-0711864e6271" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/DiskSort/Models/RecordData.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/.name" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/avalonia.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/indexLayout.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/inspectionProfiles/Project_Default.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/vcs.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/上位机App模板.sln.DotSettings.user" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/自动收包机App.sln" beforeDir="false" afterPath="$PROJECT_DIR$/立库数采App.sln" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/自动收包机App.sln.DotSettings.user" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.自动收包机App/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.kiro/specs/plc-data-collection-platform/tasks.md" beforeDir="false" afterPath="$PROJECT_DIR$/.kiro/specs/plc-data-collection-platform/tasks.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Assets/Configs/NLog.config" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Assets/Configs/NLog.config" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Models/AlarmRecord.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Models/AlarmRecord.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Services/Base/IPlcClient.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/Base/IPlcClient.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Services/Base/PlcClients/SiemensPlcClient.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/Base/PlcClients/SiemensPlcClient.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -43,6 +39,7 @@
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
+    <setting file="file://$USER_HOME$/AppData/Local/Temp/SourceGeneratedDocuments/CC5BDF4854D97717A16F8B2B/CommunityToolkit.Mvvm.SourceGenerators/CommunityToolkit.Mvvm.SourceGenerators.ObservablePropertyGenerator/DiskSortMachine.APP.Models.AlarmRecord.g.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/ILViewer/fd1f7ec8e4824450a5b2b63b76a798ded1600/5d/d8f203aa/02000062pdb69.il" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/07fcbd67402145828f217a53f8dc011339f600/c8/b744c404/DeviceTcpNet.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/0d6fb169313847199651230bf3744fca2e00/85/ce1d2175/AppLogger.cs" root0="SKIP_HIGHLIGHTING" />
@@ -226,15 +223,7 @@
       <workItem from="1770355375565" duration="7427000" />
       <workItem from="1770430632210" duration="2416000" />
       <workItem from="1770603652736" duration="60000" />
-      <workItem from="1770603862636" duration="956000" />
-    </task>
-    <task id="LOCAL-00011" summary="11">
-      <option name="closed" value="true" />
-      <created>1762760450315</created>
-      <option name="number" value="00011" />
-      <option name="presentableId" value="LOCAL-00011" />
-      <option name="project" value="LOCAL" />
-      <updated>1762760450315</updated>
+      <workItem from="1770603862636" duration="7015000" />
     </task>
     <task id="LOCAL-00012" summary="123">
       <option name="closed" value="true" />
@@ -620,7 +609,15 @@
       <option name="project" value="LOCAL" />
       <updated>1770362829747</updated>
     </task>
-    <option name="localTasksCounter" value="60" />
+    <task id="LOCAL-00060" summary="111">
+      <option name="closed" value="true" />
+      <created>1770606316361</created>
+      <option name="number" value="00060" />
+      <option name="presentableId" value="LOCAL-00060" />
+      <option name="project" value="LOCAL" />
+      <updated>1770606316361</updated>
+    </task>
+    <option name="localTasksCounter" value="61" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -663,9 +660,9 @@
     <MESSAGE value="字符串读取和手动打印" />
     <MESSAGE value="mes响应json解析优化" />
     <MESSAGE value="Mes通讯优化" />
-    <MESSAGE value="111" />
     <MESSAGE value="1111" />
-    <option name="LAST_COMMIT_MESSAGE" value="1111" />
+    <MESSAGE value="111" />
+    <option name="LAST_COMMIT_MESSAGE" value="111" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

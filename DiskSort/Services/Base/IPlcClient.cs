@@ -91,6 +91,11 @@ public interface IPlcClient : IDisposable
     OperateResult<bool[]> ReadBool(string address, ushort length);
     
     /// <summary>
+    /// 读取布尔数组
+    /// </summary>
+    OperateResult<bool> ReadBool(string address);
+    
+    /// <summary>
     /// 写入数据
     /// </summary>
     OperateResult Write(string address, byte[] value);

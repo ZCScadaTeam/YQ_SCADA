@@ -1,0 +1,9 @@
+{
+  "DatabaseConfig": {
+    "ConnectionString": "Data Source=DataCollection.db",
+    "EnableAutoMigration": true,
+    "CommandTimeout": 30,
+    "MaxRetries": 3,
+    "RetryDelayMs": 500
+  }
+}

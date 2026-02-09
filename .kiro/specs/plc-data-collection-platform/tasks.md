@@ -1,6 +1,8 @@
 # 实施计划
 
-- [-] 1. 设置项目结构和核心配置
+- [x] 1. 设置项目结构和核心配置
+
+
 
 
 
@@ -10,7 +12,12 @@
   - _需求: 7.5, 8.1_
 
 - [ ] 2. 实现地址解析器
-- [ ] 2.1 创建AddressParser类和SiemensAddress模型
+- [x] 2.1 创建AddressParser类和SiemensAddress模型
+
+
+
+
+
   - 实现Parse方法: DBnBit-XXYYZZ → DB块、字节、位
   - 实现Validate方法验证地址格式
   - 支持DB块1-999、字节0-65535、位0-7
@@ -27,7 +34,12 @@
   - _需求: 9.1, 9.2, 9.4_
 
 - [ ] 3. 实现报警配置加载器
-- [ ] 3.1 创建AlarmConfigLoader类和AlarmDefinition模型
+- [x] 3.1 创建AlarmConfigLoader类和AlarmDefinition模型
+
+
+
+
+
   - 使用EPPlus或NPOI库读取Excel文件
   - 解析Excel中的地址、描述、级别、类别
   - 调用AddressParser转换地址格式
@@ -41,13 +53,23 @@
   - _需求: 3.1, 3.3, 3.4_
 
 - [ ] 4. 实现数据库模型和服务
-- [ ] 4.1 创建数据库模型类
+- [x] 4.1 创建数据库模型类
+
+
+
+
+
   - 更新AlarmRecord模型(添加PLC名称、地址、MES同步字段)
   - 创建PlcStatusRecord模型
   - 创建AlarmStateCache模型
   - _需求: 4.3, 10.4_
 
-- [ ] 4.2 实现DatabaseService
+- [x] 4.2 实现DatabaseService
+
+
+
+
+
   - 使用SqlSugar配置SQLite连接
   - 实现报警记录CRUD操作
   - 实现状态缓存CRUD操作
@@ -67,7 +89,12 @@
   - _需求: 4.1, 4.2, 4.5_
 
 - [ ] 5. 实现状态管理器
-- [ ] 5.1 创建StateManager类
+- [x] 5.1 创建StateManager类
+
+
+
+
+
   - 使用ConcurrentDictionary存储报警状态
   - 实现DetectChanges方法比较状态
   - 实现UpdateStates方法更新状态
@@ -91,7 +118,11 @@
   - _需求: 10.1, 10.2, 10.3, 10.5_
 
 - [ ] 6. 实现批量读取优化器
-- [ ] 6.1 创建BatchReadOptimizer类
+- [x] 6.1 创建BatchReadOptimizer类
+
+
+
+
   - 实现地址按DB块分组算法
   - 实现字节范围计算(最小起始字节到最大结束字节)
   - 实现从字节数组提取位状态的方法
@@ -112,7 +143,11 @@
   - _需求: 2.1, 2.2, 2.3_
 
 - [ ] 7. 实现PLC连接池
-- [ ] 7.1 创建PlcConnectionPool类和PlcConnection模型
+- [x] 7.1 创建PlcConnectionPool类和PlcConnection模型
+
+
+
+
   - 使用Dictionary管理PLC连接
   - 实现InitializeAsync方法建立所有连接
   - 实现GetConnection方法获取连接
@@ -136,8 +171,13 @@
   - 测试重连机制
   - _需求: 1.1, 1.2, 1.3, 12.2_
 
-- [ ] 8. 实现MES上传服务
-- [ ] 8.1 创建MesUploadService类
+- [x] 8. 实现MES上传服务
+
+
+
+- [x] 8.1 创建MesUploadService类
+
+
   - 使用Channel实现异步上传队列
   - 实现QueueUpload方法添加上传请求
   - 实现UploadToMesAsync方法调用MES API
@@ -162,7 +202,11 @@
   - _需求: 5.1, 5.2, 5.3, 5.5_
 
 - [ ] 9. 实现报警采集服务
-- [ ] 9.1 创建AlarmCollectorService类
+- [x] 9.1 创建AlarmCollectorService类
+
+
+
+
   - 继承BackgroundService实现后台服务
   - 为每个PLC启动独立的采集任务(Task)
   - 实现CollectPlcAlarmsAsync方法(采集循环)
@@ -185,7 +229,11 @@
   - _需求: 1.1, 2.1, 4.1, 12.1_
 
 - [ ] 10. 实现设备状态采集服务
-- [ ] 10.1 创建StatusCollectorService类
+- [x] 10.1 创建StatusCollectorService类
+
+
+
+
   - 继承BackgroundService实现后台服务
   - 实现定时采集设备状态逻辑
   - 支持多种数据类型(bool、int、float、string)
@@ -208,7 +256,11 @@
   - _需求: 6.1, 6.3, 6.4_
 
 - [ ] 11. 实现主数据采集服务
-- [ ] 11.1 创建PlcDataCollectionService类
+- [x] 11.1 创建PlcDataCollectionService类
+
+
+
+
   - 协调所有子服务的启动和停止
   - 加载PLC配置和报警配置
   - 初始化PlcConnectionPool
@@ -231,7 +283,12 @@
   - 配置日志文件滚动策略
   - _需求: 7.5_
 
-- [ ] 12.2 在各服务中添加日志记录
+- [x] 12.2 在各服务中添加日志记录
+
+
+
+
+
   - 记录PLC连接状态变化
   - 记录报警检测(INFO级别)
   - 记录错误(ERROR级别，包含堆栈跟踪)
@@ -251,7 +308,11 @@
   - **验证: 需求 12.5**
 
 - [ ] 13. 配置依赖注入和服务注册
-- [ ] 13.1 在Program.cs中注册所有服务
+- [x] 13.1 在Program.cs中注册所有服务
+
+
+
+
   - 注册PlcConnectionPool为单例
   - 注册AlarmConfigLoader为单例
   - 注册DatabaseService为单例
@@ -263,13 +324,22 @@
   - _需求: 1.1_
 
 - [ ] 14. 创建PLC和报警配置文件
-- [ ] 14.1 创建PLC配置JSON文件
+- [x] 14.1 创建PLC配置JSON文件
+
+
+
+
   - 配置10个立库PLC(192.168.180.130-139)
   - 设置连接参数(端口、超时、扫描间隔)
   - 配置MES接口地址
   - _需求: 8.1, 8.2_
 
-- [ ] 14.2 准备报警配置Excel文件
+- [x] 14.2 准备报警配置Excel文件
+
+
+
+
+
   - 将立库报警信息表转换为标准格式
   - 包含地址、描述、级别、类别列
   - 放置在Assets/AlarmConfigs目录
