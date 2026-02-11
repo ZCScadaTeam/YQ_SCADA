@@ -70,6 +70,20 @@ public class AddressParserFactory
             return structuredParser;
         }
 
+        // 特殊处理Palletizer解析器（需要DB块号参数）
+        if (parserName.Equals("Palletizer", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!dbBlock.HasValue)
+            {
+                _logger.Error("Palletizer解析器需要指定StructuredDbBlock参数");
+                throw new ArgumentException("Palletizer解析器需要配置StructuredDbBlock");
+            }
+
+            var palletizerParser = new PalletizerAddressParser(dbBlock.Value);
+            _logger.Info($"创建Palletizer解析器: DB{dbBlock.Value}");
+            return palletizerParser;
+        }
+
         if (_parsers.TryGetValue(parserName, out var parser))
         {
             return parser;
