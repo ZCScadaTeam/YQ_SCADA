@@ -37,6 +37,11 @@ public class AlarmDefinition
     public string AlarmCode { get; set; } = string.Empty;
 
     /// <summary>
+    /// MES报警ID (用于MES上传的AlarmId字段)
+    /// </summary>
+    public string AlarmId { get; set; } = string.Empty;
+
+    /// <summary>
     /// 所属PLC名称
     /// </summary>
     public string PlcName { get; set; } = string.Empty;

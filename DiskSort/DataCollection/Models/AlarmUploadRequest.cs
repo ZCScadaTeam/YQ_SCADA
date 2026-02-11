@@ -16,6 +16,11 @@ public class AlarmUploadRequest
     public string PlcName { get; set; } = string.Empty;
 
     /// <summary>
+    /// 设备ID（用于MES上传）
+    /// </summary>
+    public string DeviceId { get; set; } = string.Empty;
+
+    /// <summary>
     /// 报警代码
     /// </summary>
     public string AlarmCode { get; set; } = string.Empty;
@@ -24,6 +29,11 @@ public class AlarmUploadRequest
     /// 报警描述
     /// </summary>
     public string Description { get; set; } = string.Empty;
+
+    /// <summary>
+    /// MES报警ID（用于MES上传的AlarmId字段）
+    /// </summary>
+    public string AlarmId { get; set; } = string.Empty;
 
     /// <summary>
     /// 时间戳

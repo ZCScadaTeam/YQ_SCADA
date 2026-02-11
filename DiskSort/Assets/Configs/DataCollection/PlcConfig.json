@@ -12,6 +12,7 @@
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
       "AddressParser": "Warehouse",
+      "DeviceId": "M1PAK01110",
       "Enabled": true
     },
     {
@@ -25,6 +26,7 @@
       "ReconnectInterval": 5000,
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
+      "DeviceId": "M1PAK01111",
       "Enabled": true
     },
     {
@@ -38,6 +40,7 @@
       "ReconnectInterval": 5000,
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
+      "DeviceId": "M1PAK01112",
       "Enabled": true
     },
     {
@@ -51,6 +54,7 @@
       "ReconnectInterval": 5000,
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
+      "DeviceId": "M1PAK01113",
       "Enabled": true
     },
     {
@@ -64,6 +68,7 @@
       "ReconnectInterval": 5000,
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
+      "DeviceId": "M1PAK01114",
       "Enabled": true
     },
     {
@@ -77,6 +82,7 @@
       "ReconnectInterval": 5000,
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
+      "DeviceId": "M1PAK01115",
       "Enabled": true
     },
     {
@@ -90,6 +96,7 @@
       "ReconnectInterval": 5000,
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
+      "DeviceId": "M1PAK01116",
       "Enabled": true
     },
     {
@@ -103,6 +110,7 @@
       "ReconnectInterval": 5000,
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
+      "DeviceId": "M1PAK01117",
       "Enabled": true
     },
     {
@@ -116,6 +124,7 @@
       "ReconnectInterval": 5000,
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
+      "DeviceId": "M1PAK01118",
       "Enabled": true
     },
     {
@@ -129,6 +138,7 @@
       "ReconnectInterval": 5000,
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
+      "DeviceId": "M1PAK01119",
       "Enabled": true
     },
     {
@@ -145,6 +155,7 @@
       "AddressParser": "Structured",
       "StructuredDbBlock": 2,
       "StructuredStartOffset": 5604,
+      "DeviceId": "M1PAK01101",
       "Enabled": true
     }
   ]

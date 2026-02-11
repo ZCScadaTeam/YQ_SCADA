@@ -389,11 +389,11 @@ public class MesUploadService : IDisposable
         try
         {
             // 构建MES请求
-            // AlarmId 使用报警描述信息，而不是报警代码
+            // AlarmId 使用配置的AlarmId字段
             var mesRequest = new MesAlarmRequest
             {
-                AlarmId = request.Description, // 使用报警描述作为AlarmId
-                EqptId = request.PlcName,
+                AlarmId = request.AlarmId, // 使用配置的AlarmId
+                EqptId = request.DeviceId, // 使用配置的DeviceId
                 Event = request.IsActive ? "1" : "0",
                 EvtTime = request.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")
             };
@@ -405,7 +405,7 @@ public class MesUploadService : IDisposable
             var fullUrl = _mesConfig.GetAlarmUploadUrl();
 
             _logger.Debug($"准备发送MES报警请求: AlarmId={mesRequest.AlarmId}, EqptId={mesRequest.EqptId}, " +
-                         $"Event={mesRequest.Event}, EvtTime={mesRequest.EvtTime}");
+                         $"Event={mesRequest.Event}, EvtTime={mesRequest.EvtTime}, PLC={request.PlcName}, 描述={request.Description}");
             _logger.Debug($"请求URL: {fullUrl}");
 
             HttpClient client;
@@ -538,7 +538,7 @@ public class MesUploadService : IDisposable
             // 构建MES状态请求
             var mesRequest = new
             {
-                EqptId = request.PlcName,
+                EqptId = request.DeviceId, // 使用配置的DeviceId
                 IpAddress = request.PlcIpAddress,
                 Timestamp = request.Timestamp.ToString("yyyy-MM-dd HH:mm:ss"),
                 StatusData = request.StatusData
@@ -547,7 +547,7 @@ public class MesUploadService : IDisposable
             // 获取完整URL
             var fullUrl = _mesConfig.GetStatusUploadUrl();
 
-            _logger.Debug($"发送MES状态请求: EqptId={request.PlcName}, " +
+            _logger.Debug($"发送MES状态请求: EqptId={request.DeviceId}, PLC={request.PlcName}, " +
                          $"StatusCount={request.StatusData.Count}");
             _logger.Debug($"请求URL: {fullUrl}");
 

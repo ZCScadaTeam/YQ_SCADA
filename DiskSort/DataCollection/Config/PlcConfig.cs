@@ -74,6 +74,11 @@ public class PlcConfig
     /// 是否启用此PLC
     /// </summary>
     public bool Enabled { get; set; } = true;
+
+    /// <summary>
+    /// 设备ID（用于MES上传）
+    /// </summary>
+    public string? DeviceId { get; set; }
 }
 
 /// <summary>

@@ -293,6 +293,13 @@ public class AlarmConfigLoader
             {
                 columnMap["Code"] = i;
             }
+            // MES报警ID列
+            else if (header.Contains("alarmId", StringComparison.OrdinalIgnoreCase) ||
+                     header.Contains("alarm_id", StringComparison.OrdinalIgnoreCase) ||
+                     header.Contains("报警ID", StringComparison.OrdinalIgnoreCase))
+            {
+                columnMap["AlarmId"] = i;
+            }
         }
 
         return columnMap;
@@ -430,6 +437,17 @@ public class AlarmConfigLoader
             }
         }
 
+        // 读取MES报警ID（可选，如果没有提供则使用描述）
+        string alarmId = description; // 默认使用描述
+        if (columnMap.ContainsKey("AlarmId") && values.Length > columnMap["AlarmId"])
+        {
+            var id = values[columnMap["AlarmId"]].Trim().Trim('"');
+            if (!string.IsNullOrWhiteSpace(id))
+            {
+                alarmId = id;
+            }
+        }
+
         return new AlarmDefinition
         {
             CustomAddress = customAddress,
@@ -438,6 +456,7 @@ public class AlarmConfigLoader
             Level = level,
             Category = category,
             AlarmCode = alarmCode,
+            AlarmId = alarmId,
             PlcName = plcName,
             RowNumber = rowNum
         };

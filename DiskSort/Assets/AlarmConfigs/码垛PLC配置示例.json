@@ -1,0 +1,20 @@
+{
+  "PlcConfigs": [
+    {
+      "Name": "码垛机",
+      "IpAddress": "192.168.180.90",
+      "Port": 102,
+      "PlcType": "S1200",
+      "DeviceId": "M1PAK01130",
+      "Rack": 0,
+      "Slot": 1,
+      "ScanInterval": 1000,
+      "ReconnectInterval": 5000,
+      "Timeout": 3000,
+      "AlarmConfigFile": "码垛报警配置.csv",
+      "AddressParser": "Palletizer",
+      "StructuredDbBlock": 3,
+      "Enabled": true
+    }
+  ]
+}

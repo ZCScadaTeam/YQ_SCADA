@@ -13,6 +13,7 @@
       "AlarmConfigFile": "码垛报警配置.csv",
       "AddressParser": "Palletizer",
       "StructuredDbBlock": 3,
+      "DeviceId": "PAL001",
       "Enabled": true
     },
     {
@@ -28,6 +29,7 @@
       "AlarmConfigFile": "码垛报警配置.csv",
       "AddressParser": "Palletizer",
       "StructuredDbBlock": 3,
+      "DeviceId": "PAL002",
       "Enabled": true
     }
   ]

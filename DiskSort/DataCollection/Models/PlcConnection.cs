@@ -82,4 +82,9 @@ public class PlcConnection
     /// 是否启用
     /// </summary>
     public bool Enabled { get; set; } = true;
+
+    /// <summary>
+    /// 设备ID（用于MES上传，如果为空则使用Name）
+    /// </summary>
+    public string? DeviceId { get; set; }
 }

@@ -227,7 +227,7 @@ public class AlarmCollectorService : IDisposable
                     if (changes.Count > 0)
                     {
                         _logger.Info($"PLC {plcName} 检测到 {changes.Count} 个报警状态变化 (扫描周期 #{scanCount})");
-                        await ProcessAlarmChangesAsync(plcName, changes, alarms);
+                        await ProcessAlarmChangesAsync(plcName, connection, changes, alarms);
                     }
 
                     // 更新状态（仅内存）
@@ -340,12 +340,16 @@ public class AlarmCollectorService : IDisposable
     /// </summary>
     private async Task ProcessAlarmChangesAsync(
         string plcName,
+        PlcConnection connection,
         List<AlarmChange> changes,
         List<AlarmDefinition> alarms)
     {
         try
         {
             _logger.Info($"PLC {plcName} 开始处理 {changes.Count} 个报警状态变化");
+
+            // 获取DeviceId，如果未配置则使用PlcName
+            var deviceId = !string.IsNullOrEmpty(connection.DeviceId) ? connection.DeviceId : plcName;
 
             foreach (var change in changes)
             {
@@ -397,8 +401,10 @@ public class AlarmCollectorService : IDisposable
                     {
                         AlarmRecordId = recordId,
                         PlcName = plcName,
+                        DeviceId = deviceId, // 使用配置的DeviceId或PlcName
                         AlarmCode = alarmDef.AlarmCode,
                         Description = alarmDef.Description,
+                        AlarmId = alarmDef.AlarmId, // 使用配置的AlarmId
                         Timestamp = change.ChangeTime,
                         IsActive = change.NewState,
                         RetryCount = 0
@@ -406,7 +412,7 @@ public class AlarmCollectorService : IDisposable
 
                     _mesUploadService.QueueUpload(uploadRequest);
 
-                    _logger.Info($"报警已加入MES上传队列: 代码={alarmDef.AlarmCode}, 状态={stateText}");
+                    _logger.Info($"报警已加入MES上传队列: AlarmId={alarmDef.AlarmId}, 代码={alarmDef.AlarmCode}, 状态={stateText}, DeviceId={deviceId}");
                 }
                 catch (Exception ex)
                 {

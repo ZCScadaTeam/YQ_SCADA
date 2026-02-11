@@ -242,7 +242,8 @@ public class PlcConnectionPool : IDisposable
             AddressParser = config.AddressParser,
             StructuredDbBlock = config.StructuredDbBlock,
             StructuredStartOffset = config.StructuredStartOffset,
-            Enabled = config.Enabled
+            Enabled = config.Enabled,
+            DeviceId = config.DeviceId // 传递DeviceId配置
         };
     }
 

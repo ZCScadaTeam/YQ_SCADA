@@ -1,8 +1,8 @@
 {
   "PlcConfigs": [
     {
-      "Name": "收包机",
-      "IpAddress": "192.168.180.42",
+      "Name": "收包机1",
+      "IpAddress": "192.168.180.200",
       "Port": 102,
       "PlcType": "S1200",
       "Rack": 0,
@@ -12,6 +12,22 @@
       "Timeout": 3000,
       "AlarmConfigFile": "收包机报警配置.csv",
       "AddressParser": "PackageMachine",
+      "DeviceId": "PM001",
+      "Enabled": true
+    },
+    {
+      "Name": "收包机2",
+      "IpAddress": "192.168.180.201",
+      "Port": 102,
+      "PlcType": "S1200",
+      "Rack": 0,
+      "Slot": 1,
+      "ScanInterval": 1000,
+      "ReconnectInterval": 5000,
+      "Timeout": 3000,
+      "AlarmConfigFile": "收包机报警配置.csv",
+      "AddressParser": "PackageMachine",
+      "DeviceId": "PM002",
       "Enabled": true
     }
   ]

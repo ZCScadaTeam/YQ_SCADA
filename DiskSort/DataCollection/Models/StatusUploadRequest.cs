@@ -11,6 +11,11 @@ public class StatusUploadRequest
     public string PlcName { get; set; } = string.Empty;
 
     /// <summary>
+    /// 设备ID（用于MES上传）
+    /// </summary>
+    public string DeviceId { get; set; } = string.Empty;
+
+    /// <summary>
     /// PLC IP地址
     /// </summary>
     public string PlcIpAddress { get; set; } = string.Empty;

@@ -244,10 +244,14 @@ public class StatusCollectorService : IDisposable
                     // 更新最后通信时间
                     _connectionPool.UpdateLastCommunicationTime(plcName);
 
+                    // 获取DeviceId，如果未配置则使用PlcName
+                    var deviceId = !string.IsNullOrEmpty(connection.DeviceId) ? connection.DeviceId : plcName;
+
                     // 创建上传请求
                     var uploadRequest = new StatusUploadRequest
                     {
                         PlcName = plcName,
+                        DeviceId = deviceId, // 使用配置的DeviceId或PlcName
                         PlcIpAddress = connection.IpAddress,
                         StatusData = statusData,
                         Timestamp = DateTime.Now,
@@ -259,7 +263,7 @@ public class StatusCollectorService : IDisposable
 
                     var collectDuration = (DateTime.Now - collectStartTime).TotalMilliseconds;
                     _logger.Info($"PLC {plcName} 状态数据已加入上传队列 (采集周期 #{collectCount}): " +
-                                 $"{statusData.Count} 个状态, 耗时: {collectDuration:F0}ms");
+                                 $"{statusData.Count} 个状态, 耗时: {collectDuration:F0}ms, DeviceId={deviceId}");
                 }
 
                 // 等待上传间隔
