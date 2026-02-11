@@ -1,6 +1,7 @@
 using DiskSort.DataCollection.Infrastructure;
 using DiskSort.DataCollection.Models;
 using INET.Tools;
+using Scada.APP.DataCollection.Infrastructure;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.DataCollection.Config;
@@ -12,14 +13,17 @@ namespace DiskSortMachine.APP.DataCollection.Config;
 public class AlarmConfigLoader
 {
     private readonly AppLogger _logger;
+    private readonly AddressParserFactory _parserFactory;
     private readonly string _configBasePath;
     private Dictionary<string, List<AlarmDefinition>> _cachedConfigs = new();
     private Dictionary<string, DateTime> _fileLastModified = new();
 
     public AlarmConfigLoader(
-        [Inject(Name = "AlarmConfigLoader")] AppLogger logger)
+        [Inject(Name = "AlarmConfigLoader")] AppLogger logger,
+        AddressParserFactory parserFactory)
     {
         _logger = logger;
+        _parserFactory = parserFactory;
         _configBasePath = Path.Combine(Environment.CurrentDirectory, "Assets", "AlarmConfigs");
 
         // 确保配置目录存在
@@ -35,19 +39,35 @@ public class AlarmConfigLoader
     /// </summary>
     /// <param name="filePath">CSV文件路径（相对或绝对路径）</param>
     /// <param name="plcName">PLC名称</param>
+    /// <param name="parserName">地址解析器名称（可选）</param>
+    /// <param name="dbBlock">结构化解析器的DB块号（可选）</param>
+    /// <param name="startOffset">结构化解析器的起始偏移（可选）</param>
     /// <returns>报警定义列表</returns>
-    public async Task<List<AlarmDefinition>> LoadFromExcelAsync(string filePath, string plcName)
+    public async Task<List<AlarmDefinition>> LoadFromExcelAsync(
+        string filePath, 
+        string plcName, 
+        string? parserName = null,
+        int? dbBlock = null,
+        int? startOffset = null)
     {
-        return await Task.Run(() => LoadFromCsv(filePath, plcName));
+        return await Task.Run(() => LoadFromCsv(filePath, plcName, parserName, dbBlock, startOffset));
     }
 
     /// <summary>
     /// 从CSV文件加载报警配置（同步版本）
     /// </summary>
-    public List<AlarmDefinition> LoadFromCsv(string filePath, string plcName)
+    public List<AlarmDefinition> LoadFromCsv(
+        string filePath, 
+        string plcName, 
+        string? parserName = null,
+        int? dbBlock = null,
+        int? startOffset = null)
     {
         try
         {
+            // 获取地址解析器
+            var parser = _parserFactory.GetParser(parserName, dbBlock, startOffset);
+            _logger.Info($"PLC {plcName} 使用地址解析器: {parser.Name} - {parser.Description}");
             // 处理相对路径
             var fullPath = Path.IsPathRooted(filePath)
                 ? filePath
@@ -103,7 +123,7 @@ public class AlarmConfigLoader
 
                 try
                 {
-                    var definition = ParseCsvRow(line, columnMap, plcName, i + 1);
+                    var definition = ParseCsvRow(line, columnMap, plcName, i + 1, parser);
                     if (definition != null)
                     {
                         definitions.Add(definition);
@@ -335,7 +355,7 @@ public class AlarmConfigLoader
     /// <summary>
     /// 解析CSV数据行
     /// </summary>
-    private AlarmDefinition? ParseCsvRow(string line, Dictionary<string, int> columnMap, string plcName, int rowNum)
+    private AlarmDefinition? ParseCsvRow(string line, Dictionary<string, int> columnMap, string plcName, int rowNum, IAddressParser parser)
     {
         var values = SplitCsvLine(line);
 
@@ -355,11 +375,11 @@ public class AlarmConfigLoader
         if (string.IsNullOrWhiteSpace(description))
             return null;
 
-        // 解析地址
+        // 使用指定的解析器解析地址
         SiemensAddress? parsedAddress = null;
         try
         {
-            parsedAddress = AddressParser.Parse(customAddress);
+            parsedAddress = parser.Parse(customAddress);
         }
         catch (Exception ex)
         {

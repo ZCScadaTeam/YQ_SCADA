@@ -1,11 +1,12 @@
 using DiskSort.DataCollection.Infrastructure;
 using DiskSort.DataCollection.Models;
 using DiskSortMachine.APP.DataCollection.Config;
-using DiskSortMachine.APP.DataCollection.Infrastructure;
 using DiskSortMachine.APP.DataCollection.Models;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services;
 using INET.Tools;
+using Scada.APP.DataCollection.Infrastructure;
+using Scada.APP.DataCollection.Models;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.DataCollection.Services;
@@ -140,9 +141,16 @@ public class AlarmCollectorService : IDisposable
 
             try
             {
+                _logger.Info($"PLC {connection.Name} 配置: AddressParser={connection.AddressParser}, " +
+                            $"StructuredDbBlock={connection.StructuredDbBlock}, " +
+                            $"StructuredStartOffset={connection.StructuredStartOffset}");
+
                 var alarms = await _configLoader.LoadFromExcelAsync(
                     connection.AlarmConfigFile,
-                    connection.Name);
+                    connection.Name,
+                    connection.AddressParser,
+                    connection.StructuredDbBlock,
+                    connection.StructuredStartOffset);
 
                 if (alarms.Count > 0)
                 {

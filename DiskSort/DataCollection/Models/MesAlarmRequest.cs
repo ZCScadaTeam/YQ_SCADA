@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace DiskSortMachine.APP.DataCollection.Models;
@@ -50,10 +51,10 @@ public class MesResponse
     public string Message { get; set; } = string.Empty;
 
     /// <summary>
-    /// 响应数据
+    /// 响应数据（可以是字符串、数组或对象）
     /// </summary>
     [JsonPropertyName("data")]
-    public string Data { get; set; } = string.Empty;
+    public JsonElement? Data { get; set; }
 
     /// <summary>
     /// 是否成功

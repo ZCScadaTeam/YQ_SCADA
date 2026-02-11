@@ -18,16 +18,20 @@ namespace DiskSortMachine.APP.Views.Query
         private AlarmRecordQueryPage? _view;
         public void AttachView(AlarmRecordQueryPage view) => _view = view;
 
-        private readonly ProductService _productService;
+        private readonly DiskSortMachine.APP.DataCollection.Services.DatabaseService _databaseService;
+        private readonly Scada.APP.DataCollection.Infrastructure.PlcConnectionPool _plcConnectionPool;
 
         public AlarmRecordViewModel()
         {
             // 设计时构造函数
         }
 
-        public AlarmRecordViewModel(ProductService productService)
+        public AlarmRecordViewModel(
+            DiskSortMachine.APP.DataCollection.Services.DatabaseService databaseService,
+            Scada.APP.DataCollection.Infrastructure.PlcConnectionPool plcConnectionPool)
         {
-            _productService = productService;
+            _databaseService = databaseService;
+            _plcConnectionPool = plcConnectionPool;
             
             // 初始化报警类型列表
             AlarmTypes = new ObservableCollection<string>(
@@ -35,6 +39,9 @@ namespace DiskSortMachine.APP.Views.Query
             );
             AlarmTypes.Insert(0, "全部");
             SelectedAlarmType = "全部";
+
+            // 从PlcConnectionPool动态加载PLC名称列表
+            LoadPlcNames();
 
             // 初始化时间范围 - 默认查询最近7天
             StartTime = DateTime.Now.AddDays(-7).Date;
@@ -57,6 +64,12 @@ namespace DiskSortMachine.APP.Views.Query
 
         [ObservableProperty] 
         private string _selectedAlarmType = "全部";
+
+        [ObservableProperty] 
+        private ObservableCollection<string> _plcNames = new ObservableCollection<string>();
+
+        [ObservableProperty] 
+        private string _selectedPlcName = "全部";
 
         [ObservableProperty] 
         private DateTime _startTime = DateTime.Now.Date;
@@ -119,50 +132,42 @@ namespace DiskSortMachine.APP.Views.Query
         {
             try
             {
-                Expression<Func<AlarmRecord, bool>> predicate = r => true;
+                DateTime startTime, endTime;
 
                 // 如果选择了特定日期，优先使用日期查询
                 if (SelectedDate.HasValue)
                 {
-                    var dateStr = SelectedDate.Value.ToString("yyyy-MM-dd");
-                    predicate = predicate.AndAlso(r => r.AlarmDateStr == dateStr);
+                    startTime = SelectedDate.Value.Date;
+                    endTime = startTime.AddDays(1).AddSeconds(-1);
                 }
                 else
                 {
                     // 否则使用时间范围查询
-                    predicate = predicate.AndAlso(r => 
-                        r.AlarmTime >= StartTime && r.AlarmTime <= EndTime);
+                    startTime = StartTime;
+                    endTime = EndTime;
                 }
 
-                // 报警类型筛选
-                if (!string.IsNullOrWhiteSpace(SelectedAlarmType) && SelectedAlarmType != "全部")
-                {
-                    if (Enum.TryParse<AlarmType>(SelectedAlarmType, out var alarmType))
-                    {
-                        predicate = predicate.AndAlso(r => r.AlarmType == alarmType);
-                    }
-                }
+                // PLC名称筛选
+                string? plcNameFilter = (SelectedPlcName == "全部" || string.IsNullOrWhiteSpace(SelectedPlcName)) 
+                    ? null 
+                    : SelectedPlcName;
+
+                // 使用DatabaseService的查询方法
+                var result = await _databaseService.GetAlarmRecordsByTimeRangeAsync(
+                    startTime, 
+                    endTime, 
+                    plcName: plcNameFilter, 
+                    pageIndex: 1, 
+                    pageSize: 10000); // 先获取所有数据
 
                 // 报警信息模糊搜索
                 if (!string.IsNullOrWhiteSpace(AlarmMessage))
                 {
-                    predicate = predicate.AndAlso(r => r.AlarmMessage.Contains(AlarmMessage));
+                    result = result.Where(r => r.AlarmDescription.Contains(AlarmMessage)).ToList();
                 }
-
-                // 处理状态筛选
-                if (IsHandledFilter)
-                {
-                    predicate = predicate.AndAlso(r => r.IsHandled == true);
-                }
-                else if (IsUnhandledFilter)
-                {
-                    predicate = predicate.AndAlso(r => r.IsHandled == false);
-                }
-
-                var result = await _productService.GetRecordsAsync(predicate);
 
                 // 按时间倒序排列（最新的在前面）
-                AllRecords = result.OrderByDescending(r => r.AlarmTime).ToList();
+                AllRecords = result.OrderByDescending(r => r.ActivationTime).ToList();
                 TotalCount = AllRecords.Count;
                 TotalPages = (int)Math.Ceiling((double)TotalCount / PageSize);
 
@@ -197,21 +202,13 @@ namespace DiskSortMachine.APP.Views.Query
         private void ResetFilters()
         {
             SelectedAlarmType = "全部";
+            SelectedPlcName = "全部";
             StartTime = DateTime.Now.AddDays(-7).Date;
             EndTime = DateTime.Now.Date.AddDays(1).AddSeconds(-1);
             SelectedDate = null;
             AlarmMessage = string.Empty;
             IsHandledFilter = false;
             IsUnhandledFilter = false;
-        }
-
-        /// <summary>
-        /// 导出到Excel
-        /// </summary>
-        [RelayCommand]
-        private void ExportExcel()
-        {
-            _view?.ExportToExcelAsync();
         }
 
         /// <summary>
@@ -306,7 +303,35 @@ namespace DiskSortMachine.APP.Views.Query
 
         #endregion
 
+        #region 公开方法
+
+        /// <summary>
+        /// 页面激活时调用 - 刷新PLC名称列表
+        /// </summary>
+        public void OnPageActivated()
+        {
+            LoadPlcNames();
+        }
+
+        #endregion
+
         #region 私有方法
+
+        /// <summary>
+        /// 从PlcConnectionPool加载PLC名称列表
+        /// </summary>
+        private void LoadPlcNames()
+        {
+            PlcNames = new ObservableCollection<string> { "全部" };
+            
+            var connections = _plcConnectionPool.GetAllConnections();
+            foreach (var connection in connections)
+            {
+                PlcNames.Add(connection.Name);
+            }
+            
+            SelectedPlcName = "全部";
+        }
 
         /// <summary>
         /// 更新页面大小时触发

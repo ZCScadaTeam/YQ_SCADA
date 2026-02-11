@@ -238,17 +238,7 @@ namespace DiskSortMachine.APP.Views.Query
                
             }
         }
-
-        /// <summary>
-        /// 导出到Excel
-        /// </summary>
-        [RelayCommand]
-        private void ExportExcel()
-        {
-            _view?.ExportToExcelAsync();
-        }
-
-       
+        
         // 分页命令
         [RelayCommand]
         private void GoToFirstPage()

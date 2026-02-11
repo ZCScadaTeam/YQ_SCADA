@@ -1,9 +1,45 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using INET.Tools;
 using Scada.APP.DataCollection.Config;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.DataCollection.Config;
+
+/// <summary>
+/// MesEnvironment枚举的自定义JSON转换器
+/// 支持字符串和数字两种格式
+/// </summary>
+public class MesEnvironmentConverter : JsonConverter<MesEnvironment>
+{
+    public override MesEnvironment Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.String)
+        {
+            var stringValue = reader.GetString();
+            if (Enum.TryParse<MesEnvironment>(stringValue, true, out var result))
+            {
+                return result;
+            }
+        }
+        else if (reader.TokenType == JsonTokenType.Number)
+        {
+            var intValue = reader.GetInt32();
+            if (Enum.IsDefined(typeof(MesEnvironment), intValue))
+            {
+                return (MesEnvironment)intValue;
+            }
+        }
+        
+        // 默认返回Production
+        return MesEnvironment.Production;
+    }
+
+    public override void Write(Utf8JsonWriter writer, MesEnvironment value, JsonSerializerOptions options)
+    {
+        writer.WriteNumberValue((int)value);
+    }
+}
 
 /// <summary>
 /// 数据采集平台配置加载器
@@ -69,26 +105,51 @@ public class DataCollectionConfigLoader
                 return new T();
             }
 
+            _logger.Info($"开始加载{configName}: {filePath}");
+            
             var jsonContent = File.ReadAllText(filePath);
-            var config = JsonSerializer.Deserialize<T>(jsonContent, new JsonSerializerOptions
+            _logger.Info($"{configName}文件内容长度: {jsonContent.Length} 字符");
+            _logger.Info($"{configName}文件内容: {jsonContent}");
+            
+            var options = new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true,
                 ReadCommentHandling = JsonCommentHandling.Skip,
                 AllowTrailingCommas = true
-            });
+            };
+            
+            // 为所有配置添加MesEnvironment转换器（因为MesConfig可能嵌套在任何配置中）
+            options.Converters.Add(new MesEnvironmentConverter());
+            
+            var config = JsonSerializer.Deserialize<T>(jsonContent, options);
 
             if (config == null)
             {
-                _logger.Warn($"{configName}反序列化失败，使用默认配置");
+                _logger.Warn($"{configName}反序列化结果为null，使用默认配置");
                 return new T();
             }
 
             _logger.Info($"{configName}加载成功: {filePath}");
             return config;
         }
+        catch (JsonException jsonEx)
+        {
+            _logger.Error($"加载{configName}失败 - JSON解析错误: {filePath}");
+            _logger.Error($"错误详情: {jsonEx.Message}");
+            _logger.Error($"错误位置: Line {jsonEx.LineNumber}, Position {jsonEx.BytePositionInLine}");
+            _logger.Error($"堆栈跟踪: {jsonEx.StackTrace}");
+            return new T();
+        }
         catch (Exception ex)
         {
-            _logger.Error(ex, $"加载{configName}失败: {filePath}，使用默认配置");
+            _logger.Error($"加载{configName}失败: {filePath}");
+            _logger.Error($"错误类型: {ex.GetType().Name}");
+            _logger.Error($"错误消息: {ex.Message}");
+            _logger.Error($"堆栈跟踪: {ex.StackTrace}");
+            if (ex.InnerException != null)
+            {
+                _logger.Error($"内部异常: {ex.InnerException.Message}");
+            }
             return new T();
         }
     }

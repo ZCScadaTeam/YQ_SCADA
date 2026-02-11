@@ -169,14 +169,14 @@
 		        Margin="0,0,0,10">
 			<Grid ColumnDefinitions="*,Auto">
 				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15">
-					<!--<TextBlock Text="⚠️ 报警类型：" 
+					<TextBlock Text="🖥️ PLC名称：" 
 					           VerticalAlignment="Center" 
 					           FontWeight="SemiBold"
 					           FontSize="13" />
 					<ComboBox Classes="ClearButton" 
-					          ItemsSource="{Binding AlarmTypes}" 
-					          SelectedItem="{Binding SelectedAlarmType}"
-					          Width="130" />-->
+					          ItemsSource="{Binding PlcNames}" 
+					          SelectedItem="{Binding SelectedPlcName}"
+					          Width="150" />
 
 					<Separator Width="1" Height="25" Background="#dee2e6" />
 
@@ -190,14 +190,6 @@
 					         Watermark="输入关键字搜索" />
 
 					<Separator Width="1" Height="25" Background="#dee2e6" />
-
-					<!--
-					<CheckBox Content="仅显示已处理" 
-					          IsChecked="{Binding IsHandledFilter}"
-					          VerticalAlignment="Center" />
-					<CheckBox Content="仅显示未处理" 
-					          IsChecked="{Binding IsUnhandledFilter}"
-					          VerticalAlignment="Center" />-->
 				</StackPanel>
 
 				<!-- 操作按钮 -->
@@ -213,11 +205,6 @@
 					<Button Content="🧹 清空" 
 					        Command="{Binding ClearCommand}"
 					        Classes="query-button secondary-button"
-					        Width="90" />
-					<Button Content="📤 导出" 
-					        Command="{Binding ExportExcelCommand}"
-					        Classes="query-button success-button"
-					        IsVisible="False"
 					        Width="90" />
 				</StackPanel>
 			</Grid>
@@ -245,51 +232,21 @@
 					<DataGridTextColumn Header="序号" 
 					                    Binding="{Binding ID}" 
 					                    Width="80" />
-					<DataGridTextColumn Header="报警日期" 
-					                    Binding="{Binding AlarmDateStr}" 
+					<DataGridTextColumn Header="PLC名称" 
+					                    Binding="{Binding PlcName}" 
 					                    Width="120" />
 					<DataGridTextColumn Header="报警时间" 
-					                    Binding="{Binding AlarmTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" 
+					                    Binding="{Binding ActivationTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" 
 					                    Width="170" />
-					<!--<DataGridTextColumn Header="报警类型" 
-					                    Binding="{Binding AlarmTypeDisplay}" 
-					                    Width="110" />
-					<DataGridTextColumn Header="报警级别" 
-					                    Binding="{Binding AlarmLevel}" 
-					                    Width="90" />-->
-					<DataGridTextColumn Header="报警信息" 
-					                    Binding="{Binding AlarmMessage}" 
+					<DataGridTextColumn Header="报警描述" 
+					                    Binding="{Binding AlarmDescription}" 
 					                    Width="*"
-					                    Foreground="IndianRed"
+					                    Foreground="Red"
 					                    FontWeight="Bold"
 					                    MinWidth="300" />
-					<!--<DataGridTemplateColumn Header="处理状态" Width="90">
-						<DataGridTemplateColumn.CellTemplate>
-							<DataTemplate>
-								<Border Background="{Binding IsHandled, Converter={x:Static curves:AlarmRecordQueryPage.IsHandledToBrushConverter}}"
-								        CornerRadius="3"
-								        Padding="5,2"
-								        Margin="5,2"
-								        HorizontalAlignment="Center">
-									<TextBlock Text="{Binding IsHandled, Converter={x:Static curves:AlarmRecordQueryPage.IsHandledToTextConverter}}"
-									           FontSize="11"
-									           FontWeight="SemiBold"
-									           Foreground="White"
-									           HorizontalAlignment="Center"
-									           VerticalAlignment="Center" />
-								</Border>
-							</DataTemplate>
-						</DataGridTemplateColumn.CellTemplate>
-					</DataGridTemplateColumn>
-					<DataGridTextColumn Header="处理时间" 
-					                    Binding="{Binding HandleTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" 
-					                    Width="170" />
-					<DataGridTextColumn Header="处理人" 
-					                    Binding="{Binding HandlePerson}" 
-					                    Width="100" />
-					<DataGridTextColumn Header="处理备注" 
-					                    Binding="{Binding HandleRemark}" 
-					                    Width="200" />-->
+					<DataGridTextColumn Header="报警地址" 
+					                    Binding="{Binding AlarmAddress}" 
+					                    Width="150" />
 				</DataGrid.Columns>
 			</DataGrid>
 		</Border>

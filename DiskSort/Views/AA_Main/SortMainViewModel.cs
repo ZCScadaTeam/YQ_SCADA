@@ -93,13 +93,8 @@ public partial class SortMainViewModel : LocalizableViewModel
     private object curMainViewModel;
     
     [ObservableProperty]
-    private Views.AA_Main.AutoTestViewModel _curAutoTestViewModel;
-    
-    [ObservableProperty]
     private AlarmRecordViewModel _curAlarmRecordViewModel;
     
-    [ObservableProperty]
-    private MesModeViewModel _curMesModeViewModel;
     
     [ObservableProperty]
     private UnifiedModeViewModel _curUnifiedModeViewModel;
@@ -123,19 +118,17 @@ public partial class SortMainViewModel : LocalizableViewModel
             var vm = CurMainViewModel;
             return vm switch
             {
-                Views.AA_Main.AutoTestViewModel => CurAutoTestViewModel,
+            
                 UnifiedModeViewModel => CurUnifiedModeViewModel,
                 LogViewModel =>CurLogViewModel,
                 SystemConfigViewModel=>CurSystemConfigViewModel,
                 DataRecordViewModel =>CurDataRecordViewModel,
                 PLCIO.PlcSignalViewModel =>CurPlcSignalViewModel,
                 AlarmRecordViewModel=>CurAlarmRecordViewModel,
-                MesModeViewModel=>CurMesModeViewModel,
                 PnViewModel=>CurPnViewModel,
                 DiskWorkRecordQueryPage =>CurDiskWorkRecordViewModel,
                 ViewModels.GearMappingViewModel=>CurGearMappingViewModel,
                 DataCollection.RealtimeAlarmViewModel=>CurRealtimeAlarmViewModel,
-                _ => CurUnifiedModeViewModel != null ? (object)CurUnifiedModeViewModel : CurAutoTestViewModel
             };
         }
     }
@@ -150,13 +143,11 @@ public partial class SortMainViewModel : LocalizableViewModel
     }
     
     public SortMainViewModel(
-        Views.AA_Main.AutoTestViewModel  autoTestViewModel,
         LogViewModel logViewModel,
         SystemConfigViewModel systemConfigViewModel,
         DataRecordViewModel  dataRecordViewModel,
         PLCIO.PlcSignalViewModel plcSignalViewModel,
         AlarmRecordViewModel alarmRecordViewModel,
-        MesModeViewModel mesModeViewModel,
         UnifiedModeViewModel unifiedModeViewModel,
         PnViewModel pnViewModel,
         DiskWorkRecordQueryPage diskworkRecordViewModel,
@@ -190,10 +181,9 @@ public partial class SortMainViewModel : LocalizableViewModel
         CurAlarmRecordViewModel = alarmRecordViewModel;
         CurDataRecordViewModel = dataRecordViewModel;
         CurLogViewModel = logViewModel;
-        CurAutoTestViewModel = autoTestViewModel;
+      
         CurSystemConfigViewModel = systemConfigViewModel;
         CurPlcSignalViewModel = plcSignalViewModel;
-        CurMesModeViewModel = mesModeViewModel;
         CurUnifiedModeViewModel = unifiedModeViewModel;
        
         // 初始化当前语言名称
@@ -364,10 +354,6 @@ public partial class SortMainViewModel : LocalizableViewModel
             CurMainViewModel = CurUnifiedModeViewModel;
             CurUnifiedModeViewModel.SelectedTabIndex = 0; // MES模式（索引0）
         }
-        else
-        {
-            CurMainViewModel = CurMesModeViewModel;
-        }
     }
     
     [RelayCommand]
@@ -458,7 +444,7 @@ public partial class SortMainViewModel : LocalizableViewModel
             var result = await MessageBox.ShowAsync(
                 $"确定要切换到【{targetEnvText}】吗？\n\n" +
                 $"当前环境：{(currentEnv == MesEnvironment.Production ? "正式环境" : "测试环境")}\n\n" +
-                $"切换后将立即生效，无需重启程序。",
+                $"切换后将立即生效并保存，无需重启程序。",
                 "确认切换MES环境",
                 button: MessageBoxButton.YesNo,
                 icon: MessageBoxIcon.Question);
@@ -468,14 +454,14 @@ public partial class SortMainViewModel : LocalizableViewModel
                 return;
             }
             
-            // 执行切换
-            _mesUploadService.SwitchEnvironment(targetEnv);
+            // 执行切换（异步保存到配置文件）
+            await _mesUploadService.SwitchEnvironmentAsync(targetEnv);
             
             // 更新显示
             UpdateDataCollectionMesEnvironmentDisplay();
             
             await MessageBox.ShowAsync(
-                $"MES环境已成功切换到【{targetEnvText}】\n\n" +
+                $"MES环境已成功切换到【{targetEnvText}】并已保存\n\n" +
                 $"报警URL：{_mesConfig.GetAlarmUploadUrl()}\n" +
                 $"状态URL：{_mesConfig.GetStatusUploadUrl()}",
                 "切换成功",

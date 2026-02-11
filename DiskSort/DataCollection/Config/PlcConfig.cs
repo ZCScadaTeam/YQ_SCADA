@@ -1,4 +1,4 @@
-namespace DiskSortMachine.APP.DataCollection.Config;
+namespace Scada.APP.DataCollection.Config;
 
 /// <summary>
 /// PLC配置模型
@@ -54,6 +54,21 @@ public class PlcConfig
     /// 报警配置文件路径
     /// </summary>
     public string AlarmConfigFile { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 地址解析器类型（AutoDetect, Warehouse, FlowLine, Structured）
+    /// </summary>
+    public string? AddressParser { get; set; }
+
+    /// <summary>
+    /// 结构化地址解析器的DB块号（仅Structured解析器需要）
+    /// </summary>
+    public int? StructuredDbBlock { get; set; }
+
+    /// <summary>
+    /// 结构化地址解析器的起始字节偏移（仅Structured解析器需要）
+    /// </summary>
+    public int? StructuredStartOffset { get; set; }
 
     /// <summary>
     /// 是否启用此PLC

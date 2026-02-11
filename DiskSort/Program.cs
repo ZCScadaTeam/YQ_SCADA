@@ -27,14 +27,13 @@ using DiskSortMachine.APP.Views.Query;
 using DiskSortMachine.APP.Views.SystemConfig;
 using DiskSortMachine.APP.Views.UserCtrl;
 using RestSharp;
+using Scada.APP.DataCollection.Infrastructure;
 using ZC;
 using ZC.IOC;
 using ZC.Utils.System;
 using AlarmRecordViewModel = DiskSortMachine.APP.Views.Query.AlarmRecordViewModel;
 using App = DiskSortMachine.APP.App;
 using AppCore = DiskSortMachine.APP.AppCore;
-using AutoTestView = DiskSortMachine.APP.Views.AA_Main.Old.AutoTestView;
-using AutoTestViewModel = DiskSortMachine.APP.Views.AA_Main.AutoTestViewModel;
 using Global = DiskSortMachine.APP.Global;
 using PlcSignalViewModel = DiskSortMachine.APP.Views.PLCIO.PlcSignalViewModel;
 using SortMainViewModel = DiskSortMachine.APP.Views.AA_Main.SortMainViewModel;
@@ -144,8 +143,6 @@ AddView<NgRfidView, NgRfidViewModel>();
 // 统一模式视图注册
 AddView<UnifiedModeView, UnifiedModeViewModel>();
 AddView<SharedControlPanel, ViewModelBase>();
-AddView<ManualModeContent, AutoTestViewModel>();
-AddView<MesModeContent, MesModeViewModel>();
 
 AddView<ScanInputCtrl,ScanInputViewModel>();
 AddViewSpecial<ScanInputCtrl,ScanInputViewModel>("工号输入");
@@ -166,7 +163,6 @@ AddView<DiskSortMachine.APP.Views.DataCollection.RealtimeAlarmView, DiskSortMach
 
 app.IOC.AddSingleton<AppService>();
 
-app.IOC.AddSingleton<IAutoTestUiUpdater, AutoTestViewModel>();
 app.IOC.AddSingleton<YieldViewModel>();
 app.IOC.AddSingleton<DeviceStateViewModel>();
 app.IOC.AddSingleton<ModelSelectorViewModel>();
@@ -174,8 +170,6 @@ app.IOC.AddSingleton<ModelSelectorViewModel>();
 app.IOC.AddSingleton<FormulaService<Formula>>();
 
 app.IOC.AddSingleton<MesMaterialSplitService>();
-app.IOC.AddSingleton<SortDeviceService>();
-app.IOC.AddSingleton<AlarmService>();
 app.IOC.AddSingleton<ProductService>();
 app.IOC.AddSingleton<MainPlcService>();
 app.IOC.AddSingleton<BasePlcIOService, PlcIoService>();
@@ -194,11 +188,6 @@ app.IOC.AddSingleton<PnDbService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Localization.LocalizationService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.Services.Localization.LanguageConfigManager>();
 
-app.IOC.AddSingleton<AutoTestUiProxy>(creator: (ioc) =>
-	{
-		var viewModel =ioc.Get<AutoTestViewModel>();
-		return viewModel.UiProxy;
-	});
 
 #region 自动收包机服务注册
 
@@ -263,10 +252,12 @@ app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Config.StatusConfig>(cre
 });
 
 // ========== 基础设施层服务 ==========
-app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Infrastructure.PlcConnectionPool>();
+app.IOC.AddSingleton<PlcConnectionPool>();
 app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Config.AlarmConfigLoader>();
 app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.DatabaseService>();
 app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.StateManager>();
+app.IOC.AddSingleton<AddressParserFactory>();
+
 
 // ========== 数据采集服务 ==========
 app.IOC.AddSingleton<DiskSortMachine.APP.DataCollection.Services.MesUploadService>();

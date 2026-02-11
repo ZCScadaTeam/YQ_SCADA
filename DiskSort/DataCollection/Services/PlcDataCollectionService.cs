@@ -1,8 +1,8 @@
 using DiskSort.DataCollection.Infrastructure;
 using DiskSortMachine.APP.DataCollection.Config;
-using DiskSortMachine.APP.DataCollection.Infrastructure;
 using DiskSortMachine.APP.Services;
 using INET.Tools;
+using Scada.APP.DataCollection.Infrastructure;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.DataCollection.Services;

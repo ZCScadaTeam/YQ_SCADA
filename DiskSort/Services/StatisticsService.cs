@@ -31,10 +31,10 @@ public class StatisticsService
         _currentData = LoadData();
 
         // 检查是否需要重置（跨天）
-        CheckAndResetIfNewDay();
+        //CheckAndResetIfNewDay();
 
         // 启动自动保存定时器（每30秒保存一次）
-        StartAutoSave();
+        //StartAutoSave();
 
         _logger.Info($"统计数据服务初始化完成，数据文件：{_dataFilePath}");
     }

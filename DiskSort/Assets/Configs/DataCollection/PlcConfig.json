@@ -11,6 +11,7 @@
       "ReconnectInterval": 5000,
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
+      "AddressParser": "Warehouse",
       "Enabled": true
     },
     {
@@ -128,6 +129,22 @@
       "ReconnectInterval": 5000,
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
+      "Enabled": true
+    },
+    {
+      "Name": "流水线PLC",
+      "IpAddress": "192.168.180.50",
+      "Port": 102,
+      "PlcType": "S1500",
+      "Rack": 0,
+      "Slot": 1,
+      "ScanInterval": 1000,
+      "ReconnectInterval": 5000,
+      "Timeout": 3000,
+      "AlarmConfigFile": "流水线报警配置.csv",
+      "AddressParser": "Structured",
+      "StructuredDbBlock": 2,
+      "StructuredStartOffset": 5604,
       "Enabled": true
     }
   ]

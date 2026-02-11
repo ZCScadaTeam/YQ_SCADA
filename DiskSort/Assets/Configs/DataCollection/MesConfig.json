@@ -1,6 +1,6 @@
 {
   "MesConfig": {
-    "CurrentEnvironment": "Production",
+    "CurrentEnvironment": 1,
     "TestIp": "10.187.40.41",
     "ProductionIp": "10.187.40.38",
     "Port": 8022,
@@ -10,6 +10,7 @@
     "MaxRetries": 3,
     "RetryDelayMs": 1000,
     "MaxRetryDelayMs": 30000,
+    "MaxConcurrentUploads": 5,
     "Enabled": true
   }
 }

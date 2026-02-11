@@ -26,6 +26,7 @@ public class MesUploadService : IDisposable
     private Task? _statusProcessingTask;
     private bool _disposed;
     private readonly object _httpClientLock = new object();
+    private readonly string _configFilePath;
 
     public MesUploadService(
         [Inject(Name = "MesUpload")] AppLogger logger,
@@ -36,6 +37,10 @@ public class MesUploadService : IDisposable
         _databaseService = databaseService;
         _mesConfig = mesConfig;
         _cts = new CancellationTokenSource();
+
+        // 获取配置文件路径
+        _configFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, 
+            "Assets", "Configs", "DataCollection", "MesConfig.json");
 
         // 创建报警上传队列
         _alarmUploadQueue = Channel.CreateUnbounded<AlarmUploadRequest>(new UnboundedChannelOptions
@@ -73,7 +78,7 @@ public class MesUploadService : IDisposable
     /// <summary>
     /// 切换MES环境
     /// </summary>
-    public void SwitchEnvironment(MesEnvironment environment)
+    public async Task SwitchEnvironmentAsync(MesEnvironment environment)
     {
         lock (_httpClientLock)
         {
@@ -86,6 +91,63 @@ public class MesUploadService : IDisposable
             _logger.Info($"MES环境已切换到: {_mesConfig.GetEnvironmentName()}");
             _logger.Info($"报警上传URL: {_mesConfig.GetAlarmUploadUrl()}");
             _logger.Info($"状态上传URL: {_mesConfig.GetStatusUploadUrl()}");
+        }
+
+        // 持久化保存到配置文件
+        await SaveConfigToFileAsync();
+    }
+
+    /// <summary>
+    /// 切换MES环境（同步版本，保持向后兼容）
+    /// </summary>
+    public void SwitchEnvironment(MesEnvironment environment)
+    {
+        _ = SwitchEnvironmentAsync(environment);
+    }
+
+    /// <summary>
+    /// 保存配置到文件
+    /// </summary>
+    private async Task SaveConfigToFileAsync()
+    {
+        try
+        {
+            // 创建配置根对象
+            var configRoot = new
+            {
+                MesConfig = new
+                {
+                    CurrentEnvironment = (int)_mesConfig.CurrentEnvironment,
+                    _mesConfig.TestIp,
+                    _mesConfig.ProductionIp,
+                    _mesConfig.Port,
+                    _mesConfig.AlarmUploadPath,
+                    _mesConfig.StatusUploadPath,
+                    _mesConfig.Timeout,
+                    _mesConfig.MaxRetries,
+                    _mesConfig.RetryDelayMs,
+                    _mesConfig.MaxRetryDelayMs,
+                    MaxConcurrentUploads = 5,
+                    _mesConfig.Enabled
+                }
+            };
+
+            // 序列化为JSON
+            var options = new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            };
+            var jsonString = JsonSerializer.Serialize(configRoot, options);
+
+            // 写入文件
+            await File.WriteAllTextAsync(_configFilePath, jsonString);
+
+            _logger.Info($"MES配置已保存到文件: {_configFilePath}");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "保存MES配置到文件失败");
         }
     }
 

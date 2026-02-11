@@ -1,11 +1,12 @@
 using System.Collections.Concurrent;
 using DiskSortMachine.APP.DataCollection.Config;
-using DiskSortMachine.APP.DataCollection.Models;
 using DiskSortMachine.APP.Services.Base;
 using INET.Tools;
+using Scada.APP.DataCollection.Config;
+using Scada.APP.DataCollection.Models;
 using ZC.IOC;
 
-namespace DiskSortMachine.APP.DataCollection.Infrastructure;
+namespace Scada.APP.DataCollection.Infrastructure;
 
 /// <summary>
 /// PLC连接池
@@ -238,6 +239,9 @@ public class PlcConnectionPool : IDisposable
             ReconnectInterval = config.ReconnectInterval,
             Timeout = config.Timeout,
             AlarmConfigFile = config.AlarmConfigFile,
+            AddressParser = config.AddressParser,
+            StructuredDbBlock = config.StructuredDbBlock,
+            StructuredStartOffset = config.StructuredStartOffset,
             Enabled = config.Enabled
         };
     }

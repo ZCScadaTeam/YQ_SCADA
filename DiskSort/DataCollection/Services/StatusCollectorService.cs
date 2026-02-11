@@ -1,10 +1,11 @@
 using DiskSort.DataCollection.Infrastructure;
 using DiskSort.DataCollection.Models;
 using DiskSortMachine.APP.DataCollection.Config;
-using DiskSortMachine.APP.DataCollection.Infrastructure;
 using DiskSortMachine.APP.DataCollection.Models;
 using DiskSortMachine.APP.Services;
 using INET.Tools;
+using Scada.APP.DataCollection.Infrastructure;
+using Scada.APP.DataCollection.Models;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.DataCollection.Services;

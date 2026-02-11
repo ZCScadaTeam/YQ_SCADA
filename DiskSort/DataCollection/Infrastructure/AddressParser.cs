@@ -7,25 +7,24 @@ namespace DiskSort.DataCollection.Infrastructure;
 /// 地址解析器
 /// 将自定义地址格式转换为西门子PLC标准格式
 /// 
-/// 格式规则: DBnBit-{数字串}
-/// 从右往左解析:
-/// - 最后1位: 位偏移 (0-7)
-/// - 倒数2-5位: 字节偏移 (4位，0-9999，实际范围0-65535)
-/// - 其余位: DB块号 (1-999)
+/// 支持两种格式:
+/// 1. 立库格式(5位字节偏移): DBnBit-{数字串}
+///    从右往左解析: 最后1位=位偏移, 倒数2-5位(4位)=字节偏移, 其余=DB块号
+///    示例: DBnBit-1900000 → DB19, 字节0, 位0
+///          DBnBit-1900107 → DB19, 字节10, 位7
 /// 
-/// 示例:
-/// - DBnBit-1900000 → DB19, 字节0, 位0
-/// - DBnBit-1900107 → DB19, 字节10, 位7
-/// - DBnBit-1902547 → DB19, 字节254, 位7
-/// - DBnBit-25015307 → DB250, 字节1530, 位7
+/// 2. 流水线格式(6位字节偏移): DBnBit-{数字串}
+///    从右往左解析: 最后1位=位偏移, 倒数2-6位(5位)=字节偏移, 其余=DB块号
+///    示例: DBnBit-247661 → DB2, 字节4766, 位1
+///          DBnBit-251780 → DB2, 字节5178, 位0
+/// 
+/// 自动识别规则:
+/// - 如果数字串长度 <= 7位, 使用6位字节偏移格式(流水线)
+/// - 如果数字串长度 > 7位, 使用4位字节偏移格式(立库)
 /// </summary>
 public static class AddressParser
 {
     // 地址格式正则表达式: DBnBit-数字串
-    // 从右往左解析：
-    // 最后1位: 位偏移 (0-7)
-    // 倒数2-5位: 字节偏移 (0-65535)
-    // 其余: DB块号 (1-999)
     private static readonly Regex AddressRegex = new Regex(
         @"^DBnBit-(\d+)$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase
@@ -41,12 +40,12 @@ public static class AddressParser
 
     /// <summary>
     /// 解析自定义格式地址到西门子地址
-    /// 格式: DBnBit-{数字串}
-    /// 从右往左解析：最后1位=位偏移，倒数2-5位=字节偏移，其余=DB块号
-    /// 例如: DBnBit-1900000 → DB19, 字节0, 位0
-    ///       DBnBit-1900107 → DB19, 字节10, 位7
+    /// 自动识别立库格式(4位字节偏移)或流水线格式(5位字节偏移)
+    /// 
+    /// 立库格式: DBnBit-1900000 → DB19, 字节0, 位0
+    /// 流水线格式: DBnBit-247661 → DB2, 字节4766, 位1
     /// </summary>
-    /// <param name="customAddress">自定义格式地址 (例如: "DBnBit-1900000")</param>
+    /// <param name="customAddress">自定义格式地址</param>
     /// <returns>解析后的西门子地址对象</returns>
     /// <exception cref="ArgumentNullException">地址为空时抛出</exception>
     /// <exception cref="FormatException">地址格式无效时抛出</exception>
@@ -63,7 +62,7 @@ public static class AddressParser
         {
             throw new FormatException(
                 $"地址格式无效: '{customAddress}'. " +
-                $"期望格式: DBnBit-数字串 (例如: DBnBit-1900000)"
+                $"期望格式: DBnBit-数字串 (例如: DBnBit-1900000 或 DBnBit-247661)"
             );
         }
 
@@ -75,19 +74,31 @@ public static class AddressParser
         {
             throw new FormatException(
                 $"地址格式无效: '{customAddress}'. " +
-                $"数字部分至少需要5位 (DB块号+字节偏移4位+位偏移1位)"
+                $"数字部分至少需要5位"
             );
         }
 
-        // 从右往左解析
-        // 最后1位: 位偏移
-        int bitOffset = int.Parse(numberPart.Substring(numberPart.Length - 1, 1));
-        
-        // 倒数2-5位: 字节偏移 (取4位)
-        int byteOffset = int.Parse(numberPart.Substring(numberPart.Length - 5, 4));
-        
-        // 其余: DB块号
-        int dbBlock = int.Parse(numberPart.Substring(0, numberPart.Length - 5));
+        int dbBlock, byteOffset, bitOffset;
+
+        // 自动识别格式:
+        // - 数字串长度 <= 7位: 使用6位字节偏移格式(流水线) - DB块号1-2位 + 字节偏移5位 + 位偏移1位
+        // - 数字串长度 > 7位: 使用5位字节偏移格式(立库) - DB块号多位 + 字节偏移4位 + 位偏移1位
+        if (numberPart.Length <= 7)
+        {
+            // 流水线格式: 6位字节偏移
+            // 从右往左: 最后1位=位偏移, 倒数2-6位(5位)=字节偏移, 其余=DB块号
+            bitOffset = int.Parse(numberPart.Substring(numberPart.Length - 1, 1));
+            byteOffset = int.Parse(numberPart.Substring(numberPart.Length - 6, 5));
+            dbBlock = int.Parse(numberPart.Substring(0, numberPart.Length - 6));
+        }
+        else
+        {
+            // 立库格式: 5位字节偏移
+            // 从右往左: 最后1位=位偏移, 倒数2-5位(4位)=字节偏移, 其余=DB块号
+            bitOffset = int.Parse(numberPart.Substring(numberPart.Length - 1, 1));
+            byteOffset = int.Parse(numberPart.Substring(numberPart.Length - 5, 4));
+            dbBlock = int.Parse(numberPart.Substring(0, numberPart.Length - 5));
+        }
 
         // 验证范围
         if (dbBlock < MinDbBlock || dbBlock > MaxDbBlock)

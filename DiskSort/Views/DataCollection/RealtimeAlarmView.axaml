@@ -193,26 +193,9 @@
                     <DataGridTextColumn Header="报警描述" 
                                         Binding="{Binding AlarmDescription}" 
                                         Width="*"
-                                        MinWidth="250" />
-                    
-                    <DataGridTemplateColumn Header="报警级别" Width="90">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate DataType="dcModels:RealtimeAlarmItem">
-                                <Border Background="{Binding AlarmLevel, Converter={x:Static dc:RealtimeAlarmView.AlarmLevelToColorConverter}}"
-                                        CornerRadius="3"
-                                        Padding="8,3"
-                                        Margin="5,2"
-                                        HorizontalAlignment="Center">
-                                    <TextBlock Text="{Binding AlarmLevel, Converter={x:Static dc:RealtimeAlarmView.AlarmLevelToTextConverter}}"
-                                               FontSize="11"
-                                               FontWeight="SemiBold"
-                                               Foreground="White"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" />
-                                </Border>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
+                                        MinWidth="250"
+                                        Foreground="Red"
+                                        FontWeight="Bold" />
                     
                     <DataGridTemplateColumn Header="报警状态" Width="90">
                         <DataGridTemplateColumn.CellTemplate>

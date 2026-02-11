@@ -195,14 +195,6 @@
 		  <DependentUpon>DiskWorkRecordQueryPage.axaml</DependentUpon>
 		  <SubType>Code</SubType>
 		</Compile>
-		<Compile Update="Views\AA_Main\Old\AutoTestView.axaml.cs">
-		  <DependentUpon>AutoTestView.axaml</DependentUpon>
-		  <SubType>Code</SubType>
-		</Compile>
-		<Compile Update="Views\AA_Main\Old\MesModeView.axaml.cs">
-		  <DependentUpon>MesModeView.axaml</DependentUpon>
-		  <SubType>Code</SubType>
-		</Compile>
 	</ItemGroup>
 
 	<ItemGroup>

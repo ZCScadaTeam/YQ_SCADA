@@ -30,9 +30,11 @@
         <entry key="DiskSort/Views/Curves/DataRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/logger/LogCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/logger/UserLogCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/DataCollection/RealtimeAlarmView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Dialogs/AdminPermissionWindowExample.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Dialogs/ChangePasswordDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Dialogs/ConfirmDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Dialogs/MessageDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Dialogs/PasswordInputDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Dialogs/PlcDisconnectDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/DiskSortConfigPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />

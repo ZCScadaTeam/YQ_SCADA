@@ -180,11 +180,6 @@
 					        Command="{Binding ClearCommand}"
 					        Classes="query-button secondary-button"
 					        Width="90" />
-					<Button Content="📤 导出" 
-					        Command="{Binding ExportExcelCommand}"
-					        Classes="query-button success-button"
-					        IsVisible="False"
-					        Width="90" />
 				</StackPanel>
 			</Grid>
 		</Border>

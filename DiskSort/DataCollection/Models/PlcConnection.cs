@@ -1,6 +1,6 @@
 using DiskSortMachine.APP.Services.Base;
 
-namespace DiskSortMachine.APP.DataCollection.Models;
+namespace Scada.APP.DataCollection.Models;
 
 /// <summary>
 /// PLC连接模型
@@ -62,6 +62,21 @@ public class PlcConnection
     /// 报警配置文件路径
     /// </summary>
     public string AlarmConfigFile { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 地址解析器名称（可选，默认使用AutoDetect）
+    /// </summary>
+    public string? AddressParser { get; set; }
+
+    /// <summary>
+    /// 结构化地址配置：DB块号（用于Structured解析器）
+    /// </summary>
+    public int? StructuredDbBlock { get; set; }
+
+    /// <summary>
+    /// 结构化地址配置：起始字节偏移（用于Structured解析器）
+    /// </summary>
+    public int? StructuredStartOffset { get; set; }
 
     /// <summary>
     /// 是否启用
