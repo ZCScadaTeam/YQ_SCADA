@@ -9,9 +9,6 @@ public partial class LanguageSelectionDialog : Window
     public LanguageSelectionDialog()
     {
         InitializeComponent();
-#if DEBUG
-        this.AttachDevTools();
-#endif
     }
 
     private void InitializeComponent()
