@@ -2,7 +2,11 @@ using DiskSort.DataCollection.Infrastructure;
 using DiskSort.DataCollection.Models;
 using DiskSortMachine.APP.DataCollection.Config;
 using DiskSortMachine.APP.DataCollection.Models;
+using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services;
+using System.Buffers.Binary;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using INET.Tools;
 using Scada.APP.DataCollection.Infrastructure;
 using Scada.APP.DataCollection.Models;
@@ -18,6 +22,7 @@ public class StatusCollectorService : IDisposable
 {
     private readonly PlcConnectionPool _connectionPool;
     private readonly MesUploadService _mesUploadService;
+    private readonly DatabaseService _databaseService;
     private readonly AppLogger _logger;
     private readonly CancellationTokenSource _cts;
     private readonly List<Task> _collectorTasks;
@@ -28,11 +33,13 @@ public class StatusCollectorService : IDisposable
     public StatusCollectorService(
         PlcConnectionPool connectionPool,
         MesUploadService mesUploadService,
+        DatabaseService databaseService,
         StatusConfig statusConfig,
         [Inject(Name = "StatusCollector")] AppLogger logger)
     {
         _connectionPool = connectionPool ?? throw new ArgumentNullException(nameof(connectionPool));
         _mesUploadService = mesUploadService ?? throw new ArgumentNullException(nameof(mesUploadService));
+        _databaseService = databaseService ?? throw new ArgumentNullException(nameof(databaseService));
         _statusConfig = statusConfig ?? throw new ArgumentNullException(nameof(statusConfig));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
@@ -124,9 +131,6 @@ public class StatusCollectorService : IDisposable
     private async Task LoadStatusConfigsAsync()
     {
         _logger.Info("开始加载设备状态配置");
-
-        // 这里暂时使用硬编码的状态配置
-        // 后续可以从JSON或Excel文件加载
         var connections = _connectionPool.GetAllConnections();
         foreach (var connection in connections)
         {
@@ -137,60 +141,34 @@ public class StatusCollectorService : IDisposable
 
             try
             {
-                // 创建示例状态配置
+                if (string.IsNullOrWhiteSpace(connection.EqptStatAddress))
+                {
+                    _logger.Warn($"PLC {connection.Name} 未配置 EqptStatAddress，跳过设备状态采集");
+                    continue;
+                }
+
+                if (!TryParseDbByteAddress(connection.EqptStatAddress!, out var parsedAddress) || parsedAddress == null)
+                {
+                    _logger.Warn($"PLC {connection.Name} EqptStatAddress 格式无效: {connection.EqptStatAddress}");
+                    continue;
+                }
+
+                // 设备状态只读取一个 int32l 地址，然后由数值映射为 PM/ENG/DOWN/IDLE/RUN/INIT
                 var statusDefinitions = new List<StatusDefinition>
                 {
                     new StatusDefinition
                     {
-                        Name = "运行状态",
-                        CustomAddress = "DBnBit-1000000",
-                        DataType = "bool",
-                        Description = "设备运行状态",
-                        Enabled = true
-                    },
-                    new StatusDefinition
-                    {
-                        Name = "故障状态",
-                        CustomAddress = "DBnBit-1000001",
-                        DataType = "bool",
-                        Description = "设备故障状态",
-                        Enabled = true
-                    },
-                    new StatusDefinition
-                    {
-                        Name = "生产计数",
-                        CustomAddress = "DBnBit-1000100",
-                        DataType = "int",
-                        Description = "生产计数器",
+                        Name = "EqptStatRaw",
+                        CustomAddress = connection.EqptStatAddress!,
+                        ParsedAddress = parsedAddress,
+                        DataType = "int32l",
+                        Description = "设备状态原始int32l值",
                         Enabled = true
                     }
                 };
 
-                // 解析地址
-                foreach (var statusDef in statusDefinitions)
-                {
-                    if (AddressParser.TryParse(statusDef.CustomAddress, out var parsedAddress))
-                    {
-                        statusDef.ParsedAddress = parsedAddress;
-                    }
-                    else
-                    {
-                        _logger.Warn($"PLC {connection.Name} 状态地址解析失败: {statusDef.CustomAddress}");
-                    }
-                }
-
-                // 只保留解析成功的状态定义
-                var validStatuses = statusDefinitions
-                    .Where(s => s.Enabled && s.ParsedAddress != null)
-                    .ToList();
-
-                if (validStatuses.Count > 0)
-                {
-                    _plcStatusConfigs[connection.Name] = validStatuses;
-                    _logger.Info($"PLC {connection.Name} 加载状态配置成功: {validStatuses.Count} 条");
-                }
-
-                await Task.CompletedTask;
+                _plcStatusConfigs[connection.Name] = statusDefinitions;
+                _logger.Info($"PLC {connection.Name} 加载状态配置成功: EqptStatAddress={connection.EqptStatAddress}");
             }
             catch (Exception ex)
             {
@@ -199,6 +177,7 @@ public class StatusCollectorService : IDisposable
         }
 
         _logger.Info($"设备状态配置加载完成，共 {_plcStatusConfigs.Count} 个PLC");
+        await Task.CompletedTask;
     }
 
     /// <summary>
@@ -216,10 +195,11 @@ public class StatusCollectorService : IDisposable
         }
 
         var statusDefinitions = _plcStatusConfigs[plcName];
-        var uploadInterval = _statusConfig.UploadInterval;
+        var pollInterval = connection.ScanInterval > 0 ? connection.ScanInterval : _statusConfig.UploadInterval;
         var collectCount = 0;
+        string? lastEqptStat = null;
 
-        _logger.Info($"PLC {plcName} 状态采集配置: 状态数={statusDefinitions.Count}, 上传间隔={uploadInterval}ms");
+        _logger.Info($"PLC {plcName} 状态采集配置: 状态数={statusDefinitions.Count}, 轮询间隔={pollInterval}ms");
 
         while (!cancellationToken.IsCancellationRequested)
         {
@@ -244,30 +224,64 @@ public class StatusCollectorService : IDisposable
                     // 更新最后通信时间
                     _connectionPool.UpdateLastCommunicationTime(plcName);
 
-                    // 获取DeviceId，如果未配置则使用PlcName
-                    var deviceId = !string.IsNullOrEmpty(connection.DeviceId) ? connection.DeviceId : plcName;
-
-                    // 创建上传请求
-                    var uploadRequest = new StatusUploadRequest
+                    if (statusData.TryGetValue("EqptStatRaw", out var rawObj) && rawObj is int rawInt)
                     {
-                        PlcName = plcName,
-                        DeviceId = deviceId, // 使用配置的DeviceId或PlcName
-                        PlcIpAddress = connection.IpAddress,
-                        StatusData = statusData,
-                        Timestamp = DateTime.Now,
-                        RetryCount = 0
-                    };
+                        var eqptStat = MapEqptStat(rawInt);
+                        if (!string.IsNullOrWhiteSpace(eqptStat) && !string.Equals(eqptStat, lastEqptStat, StringComparison.Ordinal))
+                        {
+                            // 仅当状态切换时才写库并上传MES
+                            var procId = connection.ProcId;
+                            var eqptId = connection.EqptId;
 
-                    // 队列MES上传
-                    _mesUploadService.QueueStatusUpload(uploadRequest);
+                            if (string.IsNullOrWhiteSpace(procId) || string.IsNullOrWhiteSpace(eqptId))
+                            {
+                                _logger.Warn($"PLC {plcName} 缺少 procId/eqptId，跳过MES上传 (procId={procId}, eqptId={eqptId})");
+                                continue;
+                            }
 
-                    var collectDuration = (DateTime.Now - collectStartTime).TotalMilliseconds;
-                    _logger.Info($"PLC {plcName} 状态数据已加入上传队列 (采集周期 #{collectCount}): " +
-                                 $"{statusData.Count} 个状态, 耗时: {collectDuration:F0}ms, DeviceId={deviceId}");
+                            // 写入设备状态记录（仅变化）
+                            var record = new PlcStatusRecord
+                            {
+                                PlcName = plcName,
+                                PlcIpAddress = connection.IpAddress,
+                                IsOnline = true,
+                                LastCommunicationTime = DateTime.Now,
+                                ActiveAlarmCount = 0,
+                                StatusData = JsonSerializer.Serialize(new
+                                {
+                                    procId,
+                                    eqptId,
+                                    eqptStat,
+                                    rawInt
+                                }),
+                                RecordTime = DateTime.Now
+                            };
+
+                            await _databaseService.InsertPlcStatusRecordAsync(record);
+                            lastEqptStat = eqptStat;
+
+                            // 队列MES上传
+                            var uploadRequest = new StatusUploadRequest
+                            {
+                                PlcName = plcName,
+                                PlcIpAddress = connection.IpAddress,
+                                ProcId = procId,
+                                EqptId = eqptId,
+                                EqptStat = eqptStat,
+                                RawEqptStat = rawInt,
+                                Timestamp = DateTime.Now,
+                                RetryCount = 0
+                            };
+
+                            _mesUploadService.QueueStatusUpload(uploadRequest);
+                            var collectDuration = (DateTime.Now - collectStartTime).TotalMilliseconds;
+                            _logger.Info($"PLC {plcName} 设备状态切换 -> {eqptStat} (raw={rawInt}, procId={procId}, eqptId={eqptId}) 入队MES, 耗时: {collectDuration:F0}ms");
+                        }
+                    }
                 }
 
-                // 等待上传间隔
-                await Task.Delay(uploadInterval, cancellationToken);
+                // 等待下一次轮询
+                await Task.Delay(pollInterval, cancellationToken);
             }
             catch (OperationCanceledException)
             {
@@ -320,6 +334,10 @@ public class StatusCollectorService : IDisposable
                     {
                         case "bool":
                             value = await ReadBoolAsync(connection, statusDef.ParsedAddress);
+                            break;
+
+                        case "int32l":
+                            value = await ReadInt32lAsync(connection, statusDef.ParsedAddress);
                             break;
 
                         case "int":
@@ -419,6 +437,34 @@ public class StatusCollectorService : IDisposable
     }
 
     /// <summary>
+    /// 读取 int32l（4字节整数，按大端解析）
+    /// </summary>
+    private async Task<int?> ReadInt32lAsync(PlcConnection connection, SiemensAddress address)
+    {
+        try
+        {
+            // 读取4个字节（32位整数）
+            var readAddress = $"DB{address.DbBlock}.{address.ByteOffset}";
+            var result = await connection.Client.ReadAsync(readAddress, 4);
+
+            if (result.IsSuccess && result.Content != null && result.Content.Length >= 4)
+            {
+                var bytes = result.Content.AsSpan(0, 4);
+                var value = BinaryPrimitives.ReadInt32BigEndian(bytes);
+                return value;
+            }
+
+            _logger.Warn($"读取int32l失败: {readAddress}, 错误: {result.Message}");
+            return null;
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, $"读取int32l异常: DB{address.DbBlock}.{address.ByteOffset}");
+            return null;
+        }
+    }
+
+    /// <summary>
     /// 读取浮点数值
     /// </summary>
     private Task<float?> ReadFloatAsync(PlcConnection connection, SiemensAddress address)
@@ -474,6 +520,74 @@ public class StatusCollectorService : IDisposable
             _logger.Error(ex, $"读取字符串值异常: {address.FullAddress}");
             return Task.FromResult<string?>(null);
         }
+    }
+
+    /// <summary>
+    /// 根据 int32l 原始值映射到 MES 设备状态字符
+    /// </summary>
+    private string? MapEqptStat(int rawValue)
+    {
+        return rawValue switch
+        {
+            1 => "PM",
+            2 => "ENG",
+            3 => "DOWN",
+            4 => "IDLE",
+            5 => "RUN",
+            6 => "INIT",
+            _ => null
+        };
+    }
+
+    /// <summary>
+    /// 解析类似 DB2000.2456 的地址为 SiemensAddress（BitOffset 固定为 0）
+    /// </summary>
+    private static bool TryParseDbByteAddress(string? customAddress, out SiemensAddress? result)
+    {
+        result = null;
+
+        if (string.IsNullOrWhiteSpace(customAddress))
+        {
+            return false;
+        }
+
+        var addr = customAddress.Trim();
+        var match = Regex.Match(addr, @"^DB(\d+)\.(\d+)$", RegexOptions.IgnoreCase);
+        if (!match.Success)
+        {
+            return false;
+        }
+
+        if (!int.TryParse(match.Groups[1].Value, out var dbBlock))
+        {
+            return false;
+        }
+
+        if (!int.TryParse(match.Groups[2].Value, out var byteOffset))
+        {
+            return false;
+        }
+
+        // 设备状态地址示例使用 DB2000.xx，因此不能把 DB 块号限制在 1-999
+        if (dbBlock < 0 || dbBlock > 65535)
+        {
+            return false;
+        }
+
+        if (byteOffset < 0 || byteOffset > 65535)
+        {
+            return false;
+        }
+
+        result = new SiemensAddress
+        {
+            DbBlock = dbBlock,
+            ByteOffset = byteOffset,
+            BitOffset = 0,
+            OriginalAddress = addr
+        };
+
+        return true;
     }
 
     /// <summary>

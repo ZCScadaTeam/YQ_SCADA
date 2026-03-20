@@ -11,19 +11,29 @@ public class StatusUploadRequest
     public string PlcName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备ID（用于MES上传）
+    /// 制程编号（MES: procId）
     /// </summary>
-    public string DeviceId { get; set; } = string.Empty;
+    public string ProcId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 设备编号（MES: eqptId）
+    /// </summary>
+    public string EqptId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 设备状态（MES: eqptStat）
+    /// </summary>
+    public string EqptStat { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 设备状态原始int值（用于排查）
+    /// </summary>
+    public int? RawEqptStat { get; set; }
 
     /// <summary>
     /// PLC IP地址
     /// </summary>
     public string PlcIpAddress { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 状态数据字典 (状态名称 -> 状态值)
-    /// </summary>
-    public Dictionary<string, object> StatusData { get; set; } = new();
 
     /// <summary>
     /// 采集时间戳

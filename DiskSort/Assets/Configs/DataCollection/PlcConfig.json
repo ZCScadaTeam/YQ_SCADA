@@ -13,6 +13,9 @@
       "AlarmConfigFile": "立库报警配置.csv",
       "AddressParser": "Warehouse",
       "DeviceId": "M1PAK01110",
+      "ProcId": "SPT",
+      "EqptId": "M1SPT01010",
+      "EqptStatAddress": "DB2000.2456",
       "Enabled": true
     },
     {
@@ -27,6 +30,9 @@
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
       "DeviceId": "M1PAK01111",
+      "ProcId": "SPT",
+      "EqptId": "M1SPT01010",
+      "EqptStatAddress": "DB2000.2456",
       "Enabled": true
     },
     {
@@ -41,6 +47,9 @@
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
       "DeviceId": "M1PAK01112",
+      "ProcId": "SPT",
+      "EqptId": "M1SPT01010",
+      "EqptStatAddress": "DB2000.2456",
       "Enabled": true
     },
     {
@@ -55,6 +64,9 @@
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
       "DeviceId": "M1PAK01113",
+      "ProcId": "SPT",
+      "EqptId": "M1SPT01010",
+      "EqptStatAddress": "DB2000.2456",
       "Enabled": true
     },
     {
@@ -69,6 +81,9 @@
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
       "DeviceId": "M1PAK01114",
+      "ProcId": "SPT",
+      "EqptId": "M1SPT01010",
+      "EqptStatAddress": "DB2000.2456",
       "Enabled": true
     },
     {
@@ -83,6 +98,9 @@
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
       "DeviceId": "M1PAK01115",
+      "ProcId": "SPT",
+      "EqptId": "M1SPT01010",
+      "EqptStatAddress": "DB2000.2456",
       "Enabled": true
     },
     {
@@ -97,6 +115,9 @@
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
       "DeviceId": "M1PAK01116",
+      "ProcId": "SPT",
+      "EqptId": "M1SPT01010",
+      "EqptStatAddress": "DB2000.2456",
       "Enabled": true
     },
     {
@@ -111,6 +132,9 @@
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
       "DeviceId": "M1PAK01117",
+      "ProcId": "SPT",
+      "EqptId": "M1SPT01010",
+      "EqptStatAddress": "DB2000.2456",
       "Enabled": true
     },
     {
@@ -125,6 +149,9 @@
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
       "DeviceId": "M1PAK01118",
+      "ProcId": "SPT",
+      "EqptId": "M1SPT01010",
+      "EqptStatAddress": "DB2000.2456",
       "Enabled": true
     },
     {
@@ -139,6 +166,9 @@
       "Timeout": 3000,
       "AlarmConfigFile": "立库报警配置.csv",
       "DeviceId": "M1PAK01119",
+      "ProcId": "SPT",
+      "EqptId": "M1SPT01010",
+      "EqptStatAddress": "DB2000.2456",
       "Enabled": true
     },
     {
@@ -156,6 +186,9 @@
       "StructuredDbBlock": 2,
       "StructuredStartOffset": 5604,
       "DeviceId": "M1PAK01101",
+      "ProcId": "SPT",
+      "EqptId": "M1SPT01010",
+      "EqptStatAddress": "DB2000.2456",
       "Enabled": true
     }
   ]

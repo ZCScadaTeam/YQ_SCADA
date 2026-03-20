@@ -242,7 +242,7 @@ public class MesUploadService : IDisposable
         var success = _statusUploadQueue.Writer.TryWrite(request);
         if (success)
         {
-            _logger.Debug($"状态已加入上传队列: PLC {request.PlcName}, {request.StatusData.Count} 个状态");
+            _logger.Debug($"状态已加入上传队列: PLC={request.PlcName}, procId={request.ProcId}, eqptId={request.EqptId}, eqptStat={request.EqptStat}");
         }
         else
         {
@@ -489,7 +489,7 @@ public class MesUploadService : IDisposable
 
                 if (success)
                 {
-                    _logger.Info($"状态上传成功: PLC {request.PlcName}, {request.StatusData.Count} 个状态");
+                    _logger.Info($"状态上传成功: PLC={request.PlcName}, procId={request.ProcId}, eqptId={request.EqptId}, eqptStat={request.EqptStat}");
                 }
                 else
                 {
@@ -536,19 +536,17 @@ public class MesUploadService : IDisposable
         try
         {
             // 构建MES状态请求
-            var mesRequest = new
+            var mesRequest = new MesStatusRequest
             {
-                EqptId = request.DeviceId, // 使用配置的DeviceId
-                IpAddress = request.PlcIpAddress,
-                Timestamp = request.Timestamp.ToString("yyyy-MM-dd HH:mm:ss"),
-                StatusData = request.StatusData
+                ProcId = request.ProcId,
+                EqptId = request.EqptId,
+                EqptStat = request.EqptStat
             };
 
             // 获取完整URL
             var fullUrl = _mesConfig.GetStatusUploadUrl();
 
-            _logger.Debug($"发送MES状态请求: EqptId={request.DeviceId}, PLC={request.PlcName}, " +
-                         $"StatusCount={request.StatusData.Count}");
+            _logger.Debug($"发送MES状态请求: procId={request.ProcId}, eqptId={request.EqptId}, eqptStat={request.EqptStat}, PLC={request.PlcName}");
             _logger.Debug($"请求URL: {fullUrl}");
 
             HttpClient client;
@@ -564,17 +562,19 @@ public class MesUploadService : IDisposable
                 cancellationToken);
 
             // 读取响应
-            var mesResponse = await response.Content.ReadFromJsonAsync<MesResponse>(cancellationToken: cancellationToken);
+            var mesResponse = await response.Content.ReadFromJsonAsync<MesStatusResponse>(cancellationToken: cancellationToken);
 
-            if (mesResponse != null && mesResponse.IsSuccess)
+            if (response.IsSuccessStatusCode && mesResponse != null && mesResponse.IsSuccess)
             {
-                _logger.Info($"MES状态响应成功: Code={mesResponse.Code}, Message={mesResponse.Message}");
+                _logger.Info($"MES状态响应成功: returnCode={mesResponse.ReturnCode}, returnMesg={mesResponse.ReturnMesg}");
                 return true;
             }
             else
             {
-                var errorMsg = mesResponse?.Message ?? "未知错误";
-                _logger.Warn($"MES状态响应失败: Code={mesResponse?.Code}, Message={errorMsg}");
+                var errorMsg = mesResponse == null
+                    ? $"HTTP={response.StatusCode}, 响应体解析为空"
+                    : $"returnCode={mesResponse.ReturnCode}, returnMesg={mesResponse.ReturnMesg}";
+                _logger.Warn($"MES状态响应失败: {errorMsg}");
                 return false;
             }
         }

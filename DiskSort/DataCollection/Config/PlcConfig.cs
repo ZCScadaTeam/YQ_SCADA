@@ -79,6 +79,21 @@ public class PlcConfig
     /// 设备ID（用于MES上传）
     /// </summary>
     public string? DeviceId { get; set; }
+
+    /// <summary>
+    /// 制程编号（用于MES状态上报 procId）
+    /// </summary>
+    public string? ProcId { get; set; }
+
+    /// <summary>
+    /// 设备编号（用于MES状态上报 eqptId）
+    /// </summary>
+    public string? EqptId { get; set; }
+
+    /// <summary>
+    /// 设备状态读取地址（例如：DB2000.2456，对应int32l）
+    /// </summary>
+    public string? EqptStatAddress { get; set; }
 }
 
 /// <summary>

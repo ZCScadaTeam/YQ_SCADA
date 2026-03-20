@@ -82,8 +82,8 @@ public class PlcDataCollectionService : IDisposable
             await _alarmCollectorService.StartAsync();
 
             // 7. 启动设备状态采集服务
-            /*_logger.Info("步骤 7/7: 启动设备状态采集服务");
-            await _statusCollectorService.StartAsync();*/
+            _logger.Info("步骤 7/7: 启动设备状态采集服务");
+            await _statusCollectorService.StartAsync();
 
             _logger.Info("========================================");
             _logger.Info("PLC数据采集平台启动完成");

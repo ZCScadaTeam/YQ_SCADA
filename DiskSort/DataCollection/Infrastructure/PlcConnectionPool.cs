@@ -243,7 +243,10 @@ public class PlcConnectionPool : IDisposable
             StructuredDbBlock = config.StructuredDbBlock,
             StructuredStartOffset = config.StructuredStartOffset,
             Enabled = config.Enabled,
-            DeviceId = config.DeviceId // 传递DeviceId配置
+            DeviceId = config.DeviceId, // 传递DeviceId配置（用于报警上报等）
+            ProcId = config.ProcId,
+            EqptId = config.EqptId,
+            EqptStatAddress = config.EqptStatAddress
         };
     }
 
