@@ -312,7 +312,7 @@ public class StatusCollectorService : IDisposable
     {
         try
         {
-            _logger.Debug($"PLC {connection.Name} 开始读取状态数据，共 {statusDefinitions.Count} 个状态");
+            //_logger.Debug($"PLC {connection.Name} 开始读取状态数据，共 {statusDefinitions.Count} 个状态");
             
             var statusData = new Dictionary<string, object>();
             var successCount = 0;
@@ -361,7 +361,7 @@ public class StatusCollectorService : IDisposable
                     {
                         statusData[statusDef.Name] = value;
                         successCount++;
-                        _logger.Debug($"PLC {connection.Name} 读取状态成功: {statusDef.Name} = {value} ({statusDef.DataType})");
+                        //_logger.Debug($"PLC {connection.Name} 读取状态成功: {statusDef.Name} = {value} ({statusDef.DataType})");
                     }
                     else
                     {
@@ -375,7 +375,7 @@ public class StatusCollectorService : IDisposable
                 }
             }
 
-            _logger.Debug($"PLC {connection.Name} 状态读取完成: 成功={successCount}, 失败={failCount}");
+            //_logger.Debug($"PLC {connection.Name} 状态读取完成: 成功={successCount}, 失败={failCount}");
             return statusData;
         }
         catch (Exception ex)
@@ -529,12 +529,12 @@ public class StatusCollectorService : IDisposable
     {
         return rawValue switch
         {
-            1 => "PM",
-            2 => "ENG",
-            3 => "DOWN",
-            4 => "IDLE",
-            5 => "RUN",
-            6 => "INIT",
+            0 => "DOWN",
+            2 => "RUN",
+            3 => "IDLE",
+            4 => "PM",
+            5 => "INIT",
+            6 => "ENG",
             _ => null
         };
     }
