@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Threading.Channels;
 using DiskSortMachine.APP.DataCollection.Config;
 using DiskSortMachine.APP.DataCollection.Models;
+using DiskSortMachine.APP.Tools;
 using INET.Tools;
 using Scada.APP.DataCollection.Config;
 using ZC.IOC;
@@ -422,7 +423,7 @@ public class MesUploadService : IDisposable
 
             // 先读取原始响应内容用于调试
             var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
-            _logger.Debug($"MES响应状态码: {response.StatusCode}, 原始响应: {responseContent.Substring(0, Math.Min(500, responseContent.Length))}");
+            _logger.Debug($"设备报警接口MES响应状态码: {response.StatusCode}, 原始响应: {responseContent.Substring(0, Math.Min(500, responseContent.Length))}");
 
             // 检查响应状态
             if (!response.IsSuccessStatusCode)
@@ -560,13 +561,19 @@ public class MesUploadService : IDisposable
                 fullUrl,
                 mesRequest,
                 cancellationToken);
-
+            var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
+            _logger.Debug($"设备状态接口Mes返回:HTTP状态码{response.StatusCode} ,\n内容:{responseContent}");
             // 读取响应
-            var mesResponse = await response.Content.ReadFromJsonAsync<MesStatusResponse>(cancellationToken: cancellationToken);
+           var  mesResponse = System.Text.Json.JsonSerializer.Deserialize<MesStatusResponse>(responseContent);
+            //var mesResponse = await response.Content.ReadFromJsonAsync<MesResponse>(cancellationToken: cancellationToken);
 
-            if (response.IsSuccessStatusCode && mesResponse != null && mesResponse.IsSuccess)
+            if (response.IsSuccessStatusCode && mesResponse != null )
             {
                 _logger.Info($"MES状态响应成功: returnCode={mesResponse.ReturnCode}, returnMesg={mesResponse.ReturnMesg}");
+                if (mesResponse.IsSuccess==false)
+                {
+                    _logger.Warn("Mes ReturnMesg:{}", mesResponse.ReturnMesg);
+                }
                 return true;
             }
             else
@@ -591,6 +598,8 @@ public class MesUploadService : IDisposable
         catch (Exception ex)
         {
             _logger.Error(ex, $"上传状态到MES时发生异常: PLC {request.PlcName}");
+            _logger.Error(ex.Message);
+            _logger.Error(ex.StackTrace);
             return false;
         }
     }

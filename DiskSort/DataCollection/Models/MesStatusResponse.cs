@@ -8,7 +8,7 @@ namespace DiskSortMachine.APP.DataCollection.Models;
 public class MesStatusResponse
 {
     [JsonPropertyName("returnCode")]
-    public string ReturnCode { get; set; } = string.Empty;
+    public int ReturnCode { get; set; } = -1;
 
     [JsonPropertyName("returnMesg")]
     public string ReturnMesg { get; set; } = string.Empty;
@@ -16,6 +16,6 @@ public class MesStatusResponse
     /// <summary>
     /// returnCode == "0" 即成功
     /// </summary>
-    public bool IsSuccess => string.Equals(ReturnCode, "0", StringComparison.OrdinalIgnoreCase);
+    public bool IsSuccess => ReturnCode==0;
 }
 
