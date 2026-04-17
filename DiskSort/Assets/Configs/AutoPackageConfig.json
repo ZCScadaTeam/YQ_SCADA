@@ -69,8 +69,8 @@
   },
 
   "ScrewData": {
-    "Op10LeftCsvPath": "//192.168.",
-    "Op10RightCsvPath": "D:/ScrewData/OP10/Right",
-    "Op20CsvPath": "D:/ScrewData/OP20"
+    "Op10LeftCsvPath": "\\\\192.168.1.19\\螺丝数据",
+    "Op10RightCsvPath": "\\\\192.168.1.100\\螺丝数据",
+    "Op20CsvPath": "\\\\192.168.1.80\\螺丝数据"
   }
 }
