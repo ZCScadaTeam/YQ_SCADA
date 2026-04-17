@@ -8,8 +8,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="edd176fd-d5f5-40f6-b2df-0711864e6271" name="更改" comment="">
+      <change afterPath="$PROJECT_DIR$/DiskSort/Services/Business/ScrewData/ScrewDataDto.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/DiskSort/Services/Business/ScrewData/ScrewDataService.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Services/Base/PlcClientFactory.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/Base/PlcClientFactory.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/AppCore.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/AppCore.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Program.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Services/Base/PlcClients/MelsecFxSerialOverTcpPlcClient.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/Base/PlcClients/MelsecFxSerialOverTcpPlcClient.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/誉球螺丝数采App.sln.DotSettings.user" beforeDir="false" afterPath="$PROJECT_DIR$/誉球螺丝数采App.sln.DotSettings.user" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -64,7 +69,7 @@
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/c2caf4fca09a46cb8685e6b92aef4205c90928/ca/10429c45/MemoryExtensions.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/d2f86a90e441422081519452d5aa629cf2000/1c/63a94039/Result.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/d2f86a90e441422081519452d5aa629cf2000/25/e4fd8724/IOCExtensions.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/d2f86a90e441422081519452d5aa629cf2000/2d/474bb079/Application`1.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/d2f86a90e441422081519452d5aa629cf2000/2d/474bb079/Application`1.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/d2f86a90e441422081519452d5aa629cf2000/73/91a07cfd/LifetimeType.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/d2f86a90e441422081519452d5aa629cf2000/8a/0ebc4878/ByteFormatUtils.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/d2f86a90e441422081519452d5aa629cf2000/8e/5648807d/MainTaskService.cs" root0="SKIP_HIGHLIGHTING" />
@@ -87,6 +92,9 @@
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/PrintRecipe.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/RecordData.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="mock://E:/中昌项目/新顺利誉球/誉球螺丝数采App/DiskSort/Services/Base/PlcClientFactory.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://E:/中昌项目/新顺利誉球/誉球螺丝数采App/DiskSort/Services/Base/PlcClientFactory.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://E:/中昌项目/新顺利誉球/誉球螺丝数采App/DiskSort/Services/Base/PlcClients/MelsecFxSerialOverTcpPlcClient.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/DiskSort/Services/Business/ScrewData/ScrewDataService.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainViewModel.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/bin/Debug/net8.0/win-x64/Assets/Formulas/1.json" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/bin/Debug/net8.0/win-x64/Assets/Localization/zh-CN.json" root0="FORCE_HIGHLIGHTING" />
@@ -109,12 +117,12 @@
   </component>
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
-    &quot;.NET 项目.DiskSortMachine.APP.executor&quot;: &quot;Run&quot;,
+    &quot;.NET 项目.DiskSortMachine.APP.executor&quot;: &quot;Debug&quot;,
     &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;XThreadsFramesViewSplitterKey&quot;: &quot;0.8803828&quot;,
+    &quot;XThreadsFramesViewSplitterKey&quot;: &quot;1.0740038&quot;,
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
@@ -241,15 +249,7 @@
       <workItem from="1774576681714" duration="3798000" />
       <workItem from="1776240864129" duration="4393000" />
       <workItem from="1776409389027" duration="1087000" />
-      <workItem from="1776410637971" duration="2045000" />
-    </task>
-    <task id="LOCAL-00019" summary="光标focus优化">
-      <option name="closed" value="true" />
-      <created>1762916491253</created>
-      <option name="number" value="00019" />
-      <option name="presentableId" value="LOCAL-00019" />
-      <option name="project" value="LOCAL" />
-      <updated>1762916491253</updated>
+      <workItem from="1776410637971" duration="5231000" />
     </task>
     <task id="LOCAL-00020" summary="界面优化">
       <option name="closed" value="true" />
@@ -635,7 +635,15 @@
       <option name="project" value="LOCAL" />
       <updated>1776411118895</updated>
     </task>
-    <option name="localTasksCounter" value="68" />
+    <task id="LOCAL-00068" summary="1">
+      <option name="closed" value="true" />
+      <created>1776413477442</created>
+      <option name="number" value="00068" />
+      <option name="presentableId" value="LOCAL-00068" />
+      <option name="project" value="LOCAL" />
+      <updated>1776413477442</updated>
+    </task>
+    <option name="localTasksCounter" value="69" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

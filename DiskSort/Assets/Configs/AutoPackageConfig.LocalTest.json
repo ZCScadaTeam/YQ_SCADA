@@ -66,5 +66,11 @@
     "MaxRecordCount": 100,
     "ScanRetryCount": 3,
     "ScanRetryDelay": 1000
+  },
+
+  "ScrewData": {
+    "Op10LeftCsvPath": "D:/ScrewData/OP10/Left",
+    "Op10RightCsvPath": "D:/ScrewData/OP10/Right",
+    "Op20CsvPath": "D:/ScrewData/OP20"
   }
 }

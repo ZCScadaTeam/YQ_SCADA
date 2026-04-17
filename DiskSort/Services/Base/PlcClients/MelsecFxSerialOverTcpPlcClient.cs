@@ -66,6 +66,11 @@ public class MelsecFxSerialOverTcpPlcClient : IPlcClient
 
     public Task<OperateResult<string>> ReadStringAsync(string address, ushort length = 0) => _client.ReadStringAsync(address, length);
 
+    /// <summary>
+    /// 读取Float（异步包装）
+    /// </summary>
+    public Task<OperateResult<float>> ReadFloatAsync(string address) => Task.FromResult(_client.ReadFloat(address));
+
     public OperateResult<bool[]> ReadBool(string address, ushort length) => _client.ReadBool(address, length);
 
     public OperateResult<bool> ReadBool(string address) => _client.ReadBool(address);

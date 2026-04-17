@@ -41,8 +41,34 @@ public class AutoPackageAppConfig : AppConfig
     /// 处理配置
     /// </summary>
     public ProcessingConfig Processing { get; set; } = new();
+
+    /// <summary>
+    /// 螺丝枪CSV数据配置
+    /// </summary>
+    public ScrewDataConfig ScrewData { get; set; } = new();
     
     public override string OPName { get; set; } = "自动收包机";
+}
+
+/// <summary>
+/// 螺丝枪CSV数据配置
+/// </summary>
+public class ScrewDataConfig
+{
+    /// <summary>
+    /// 工位1-左枪 CSV目录
+    /// </summary>
+    public string Op10LeftCsvPath { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 工位1-右枪 CSV目录
+    /// </summary>
+    public string Op10RightCsvPath { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 工位2 CSV目录
+    /// </summary>
+    public string Op20CsvPath { get; set; } = string.Empty;
 }
 
 /// <summary>

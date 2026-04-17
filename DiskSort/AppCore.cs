@@ -6,6 +6,7 @@ using DiskSortMachine.APP.DataCollection.Services;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Services.Business;
+using DiskSortMachine.APP.Services.Business.MelsecStations;
 using DiskSortMachine.APP.Services.Communication;
 using DiskSortMachine.APP.Views.Curves.Model;
 using SqlSugar;
@@ -60,12 +61,15 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 			
 			// 启动 ServiceManager 中的服务（如果有的话）
 			logger.Debug("调用ServiceManager.Start()");
+			ServiceManager!.AddService(IOC.Get<Op10PlcService>());
+			ServiceManager!.AddService(IOC.Get<Op20PlcService>());
+			ServiceManager!.AddService(IOC.Get<Op30PlcService>());
 			ServiceManager!.Start();
 			
 			// 手动启动 PLC数据采集平台主服务（普通服务）
-			logger.Debug("启动PLC数据采集平台主服务...");
+			/*logger.Debug("启动PLC数据采集平台主服务...");
 			var plcDataService = IOC.Get<PlcDataCollectionService>();
-			_ = plcDataService.StartAsync();
+			_ = plcDataService.StartAsync();*/
 			
 			logger.Info("设备服务启动完成");
 		}

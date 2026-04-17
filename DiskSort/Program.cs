@@ -12,6 +12,8 @@ using DiskSortMachine.APP.HttpDemo;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Services.Business;
+using DiskSortMachine.APP.Services.Business.MelsecStations;
+using DiskSortMachine.APP.Services.Business.ScrewData;
 using DiskSortMachine.APP.Services.Communication;
 using DiskSortMachine.APP.Services.MES;
 using DiskSortMachine.APP.Services.MianService;
@@ -223,6 +225,11 @@ app.IOC.AddSingleton<AutoPlcMesPrintService>();
 app.IOC.AddSingleton<AutoPlcNgRequestService>();
 
 #endregion
+
+app.IOC.AddSingleton<Op10PlcService>();
+app.IOC.AddSingleton<Op20PlcService>();
+app.IOC.AddSingleton<Op30PlcService>();
+app.IOC.AddSingleton<ScrewDataService>();
 
 #region 数据采集平台服务注册
 
