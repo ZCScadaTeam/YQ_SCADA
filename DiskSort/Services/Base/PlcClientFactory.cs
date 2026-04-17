@@ -29,6 +29,7 @@ public static class PlcClientFactory
             PlcType.SiemensS7_400 => new SiemensPlcClient(SiemensPLCS.S400, ipAddress, port),
             PlcType.SiemensS7_200Smart => new SiemensPlcClient(SiemensPLCS.S200Smart, ipAddress, port),
             PlcType.ModbusTcp => new ModbusPlcClient(ipAddress, port),
+            PlcType.MelsecFxSerialOverTcp => new MelsecFxSerialOverTcpPlcClient(ipAddress, port),
             _ => throw new NotSupportedException($"不支持的PLC类型: {plcType}")
         };
     }
@@ -57,6 +58,7 @@ public static class PlcClientFactory
             "MODBUS" or "MODBUSTCP" => CreatePlcClient(PlcType.ModbusTcp, ipAddress, port, logger),
             "OMRON" or "OMRONFINS" => CreatePlcClient(PlcType.OmronFins, ipAddress, port, logger),
             "MELSEC" or "MELSECMC" => CreatePlcClient(PlcType.MelsecMc, ipAddress, port, logger),
+            "MELSECFXSERIALOVERTCP" or "FXSERIALOVERTCP" => CreatePlcClient(PlcType.MelsecFxSerialOverTcp, ipAddress, port, logger),
             _ => throw new NotSupportedException($"不支持的PLC类型字符串: {plcTypeString}")
         };
     }
@@ -110,5 +112,10 @@ public enum PlcType
     /// <summary>
     /// 三菱MC协议
     /// </summary>
-    MelsecMc
+    MelsecMc,
+
+    /// <summary>
+    /// 三菱 FX 串口转网口（SerialOverTcp）
+    /// </summary>
+    MelsecFxSerialOverTcp
 }

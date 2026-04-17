@@ -8,16 +8,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="edd176fd-d5f5-40f6-b2df-0711864e6271" name="更改" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/.name" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/avalonia.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/indexLayout.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/inspectionProfiles/Project_Default.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/vcs.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/MULTILANGUAGE_IMPLEMENTATION_GUIDE.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/MULTILANGUAGE_QUICK_REFERENCE.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/数据库重置说明.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/立库数采App.sln" beforeDir="false" afterPath="$PROJECT_DIR$/誉球螺丝数采App.sln" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DiskSort/Services/Base/PlcClientFactory.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/Base/PlcClientFactory.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -90,12 +82,11 @@
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/7ebd63def9f7d4712f2b21657fc91831af880b6463e58615e5866f11ed5f98/WaitHandle.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/9a5cc8ddf36e8c8f422071f068cc8edb16e814991aa851aa131f3fa14425ed/Application.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/cff9c7e3687557836477bb6cc88ea38dbd196b71/DiskSortMachine.APP.Models.Plc.WePlcDataStruct.g.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock://D:/1_Code/阿特斯项目/数采App模板/DiskSort/AppCore.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://D:/1_Code/阿特斯项目/数采App模板/DiskSort/AppCore.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/DiskWorkRecord.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/PnData.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/PrintRecipe.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/RecordData.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://E:/中昌项目/新顺利誉球/誉球螺丝数采App/DiskSort/Services/Base/PlcClientFactory.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Views/AA_Main/SortMainViewModel.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/bin/Debug/net8.0/win-x64/Assets/Formulas/1.json" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/bin/Debug/net8.0/win-x64/Assets/Localization/zh-CN.json" root0="FORCE_HIGHLIGHTING" />
@@ -250,15 +241,7 @@
       <workItem from="1774576681714" duration="3798000" />
       <workItem from="1776240864129" duration="4393000" />
       <workItem from="1776409389027" duration="1087000" />
-      <workItem from="1776410637971" duration="349000" />
-    </task>
-    <task id="LOCAL-00018" summary="优化">
-      <option name="closed" value="true" />
-      <created>1762915832617</created>
-      <option name="number" value="00018" />
-      <option name="presentableId" value="LOCAL-00018" />
-      <option name="project" value="LOCAL" />
-      <updated>1762915832617</updated>
+      <workItem from="1776410637971" duration="2045000" />
     </task>
     <task id="LOCAL-00019" summary="光标focus优化">
       <option name="closed" value="true" />
@@ -644,7 +627,15 @@
       <option name="project" value="LOCAL" />
       <updated>1774580969985</updated>
     </task>
-    <option name="localTasksCounter" value="67" />
+    <task id="LOCAL-00067" summary="1">
+      <option name="closed" value="true" />
+      <created>1776411118895</created>
+      <option name="number" value="00067" />
+      <option name="presentableId" value="LOCAL-00067" />
+      <option name="project" value="LOCAL" />
+      <updated>1776411118895</updated>
+    </task>
+    <option name="localTasksCounter" value="68" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -677,7 +668,6 @@
     <MESSAGE value="模板配方名称默认值" />
     <MESSAGE value="init" />
     <MESSAGE value="11" />
-    <MESSAGE value="1" />
     <MESSAGE value="123" />
     <MESSAGE value="11111" />
     <MESSAGE value="rfid 优化" />
@@ -690,7 +680,8 @@
     <MESSAGE value="数采完善" />
     <MESSAGE value="完善" />
     <MESSAGE value="111" />
-    <option name="LAST_COMMIT_MESSAGE" value="111" />
+    <MESSAGE value="1" />
+    <option name="LAST_COMMIT_MESSAGE" value="1" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
