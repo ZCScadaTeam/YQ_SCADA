@@ -70,15 +70,15 @@ public partial class ProductionMonitorView : UserControl
             var aKey = $"{prefix}{i}_A";
             _summaryGrid.Columns.Add(new DataGridTextColumn
             {
-                Header = $"{stationName}{i}扭矩",
+                Header = $"{stationName}-{i}扭矩",
                 Binding = new Binding($"Fields[{tKey}]"),
-                Width = new DataGridLength(90),
+                Width = new DataGridLength(140),
             });
             _summaryGrid.Columns.Add(new DataGridTextColumn
             {
-                Header = $"{stationName}{i}角度",
+                Header = $"{stationName}-{i}角度",
                 Binding = new Binding($"Fields[{aKey}]"),
-                Width = new DataGridLength(90),
+                Width = new DataGridLength(140),
             });
         }
     }

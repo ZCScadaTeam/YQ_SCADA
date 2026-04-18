@@ -13,7 +13,7 @@ public class AdminPermissionService
 {
     private const string AdminPasswordKey = "AdminPassword";
     private const string AdminPasswordGroup = "System";
-    private const string DefaultPassword = "admin123"; // 默认密码
+    private const string DefaultPassword = "6106"; // 默认密码
     
     private readonly KeyValueStorage _keyValueStorage;
     private bool _isAuthenticated = false;

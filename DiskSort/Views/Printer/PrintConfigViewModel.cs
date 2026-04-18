@@ -401,7 +401,7 @@ public partial class PrintConfigViewModel : ViewModelBase
 			}
 
 			// 验证密码（这里使用简单的密码，实际应该使用更安全的方式）
-			const string AdminPassword = "admin123"; // 可以改为从配置文件读取
+			const string AdminPassword = "6106"; // 可以改为从配置文件读取
 			if (passwordResult != AdminPassword)
 			{
 				MainWindow.ShowNotification("密码错误，删除失败", NotificationType.Error);

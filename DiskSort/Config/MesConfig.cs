@@ -47,6 +47,6 @@ namespace DiskSortMachine.APP.Config
         /// <summary>
         /// 退出程序密码
         /// </summary>
-        public string ExitPassword { get; set; } = "admin123";
+        public string ExitPassword { get; set; } = "6106";
     }
 }
