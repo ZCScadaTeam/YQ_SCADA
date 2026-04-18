@@ -20,14 +20,18 @@
         <entry key="DiskSort/Views/AA_Main/SortMainView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AA_Main/UnifiedModeView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/AboutUsPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Config/AdminPasswordDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Config/FormulaSaveAsOtherDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Config/MarkPrintFormulaView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Config/PnConfigView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Config/RenameFormulaDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Config/SerialNumberEditDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Config/WorkFormulaView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/AlarmRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/CustomCtrl/DeviceStateCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/CustomCtrl/InputSelectorControl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/CustomCtrl/LogCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Curves/CustomCtrl/ModelSelector.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/DataRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/logger/LogCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Curves/logger/UserLogCtrl.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
@@ -44,6 +48,7 @@
         <entry key="DiskSort/Views/HomePage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Internal/MainWindow.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Internal/SplashWindow.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Printer/PrintConfigView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Printer/ProductConfigView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Query/AlarmRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Query/DiskSortReportPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />

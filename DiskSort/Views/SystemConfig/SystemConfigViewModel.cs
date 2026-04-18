@@ -142,7 +142,7 @@ public partial class SystemConfigViewModel : ViewModelBase
             RetryCount = RetryCount,
             IsPrintEnabled = IsPrintEnabled,
         };
-        Global.CurSystemConfig = config;
+        AppGlobal.CurSystemConfig = config;
         SystemConfigManager.Save(config);
        MainWindow.ShowToast("系统配置保存成功!!!");
     }

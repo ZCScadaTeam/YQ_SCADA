@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="clr-namespace:CurveCollect.APP.Views"
+             xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
+             xmlns:printer="clr-namespace:CurveCollect.APP.Views.Printer"
+             xmlns:config1="clr-namespace:DiskSortMachine.APP.Views.Config"
+             mc:Ignorable="d" 
+             x:Class="CurveCollect.APP.Views.PrintConfigView">
+	<Design.DataContext>
+		<printer:PrintConfigViewModel />
+	</Design.DataContext>
+	<Grid Margin="10"
+	      RowDefinitions="Auto,*,Auto" RowSpacing="5">
+		<StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="5">
+			<Label  Content="当前配方:" VerticalAlignment="Stretch" Classes="Ghost Blue" Theme="{StaticResource TagLabel}"/>
+			<ComboBox MinWidth="200" ItemsSource="{Binding FormulaNames}"
+			          SelectedItem="{Binding SelectedFormulaName}">
+			</ComboBox>
+			<Label  Content="plc型号:" VerticalAlignment="Stretch" Classes="Ghost Blue" Theme="{StaticResource TagLabel}"/>
+			<TextBox 
+				Text="{Binding PlcNo}"
+				Watermark="请输入型号ID"/>
+			<Button Margin="10,0" Content="添加配方" Classes="Success" Theme="{StaticResource SolidButton}"
+			        Command="{Binding SaveConfigAsCommand}"></Button>
+		</StackPanel>
+		
+		<ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+			<TabControl  	Grid.Row="1" Grid.Column="0" FontSize="16">
+				<TabItem Header="标签配方" >
+					<HeaderedContentControl
+						Header="标签配方" Theme="{StaticResource GroupBox}">
+						<config1:MarkPrintFormulaView DataContext="{Binding Formula.PrintFormula}" />
+					</HeaderedContentControl>
+				</TabItem>
+				<TabItem Header="标签重打" IsSelected="{Binding IsTestPrint}" >
+					<HeaderedContentControl
+						Header="标签重打" Theme="{StaticResource GroupBox}">
+						<config1:MarkPrintFormulaView DataContext="{Binding Formula.RePrintFormula}" />
+					</HeaderedContentControl>
+				</TabItem>
+			</TabControl>
+		</ScrollViewer>
+	
+		
+
+		<StackPanel   Grid.Row="2" Grid.Column="0" Spacing="5" Orientation="Horizontal" HorizontalAlignment="Right">
+			
+			<Button Classes="Danger"
+			        Theme="{StaticResource SolidButton}"
+			        Command="{Binding ChangeSerialCommand}">
+				<StackPanel Orientation="Horizontal" VerticalAlignment="Center" >
+					<iconPacks:PackIconMaterial Kind="LockReset" Width="20" Height="20" Margin="0,0,6,0" />
+					<TextBlock Text="重置流水号" VerticalAlignment="Center" />
+				</StackPanel>
+			</Button>
+			
+			<Button Classes="Primary"
+			        Theme="{StaticResource SolidButton}"
+			        Command="{Binding PrintTestCommand}">
+				<StackPanel Orientation="Horizontal" VerticalAlignment="Center" >
+					<iconPacks:PackIconMaterial Kind="Printer" Width="20" Height="20" Margin="0,0,6,0" />
+					<TextBlock Text="{Binding PrintDisplayMode}" VerticalAlignment="Center" />
+				</StackPanel>
+			</Button>
+
+			<Button Classes="Success"
+			        Theme="{StaticResource SolidButton}"
+			        Command="{Binding SaveConfigCommand}">
+				<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+					<iconPacks:PackIconMaterial Kind="ContentSave" Width="16" Height="16" Margin="0,0,6,0" />
+					<TextBlock Text="保存" VerticalAlignment="Center" />
+				</StackPanel>
+			</Button>
+
+			<Button Classes="Success"
+			        Theme="{StaticResource SolidButton}"
+			        Command="{Binding SaveConfigAsCommand}">
+				<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+					<iconPacks:PackIconMaterial Kind="ContentSaveEdit" Width="16" Height="16" Margin="0,0,6,0" />
+					<TextBlock Text="另存为" VerticalAlignment="Center" />
+				</StackPanel>
+			</Button>
+
+			<Button Classes="Warning"
+			        Theme="{StaticResource SolidButton}"
+			        Command="{Binding RenameFormulaCommand}"
+			        IsEnabled="{Binding CanRenameFormula}">
+				<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+					<iconPacks:PackIconMaterial Kind="Rename" Width="16" Height="16" Margin="0,0,6,0" />
+					<TextBlock Text="重命名" VerticalAlignment="Center" />
+				</StackPanel>
+			</Button>
+
+			<Button Classes="Danger"
+			        Theme="{StaticResource SolidButton}"
+			        Command="{Binding DeleteFormulaCommand}"
+			        IsEnabled="{Binding CanDeleteFormula}">
+				<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+					<iconPacks:PackIconMaterial Kind="Delete" Width="16" Height="16" Margin="0,0,6,0" />
+					<TextBlock Text="删除" VerticalAlignment="Center" />
+				</StackPanel>
+			</Button>
+		</StackPanel>
+	</Grid>
+</UserControl>

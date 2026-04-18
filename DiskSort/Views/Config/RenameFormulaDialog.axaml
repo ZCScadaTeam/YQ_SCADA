@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" 
+             x:Class="CurveCollect.APP.Views.Config.RenameFormulaDialog"
+             Width="400" Height="220">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*" Margin="20" RowSpacing="10">
+        <!-- 新名称输入框 -->
+        <StackPanel Margin="0,30,0,0" Grid.Row="0" Orientation="Vertical" Spacing="5">
+            <Label Content="新配方名称:" />
+            <TextBox x:Name="NewNameTextBox"
+                     Text="{Binding NewFormulaName}"
+                     Watermark="请输入新的配方名称"
+                     Padding="10,8" />
+        </StackPanel>
+        
+        <!-- 错误提示 -->
+        <TextBlock Grid.Row="1" 
+                   Text="{Binding ErrorMessage}"
+                   Foreground="Red"
+                   TextWrapping="Wrap"
+                   IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        
+        <!-- 按钮 -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Content="取消" 
+                    Click="CancelButton_Click"
+                    Padding="20,8"
+                    Classes="Danger" />
+            <Button Content="确认" 
+                    Click="OKButton_Click"
+                    Padding="20,8"
+                    Classes="Success" />
+        </StackPanel>
+    </Grid>
+</UserControl>

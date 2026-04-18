@@ -19,7 +19,7 @@ public sealed class ViewModelTarget:TargetWithLayout
         var message = Layout.Render(logEvent);
         var level = logEvent.Level;
         LogViewModelInstance?.Addlog(message,level);
-        if (logEvent.LoggerName==Global.UserLogName)
+        if (logEvent.LoggerName==AppGlobal.UserLogName)
         {
             UserLogViewModelInstance?.Addlog(logEvent.Message,level);
         }

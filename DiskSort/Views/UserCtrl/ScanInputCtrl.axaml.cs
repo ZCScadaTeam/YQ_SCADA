@@ -84,7 +84,7 @@ public partial class ScanInputCtrl : UserControl
         // 当控件从视觉树中移除时（比如切换界面）
         DetachedFromVisualTree += (_, _) => StopFocusTimer();*/
 
-        if (Global.PCName != Global.MyPCName)
+        if (AppGlobal.PCName != AppGlobal.MyPCName)
         {
             //切换为英文输入法
             ScanInputBox.GotFocus += (_, __) => InputLanguageHelper.SwitchToEnglish();

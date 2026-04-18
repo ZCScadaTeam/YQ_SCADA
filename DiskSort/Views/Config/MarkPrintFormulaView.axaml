@@ -8,10 +8,11 @@
              xmlns:generic="clr-namespace:System.Collections.Generic;assembly=System.Collections"
              xmlns:system="clr-namespace:System;assembly=System.Runtime"
              xmlns:models="clr-namespace:DiskSortMachine.APP.Models"
+             xmlns:models1="clr-namespace:CurveCollect.APP.Models"
              x:Class="DiskSortMachine.APP.Views.Config.MarkPrintFormulaView"
-             x:DataType="models:PrintRecipe">
+             x:DataType="models1:PrintRecipe">
 	<Design.DataContext>
-		<models:PrintRecipe/>
+		<models1:PrintRecipe/>
 	</Design.DataContext>
 	<Grid
 		ColumnDefinitions="Auto,*"

@@ -4,6 +4,8 @@ using AppZC.MgnDu.Core.Extensions;
 using AppZC.MgnDu.Core.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CurveCollect.APP.Models;
+using CurveCollect.APP.Serives;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Views.Dialogs;

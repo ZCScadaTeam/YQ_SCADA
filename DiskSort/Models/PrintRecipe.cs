@@ -1,13 +1,18 @@
 using System.Collections.ObjectModel;
+using System.Runtime.Serialization;
 using Avalonia.Controls;
-using Avalonia.Controls.Notifications;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DiskSortMachine.APP.Services;
+using CurveCollect.APP.Serives;
+using CurveCollect.APP.Views;
+using DiskSortMachine.APP;
+using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Views;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Newtonsoft.Json;
 using ZC.IOC;
 
-namespace DiskSortMachine.APP.Models;
+namespace CurveCollect.APP.Models;
 
 public partial class PrintRecipe:ObservableObject
 {
@@ -37,17 +42,39 @@ public partial class PrintRecipe:ObservableObject
     [ObservableProperty] private string printSNTemplate;
  
     [ObservableProperty] private string _序列号绑定变量名 = null!;
+    
+    [ObservableProperty] private string _序列号重置变量 = null!;
+    
     [ObservableProperty] private int _序列号长度;
     [ObservableProperty] private string _序列号重置模式 = null!;
     [ObservableProperty] private int _序列号重置初始值;
     [ObservableProperty] private string? _分割符号;
     [ObservableProperty] private bool _启用参数设置;
-    
     public ObservableCollection<PrintParameter> Parameters { get; set; } = new();
+
+
+    [ObservableProperty] 
+    private ObservableCollection<string> dateKeys = ["班次","长期","每日","每月","每年"];
+    
+    // 在反序列化后调用此方法重置为初始值
+    [OnDeserialized]
+    private void OnDeserialized(StreamingContext context)
+    {
+        InitializeDateKeys();
+    }
+
+    private void InitializeDateKeys()
+    {
+        DateKeys = new ObservableCollection<string>
+        {
+            "班次", "长期", "每日", "每月", "每年"
+        };
+    }
     
     public PrintRecipe()
     {
         //_printService = printService;
+        _序列号重置模式 = DateKeys[0];
         _序列号绑定变量名 = Name;
     }
 
@@ -75,7 +102,7 @@ public partial class PrintRecipe:ObservableObject
             Filters = { new FileDialogFilter { Name = "CSV 文件", Extensions = { "btw" } } }
         };
 
-        var result = await dialog.ShowAsync(DiskSortMachine.APP.App.MainWindow);
+        var result = await dialog.ShowAsync(App.MainWindow);
         if (result == null || result.Length == 0)
             return;
 
@@ -88,6 +115,11 @@ public partial class PrintRecipe:ObservableObject
     [RelayCommand]
     public void ReflashBtw()
     {
-     
+        var printService = App.Core.IOC.Get<PrintService>();
+       bool flag = printService.ReflashTemplate(BtwPath);
+       if (flag == true)
+       {
+           MainWindow.ShowToast("刷新模版成功...");
+       }
     }
 }

@@ -2,10 +2,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:CompileBindings="True"
              xmlns:cus="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
-             x:DataType="cus:ModelSelectorViewModel"
+             xmlns:customCtrl="clr-namespace:CurveCollect.APP.Views.Curves.CustomCtrl"
+             x:DataType="customCtrl:ModelSelectorViewModel"
              x:Class="DiskSortMachine.APP.Views.Curves.CustomCtrl.ModelSelector">
 	<Design.DataContext>
-		<cus:ModelSelectorViewModel></cus:ModelSelectorViewModel>
+		<customCtrl:ModelSelectorViewModel></customCtrl:ModelSelectorViewModel>
 	</Design.DataContext> 
 
 	<Border Background="#FFF"

@@ -34,7 +34,6 @@
 		<AvaloniaResource Include="Assets\**" />
 		<Folder Include="0000DB\" />
 		<Folder Include="Algorithm\" />
-		<Folder Include="Assets\Libs\" />
 		<Folder Include="MaringControl\" />
 		<Folder Include="Models\Records\" />
 		<Folder Include="PLCCommunication\" />
@@ -242,6 +241,9 @@
 	  </Reference>
 	  <Reference Include="INET">
 	    <HintPath>Assembly\INET.dll</HintPath>
+	  </Reference>
+	  <Reference Include="Interop.BarTender">
+	    <HintPath>Assets\Libs\Interop.BarTender.dll</HintPath>
 	  </Reference>
 	  <Reference Include="Irihi.Avalonia.Shared">
 	    <HintPath>Assembly\Irihi.Avalonia.Shared.dll</HintPath>

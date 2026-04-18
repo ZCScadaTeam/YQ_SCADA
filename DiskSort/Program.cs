@@ -6,6 +6,10 @@ using AppZC.MgnDu.Core.Devices;
 using AppZC.MgnDu.Core.Models.Cfg;
 using Avalonia;
 using Avalonia.Controls;
+using CurveCollect.APP.Models;
+using CurveCollect.APP.Serives;
+using CurveCollect.APP.Views.Curves.CustomCtrl;
+using DiskSortMachine.APP;
 using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Extensions;
 using DiskSortMachine.APP.HttpDemo;
@@ -37,7 +41,6 @@ using ZC.Utils.System;
 using AlarmRecordViewModel = DiskSortMachine.APP.Views.Query.AlarmRecordViewModel;
 using App = DiskSortMachine.APP.App;
 using AppCore = DiskSortMachine.APP.AppCore;
-using Global = DiskSortMachine.APP.Global;
 using PlcSignalViewModel = DiskSortMachine.APP.Views.PLCIO.PlcSignalViewModel;
 using SortMainViewModel = DiskSortMachine.APP.Views.AA_Main.SortMainViewModel;
 using FlowLineView = DiskSortMachine.APP.Views.AA_Main.FlowLineView;
@@ -113,7 +116,7 @@ logger.Info($"配置加载完成: {autoPackageConfig.OPName}");
 
 // 加载系统配置并合并
 SystemConfigModel systemConfigModel = SystemConfigManager.Load();
-Global.CurSystemConfig = systemConfigModel;
+AppGlobal.CurSystemConfig = systemConfigModel;
 //ConfigLoader.MergeSystemConfig(autoPackageConfig, systemConfigModel);
 
 #region Internal
