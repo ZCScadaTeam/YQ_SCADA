@@ -160,13 +160,13 @@ public partial class ProductionMonitorViewModel : ViewModelBase
             Op3InitialPullDisplay = FormatPull(s.Op3InitialPull);
             Op3FinalPullDisplay = FormatPull(s.Op3FinalPull);
             AssemblyBarcodeDisplay = string.IsNullOrEmpty(s.AssemblyBarcode) ? "—" : s.AssemblyBarcode;
-            ApplyBarcodeStatus(s.Op1LastBarcodeOk, out var t1, out var b1);
+            ApplyBarcodeStatus(s.Op1LastBarcodeOk, s.Op1LastBarcodeText, out var t1, out var b1);
             Op1BarcodeStatusText = t1;
             Op1BarcodeStatusBrush = b1;
-            ApplyBarcodeStatus(s.Op2LastBarcodeOk, out var t2, out var b2);
+            ApplyBarcodeStatus(s.Op2LastBarcodeOk, s.Op2LastBarcodeText, out var t2, out var b2);
             Op2BarcodeStatusText = t2;
             Op2BarcodeStatusBrush = b2;
-            ApplyBarcodeStatus(s.Op3LastBarcodeOk, out var t3, out var b3);
+            ApplyBarcodeStatus(s.Op3LastBarcodeOk, s.Op3LastBarcodeText, out var t3, out var b3);
             Op3BarcodeStatusText = t3;
             Op3BarcodeStatusBrush = b3;
 
@@ -212,12 +212,12 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     private static string FormatPull(float? v) =>
         v is null ? "—" : $"{v.Value:F3}";
 
-    private static void ApplyBarcodeStatus(bool? ok, out string text, out IBrush brush)
+    private static void ApplyBarcodeStatus(bool? ok, string barcodeText, out string text, out IBrush brush)
     {
         switch (ok)
         {
             case true:
-                text = "条码 OK";
+                text = string.IsNullOrWhiteSpace(barcodeText) ? "条码 OK" : barcodeText;
                 brush = new SolidColorBrush(0xFF2E7D32);
                 break;
             case false:

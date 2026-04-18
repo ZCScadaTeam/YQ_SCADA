@@ -100,7 +100,7 @@ public class Op10PlcService : OpStationServiceBase, IDisposable
             _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
         }
 
-        _processCoordinator.OnStationBarcodeFlowFinished(1, barcodeOk);
+        _processCoordinator.OnStationBarcodeFlowFinished(1, barcodeOk, barcode);
     }
 
     private async Task HandleScrewDriverSignalAsync(string address, string side, CancellationToken ct)

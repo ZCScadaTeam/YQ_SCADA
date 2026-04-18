@@ -34,9 +34,12 @@ public sealed class ScrewProcessCoordinator
 
     /// <summary>各工位最近一次 PLC 扫码流程结果（null=尚未在本会话扫码）。</summary>
     private bool? _op1LastBarcodeOk;
+    private string? _op1LastBarcodeText;
 
     private bool? _op2LastBarcodeOk;
+    private string? _op2LastBarcodeText;
     private bool? _op3LastBarcodeOk;
+    private string? _op3LastBarcodeText;
 
     /// <summary>总成完成时刷新汇总表</summary>
     public event Action? SummaryNeedsRefresh;
@@ -108,23 +111,27 @@ public sealed class ScrewProcessCoordinator
         PersistFireForget();
     }
 
-    /// <summary>各工位 PLC D6000=2 扫码流程结束：更新界面用条码 OK/NG 状态。</summary>
+    /// <summary>各工位 PLC D6000=2 扫码流程结束：更新界面用条码显示（OK 显示条码内容；NG 显示 NG）。</summary>
     /// <param name="station">1、2 或 3</param>
     /// <param name="barcodeOk">外观码非空为 OK</param>
-    public void OnStationBarcodeFlowFinished(int station, bool barcodeOk)
+    public void OnStationBarcodeFlowFinished(int station, bool barcodeOk, string? barcode)
     {
+        var text = string.IsNullOrWhiteSpace(barcode) ? null : barcode.Trim();
         lock (_gate)
         {
             switch (station)
             {
                 case 1:
                     _op1LastBarcodeOk = barcodeOk;
+                    _op1LastBarcodeText = barcodeOk ? text : null;
                     break;
                 case 2:
                     _op2LastBarcodeOk = barcodeOk;
+                    _op2LastBarcodeText = barcodeOk ? text : null;
                     break;
                 case 3:
                     _op3LastBarcodeOk = barcodeOk;
+                    _op3LastBarcodeText = barcodeOk ? text : null;
                     break;
             }
         }
@@ -298,6 +305,9 @@ public sealed class ScrewProcessCoordinator
                 Op1LastBarcodeOk = _op1LastBarcodeOk,
                 Op2LastBarcodeOk = _op2LastBarcodeOk,
                 Op3LastBarcodeOk = _op3LastBarcodeOk,
+                Op1LastBarcodeText = _op1LastBarcodeText ?? "",
+                Op2LastBarcodeText = _op2LastBarcodeText ?? "",
+                Op3LastBarcodeText = _op3LastBarcodeText ?? "",
             };
         }
     }
@@ -369,6 +379,9 @@ public sealed class ScrewProcessCoordinator
         _op1LastBarcodeOk = null;
         _op2LastBarcodeOk = null;
         _op3LastBarcodeOk = null;
+        _op1LastBarcodeText = null;
+        _op2LastBarcodeText = null;
+        _op3LastBarcodeText = null;
     }
 
     private static ScrewShotData MakeShot(int index, ScrewDataDto dto) =>
@@ -474,4 +487,10 @@ public sealed class ProductionUiSnapshot
 
     public bool? Op2LastBarcodeOk { get; init; }
     public bool? Op3LastBarcodeOk { get; init; }
+
+    /// <summary>OK 时显示的条码内容（无则空字符串）。</summary>
+    public string Op1LastBarcodeText { get; init; } = "";
+
+    public string Op2LastBarcodeText { get; init; } = "";
+    public string Op3LastBarcodeText { get; init; } = "";
 }

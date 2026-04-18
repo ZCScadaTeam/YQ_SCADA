@@ -88,7 +88,7 @@ public class Op30PlcService : OpStationServiceBase, IDisposable
             _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
         }
 
-        _processCoordinator.OnStationBarcodeFlowFinished(3, barcodeOk);
+        _processCoordinator.OnStationBarcodeFlowFinished(3, barcodeOk, barcode);
     }
 
     /// <summary>

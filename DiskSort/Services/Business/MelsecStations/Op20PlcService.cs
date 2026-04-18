@@ -99,7 +99,7 @@ public class Op20PlcService : OpStationServiceBase, IDisposable
             _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
         }
 
-        _processCoordinator.OnStationBarcodeFlowFinished(2, barcodeOk);
+        _processCoordinator.OnStationBarcodeFlowFinished(2, barcodeOk, barcode);
     }
 
     private void ResetScrewCounter()
