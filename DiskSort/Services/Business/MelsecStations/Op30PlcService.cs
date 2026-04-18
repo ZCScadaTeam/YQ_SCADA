@@ -113,9 +113,17 @@ public class Op30PlcService : OpStationServiceBase, IDisposable
         {
             var initialForce = await _plc.ReadFloatAsync(InitialForceAddress, ct);
             var finalForce = await _plc.ReadFloatAsync(FinalForceAddress, ct);
+            var initialInt16 = await _plc.ReadInt16Async(InitialForceAddress, ct);
+            var finalInt16 = await _plc.ReadInt16Async(FinalForceAddress, ct);
+            var initialInt32 = await _plc.ReadInt32Async(InitialForceAddress, ct);
+            var finalInt32 = await _plc.ReadInt32Async(FinalForceAddress, ct);
             AppGlobal.LastOp3InitialPull = initialForce;
             AppGlobal.LastOp3FinalPull = finalForce;
-            Logger.Info($"{StationName} 读取拉力完成：初={initialForce:F3}, 末={finalForce:F3}，写入追溯");
+            Logger.Info(
+                $"{StationName} 拉力原始读取对比: " +
+                $"[{InitialForceAddress}] float={initialForce:F6}, int16={initialInt16}, int32={initialInt32}; " +
+                $"[{FinalForceAddress}] float={finalForce:F6}, int16={finalInt16}, int32={finalInt32}");
+            Logger.Info($"{StationName} 读取拉力完成（按float参与业务）：初={initialForce:F3}, 末={finalForce:F3}，写入追溯");
             _processCoordinator.OnOp30Upload(initialForce, finalForce);
             await OnUploadRequestedAsync(initialForce, finalForce, ct);
             Logger.Info($"{StationName} 存储执行完毕");

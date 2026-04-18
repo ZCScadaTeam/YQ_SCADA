@@ -65,6 +65,17 @@ public sealed class MelsecStationPlcServiceBase : IDisposable
         return result.Content;
     }
 
+    public async Task<short> ReadInt16Async(string address, CancellationToken ct)
+    {
+        var result = await _plc.ReadInt16Async(address);
+        if (!result.IsSuccess)
+        {
+            throw new InvalidOperationException($"读取Int16失败: {address}, {result.Message}");
+        }
+
+        return result.Content;
+    }
+
     public async Task<float> ReadFloatAsync(string address, CancellationToken ct)
     {
         var result = await _plc.ReadFloatAsync(address);
