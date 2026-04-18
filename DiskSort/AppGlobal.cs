@@ -14,6 +14,12 @@ public class AppGlobal
     public static PrintRecipe CurPrintRecipe { get; set; }
     
     public static Formula CurFormula { get; set; }
+
+    /// <summary>工位3最近一次读取到的初拉力（用于打印变量赋值）。</summary>
+    public static float? LastOp3InitialPull { get; set; }
+
+    /// <summary>工位3最近一次读取到的末拉力（用于打印变量赋值）。</summary>
+    public static float? LastOp3FinalPull { get; set; }
     
     
     public static SystemConfigModel  CurSystemConfig { get; set; }

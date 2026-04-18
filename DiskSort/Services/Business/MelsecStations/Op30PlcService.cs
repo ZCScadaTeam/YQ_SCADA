@@ -113,6 +113,8 @@ public class Op30PlcService : OpStationServiceBase, IDisposable
         {
             var initialForce = await _plc.ReadFloatAsync(InitialForceAddress, ct);
             var finalForce = await _plc.ReadFloatAsync(FinalForceAddress, ct);
+            AppGlobal.LastOp3InitialPull = initialForce;
+            AppGlobal.LastOp3FinalPull = finalForce;
             Logger.Info($"{StationName} 读取拉力完成：初={initialForce:F3}, 末={finalForce:F3}，写入追溯");
             _processCoordinator.OnOp30Upload(initialForce, finalForce);
             await OnUploadRequestedAsync(initialForce, finalForce, ct);
