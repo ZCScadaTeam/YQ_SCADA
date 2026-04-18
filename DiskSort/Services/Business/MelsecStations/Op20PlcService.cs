@@ -71,7 +71,7 @@ public class Op20PlcService : OpStationServiceBase, IDisposable
                 await HandleBarcodeFlowAsync(ct);
                 break;
             case 3:
-                await OnUploadRequestedAsync(ct);
+                await HandleUploadFlowCompletedAsync(ct);
                 break;
             case 10:
                 await OnScrewDataRequestedAsync(ct);
@@ -109,10 +109,52 @@ public class Op20PlcService : OpStationServiceBase, IDisposable
         _screwCount = 0;
     }
 
-    /// <summary>请求上载（D6000=3）：视为本工位流程完成，写入追溯表「工位2完成」</summary>
+    /// <summary>
+    /// PLC D6000=3：请求上载数据，表示本工位流程结束。先存储与复位，再写 D6000=1；存储失败也写 1，防止卡死。
+    /// </summary>
+    private async Task HandleUploadFlowCompletedAsync(CancellationToken ct)
+    {
+        Logger.Info($"{StationName} PLC D6000=3（请求上载数据），本轮流程结束，开始执行存储与复位");
+        Exception? storageException = null;
+        try
+        {
+            await OnUploadRequestedAsync(ct);
+            if (_screwCount != 0)
+            {
+                Logger.Info($"{StationName} 上载完成，复位打螺丝计数（原={_screwCount}）");
+            }
+
+            _screwCount = 0;
+            Logger.Info($"{StationName} 存储与复位执行完毕（计数已供下一产品使用）");
+        }
+        catch (Exception ex)
+        {
+            storageException = ex;
+            Logger.Error(ex, $"{StationName} 上载阶段存储/复位异常，仍将写 D6000=1 防止 PLC 卡死");
+        }
+
+        try
+        {
+            await _plc.WriteStateAsync(1, ct);
+            if (storageException != null)
+            {
+                Logger.Warn($"{StationName} 已向 PLC 写 D6000=1（存储异常后解锁，请检查追溯数据）");
+            }
+            else
+            {
+                Logger.Info($"{StationName} 已向 PLC 写 D6000=1（准备就绪，可进入下一产品流程）");
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, $"{StationName} 写 D6000=1 失败，PLC 可能仍卡在 D6000=3");
+            throw;
+        }
+    }
+
+    /// <summary>请求上载时的存储逻辑（追溯「工位2完成」等）。</summary>
     protected virtual Task OnUploadRequestedAsync(CancellationToken ct)
     {
-        Logger.Info($"{StationName} 收到请求上载数据信号（D6000=3）");
         _processCoordinator.MarkOp2StationCompleted();
         return Task.CompletedTask;
     }

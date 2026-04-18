@@ -256,7 +256,7 @@ public class PrintService : IDisposable
 		}
 	}
 
-	 
+	
 	private bool EnsurePrinterReady(string? btwPath)
 	{
 		if (string.IsNullOrEmpty(btwPath))

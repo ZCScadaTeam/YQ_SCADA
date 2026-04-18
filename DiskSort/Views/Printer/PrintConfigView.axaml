@@ -42,8 +42,6 @@
 				</TabItem>
 			</TabControl>
 		</ScrollViewer>
-	
-		
 
 		<StackPanel   Grid.Row="2" Grid.Column="0" Spacing="5" Orientation="Horizontal" HorizontalAlignment="Right">
 			

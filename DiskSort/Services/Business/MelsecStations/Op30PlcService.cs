@@ -68,11 +68,7 @@ public class Op30PlcService : OpStationServiceBase, IDisposable
                 await HandleBarcodeFlowAsync(ct);
                 break;
             case 3:
-                var initialForce = await _plc.ReadFloatAsync(InitialForceAddress, ct);
-                var finalForce = await _plc.ReadFloatAsync(FinalForceAddress, ct);
-                Logger.Info($"{StationName} 请求上载，初拉力={initialForce:F3}, 末拉力={finalForce:F3}");
-                _processCoordinator.OnOp30Upload(initialForce, finalForce);
-                await OnUploadRequestedAsync(initialForce, finalForce, ct);
+                await HandleUploadFlowCompletedAsync(ct);
                 break;
         }
     }
@@ -91,8 +87,47 @@ public class Op30PlcService : OpStationServiceBase, IDisposable
     }
 
     /// <summary>
-    /// 预留：上载数据处理（初拉力、末拉力）
+    /// PLC D6000=3：请求上载数据，表示本工位流程结束。读取拉力、写入追溯，再写 D6000=1；存储失败也写 1，防止卡死。
     /// </summary>
+    private async Task HandleUploadFlowCompletedAsync(CancellationToken ct)
+    {
+        Logger.Info($"{StationName} PLC D6000=3（请求上载数据），本轮流程结束，开始执行存储");
+        Exception? storageException = null;
+        try
+        {
+            var initialForce = await _plc.ReadFloatAsync(InitialForceAddress, ct);
+            var finalForce = await _plc.ReadFloatAsync(FinalForceAddress, ct);
+            Logger.Info($"{StationName} 读取拉力完成：初={initialForce:F3}, 末={finalForce:F3}，写入追溯");
+            _processCoordinator.OnOp30Upload(initialForce, finalForce);
+            await OnUploadRequestedAsync(initialForce, finalForce, ct);
+            Logger.Info($"{StationName} 存储执行完毕");
+        }
+        catch (Exception ex)
+        {
+            storageException = ex;
+            Logger.Error(ex, $"{StationName} 上载阶段存储异常，仍将写 D6000=1 防止 PLC 卡死");
+        }
+
+        try
+        {
+            await _plc.WriteStateAsync(1, ct);
+            if (storageException != null)
+            {
+                Logger.Warn($"{StationName} 已向 PLC 写 D6000=1（存储异常后解锁，请检查追溯数据）");
+            }
+            else
+            {
+                Logger.Info($"{StationName} 已向 PLC 写 D6000=1（准备就绪，可进入下一产品流程）");
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, $"{StationName} 写 D6000=1 失败，PLC 可能仍卡在 D6000=3");
+            throw;
+        }
+    }
+
+    /// <summary>上载扩展点（初拉力、末拉力已写入协调器后调用）。</summary>
     protected virtual Task OnUploadRequestedAsync(float initialForce, float finalForce, CancellationToken ct)
     {
         return Task.CompletedTask;
