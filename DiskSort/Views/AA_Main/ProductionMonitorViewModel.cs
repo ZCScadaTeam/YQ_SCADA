@@ -3,6 +3,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CurveCollect.APP.Views.Curves.CustomCtrl;
 using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services.Business.ScrewProcess;
@@ -23,6 +24,7 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     private readonly AutoPackageAppConfig _appConfig;
     private readonly AppLogger _logger;
     private readonly DispatcherTimer _liveTimer;
+    private readonly ModelSelectorViewModel _modelSelector;
 
     public ObservableCollection<ScrewRowVm> Op1LeftRows { get; } = new();
     public ObservableCollection<ScrewRowVm> Op1RightRows { get; } = new();
@@ -51,16 +53,21 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     /// <summary>工位2：表格行数 / 配方颗数</summary>
     [ObservableProperty] private int _op20Recipe;
 
+    /// <summary>工位3 上方：型号（配方）切换，与全局 Formula / 打印配方一致。</summary>
+    public ModelSelectorViewModel ModelSelector => _modelSelector;
+
     public ProductionMonitorViewModel(
         ScrewProcessCoordinator coordinator,
         ProductAssemblyRecordService assemblyDb,
         AutoPackageAppConfig appConfig,
+        ModelSelectorViewModel modelSelector,
         [Inject(Name = nameof(ProductionMonitorViewModel))] AppLogger logger)
         : base()
     {
         _coordinator = coordinator;
         _assemblyDb = assemblyDb;
         _appConfig = appConfig;
+        _modelSelector = modelSelector;
         _logger = logger;
 
         Op10LeftRecipe = ClampRecipe(appConfig.ScrewData.Op10LeftScrewCount);

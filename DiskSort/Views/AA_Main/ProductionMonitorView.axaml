@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             xmlns:cus="clr-namespace:DiskSortMachine.APP.Views.Curves.CustomCtrl"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="900"
              x:Class="DiskSortMachine.APP.Views.AA_Main.ProductionMonitorView"
              x:DataType="aaMain:ProductionMonitorViewModel"
@@ -101,35 +102,38 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 工位3 -->
-                <Border Grid.Column="2" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
-                        Background="White">
-                    <StackPanel Spacing="10">
-                        <Border CornerRadius="4" Padding="10,8" Background="#FAFAFA" HorizontalAlignment="Stretch">
-                            <TextBlock Text="{Binding Op3BarcodeStatusText}"
-                                       Foreground="{Binding Op3BarcodeStatusBrush}"
-                                       FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" />
-                        </Border>
-                        <TextBlock Text="工位3（初/末拉力 · 总成码）" FontWeight="SemiBold" FontSize="15" Foreground="#263238"/>
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <TextBlock>
-                                <Run Text="初拉力：" />
-                                <Run Text="{Binding Op3InitialPullDisplay}" FontWeight="SemiBold" />
+                <!-- 工位3 列：型号选择（在工位3卡片上方） -->
+                <StackPanel Grid.Column="2" Spacing="8">
+                    <cus:ModelSelector DataContext="{Binding ModelSelector}" HorizontalAlignment="Stretch" />
+                    <Border BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
+                            Background="White">
+                        <StackPanel Spacing="10">
+                            <Border CornerRadius="4" Padding="10,8" Background="#FAFAFA" HorizontalAlignment="Stretch">
+                                <TextBlock Text="{Binding Op3BarcodeStatusText}"
+                                           Foreground="{Binding Op3BarcodeStatusBrush}"
+                                           FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="工位3（初/末拉力 · 总成码）" FontWeight="SemiBold" FontSize="15" Foreground="#263238"/>
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <TextBlock>
+                                    <Run Text="初拉力：" />
+                                    <Run Text="{Binding Op3InitialPullDisplay}" FontWeight="SemiBold" />
+                                </TextBlock>
+                                <TextBlock>
+                                    <Run Text="末拉力：" />
+                                    <Run Text="{Binding Op3FinalPullDisplay}" FontWeight="SemiBold" />
+                                </TextBlock>
+                            </StackPanel>
+                            <Separator />
+                            <TextBlock FontSize="16" Foreground="#1565C0">
+                                <Run Text="总成码：" />
+                                <Run Text="{Binding AssemblyBarcodeDisplay}" FontWeight="Bold" />
                             </TextBlock>
-                            <TextBlock>
-                                <Run Text="末拉力：" />
-                                <Run Text="{Binding Op3FinalPullDisplay}" FontWeight="SemiBold" />
-                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" Foreground="#78909C" FontSize="12"
+                                       Text="各工位先按外观码查库：有未完成记录则更新，无则新建；总成完成后该外观码不再重复建档。" />
                         </StackPanel>
-                        <Separator />
-                        <TextBlock FontSize="16" Foreground="#1565C0">
-                            <Run Text="总成码：" />
-                            <Run Text="{Binding AssemblyBarcodeDisplay}" FontWeight="Bold" />
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Foreground="#78909C" FontSize="12"
-                                   Text="各工位先按外观码查库：有未完成记录则更新，无则新建；总成完成后该外观码不再重复建档。" />
-                    </StackPanel>
-                </Border>
+                    </Border>
+                </StackPanel>
             </Grid>
 
             <!-- 汇总 -->

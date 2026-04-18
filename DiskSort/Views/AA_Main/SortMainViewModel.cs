@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CurveCollect.APP.Views.Printer;
 using CurveCollect.APP.Views.Curves.CustomCtrl;
 using DiskSortMachine.APP.DataCollection.Config;
 using DiskSortMachine.APP.DataCollection.Services;
@@ -114,6 +115,9 @@ public partial class SortMainViewModel : LocalizableViewModel
 
     [ObservableProperty]
     private ProductionMonitorViewModel _curProductionMonitorViewModel;
+
+    [ObservableProperty]
+    private PrintConfigViewModel _curPrintConfigViewModel;
 	
     public object CurMainContent
     {
@@ -134,6 +138,7 @@ public partial class SortMainViewModel : LocalizableViewModel
                 ViewModels.GearMappingViewModel=>CurGearMappingViewModel,
                 DataCollection.RealtimeAlarmViewModel=>CurRealtimeAlarmViewModel,
                 ProductionMonitorViewModel => CurProductionMonitorViewModel,
+                PrintConfigViewModel => CurPrintConfigViewModel,
             };
         }
     }
@@ -159,6 +164,7 @@ public partial class SortMainViewModel : LocalizableViewModel
         ViewModels.GearMappingViewModel gearMappingViewModel,
         DataCollection.RealtimeAlarmViewModel realtimeAlarmViewModel,
         ProductionMonitorViewModel productionMonitorViewModel,
+        PrintConfigViewModel printConfigViewModel,
         AutoPlcService autoPlcService,
         WePlcService wePlcService,
         MesEnvironmentManager mesEnvManager,
@@ -175,6 +181,7 @@ public partial class SortMainViewModel : LocalizableViewModel
         CurGearMappingViewModel = gearMappingViewModel;
         CurRealtimeAlarmViewModel = realtimeAlarmViewModel;
         CurProductionMonitorViewModel = productionMonitorViewModel;
+        CurPrintConfigViewModel = printConfigViewModel;
         _logger = logger;
         _autoPlcService = autoPlcService;
         _wePlcService = wePlcService;
@@ -282,7 +289,12 @@ public partial class SortMainViewModel : LocalizableViewModel
     {
         CurMainViewModel = CurProductionMonitorViewModel;
     }
-    
+
+    [RelayCommand]
+    public void ShowPrintRecipePage()
+    {
+        CurMainViewModel = CurPrintConfigViewModel;
+    }
     
     
     [RelayCommand]

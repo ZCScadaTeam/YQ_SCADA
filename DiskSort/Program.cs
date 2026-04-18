@@ -7,6 +7,8 @@ using AppZC.MgnDu.Core.Models.Cfg;
 using Avalonia;
 using Avalonia.Controls;
 using CurveCollect.APP.Models;
+using CurveCollect.APP.Views;
+using CurveCollect.APP.Views.Printer;
 using CurveCollect.APP.Serives;
 using CurveCollect.APP.Views.Curves.CustomCtrl;
 using DiskSortMachine.APP;
@@ -129,6 +131,7 @@ AddView<MainWindow, MainWindowViewModel>();
 //AddView<AutoTestView,AutoTestViewModel>();
 AddView<SortMainView, SortMainViewModel>();
 AddView<ProductionMonitorView, ProductionMonitorViewModel>();
+AddView<PrintConfigView, PrintConfigViewModel>();
 AddView<SystemConfigPage, SystemConfigViewModel>();
 
 AddView<DiskWorkRecordQueryPage, DiskWorkRecordViewModel>();
