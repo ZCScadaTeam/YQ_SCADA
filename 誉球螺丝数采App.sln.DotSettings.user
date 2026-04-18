@@ -1,0 +1,2 @@
+﻿<wpf:ResourceDictionary xml:space="preserve" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:ss="urn:shemas-jetbrains-com:settings-storage-xaml" xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+	<s:Boolean x:Key="/Default/AddReferences/RecentPaths/=E_003A_005C_4E2D_660C_9879_76EE_005C_65B0_987A_5229_8A89_7403_005C_8A89_7403_87BA_4E1D_6570_91C7App_005CDiskSort_005CAssets_005CLibs_005CInterop_002EBarTender_002Edll/@EntryIndexedValue">True</s:Boolean></wpf:ResourceDictionary>
