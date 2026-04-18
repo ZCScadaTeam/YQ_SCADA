@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Media;
 using Avalonia.Threading;
+using DiskSortMachine.APP.Config;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CurveCollect.APP.Serives;
@@ -18,8 +19,6 @@ namespace DiskSortMachine.APP.Views.AA_Main;
 public partial class ProductionMonitorViewModel : ViewModelBase
 {
     private const int SummaryTake = 20;
-    private const int ScrewRecipeMin = 1;
-    private const int ScrewRecipeMax = 50;
 
     private readonly ScrewProcessCoordinator _coordinator;
     private readonly ProductAssemblyRecordService _assemblyDb;
@@ -55,15 +54,6 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     [ObservableProperty] private string _op20GunConnText = "工位2枪：未连接";
     [ObservableProperty] private IBrush _op20GunConnBrush = Brushes.Red;
 
-    /// <summary>工位1左：表格行数 / 配方颗数（与配置 ScrewData.Op10LeftScrewCount 同步）</summary>
-    [ObservableProperty] private int _op10LeftRecipe;
-
-    /// <summary>工位1右</summary>
-    [ObservableProperty] private int _op10RightRecipe;
-
-    /// <summary>工位2：表格行数 / 配方颗数</summary>
-    [ObservableProperty] private int _op20Recipe;
-
     /// <summary>工位3 流程完成后是否自动打印（ScrewData.Op30AutoPrintAfterComplete）。</summary>
     [ObservableProperty] private bool _op30AutoPrintAfterComplete;
 
@@ -87,10 +77,6 @@ public partial class ProductionMonitorViewModel : ViewModelBase
         _printService = printService;
         _screwGunTcpService = screwGunTcpService;
         _logger = logger;
-
-        Op10LeftRecipe = ClampRecipe(appConfig.ScrewData.Op10LeftScrewCount);
-        Op10RightRecipe = ClampRecipe(appConfig.ScrewData.Op10RightScrewCount);
-        Op20Recipe = ClampRecipe(appConfig.ScrewData.Op20ScrewCount);
         Op30AutoPrintAfterComplete = appConfig.ScrewData.Op30AutoPrintAfterComplete;
         _printService.SetModelSelector(modelSelector);
 
@@ -98,52 +84,51 @@ public partial class ProductionMonitorViewModel : ViewModelBase
         _liveTimer.Tick += (_, _) => RefreshLiveFromCoordinator();
     }
 
+    public ScrewDataConfig GetCurrentScrewDataConfig() => _appConfig.ScrewData;
+
     partial void OnOp30AutoPrintAfterCompleteChanged(bool value)
     {
         _appConfig.ScrewData.Op30AutoPrintAfterComplete = value;
     }
 
-    /// <summary>DataGrid 可视高度（随配方行数变化）</summary>
-    public double Op1LeftGridHeight => CalcDataGridHeight(Op10LeftRecipe);
+    /// <summary>DataGrid 可视高度（随配置颗数变化）</summary>
+    public double Op1LeftGridHeight => CalcDataGridHeight(_appConfig.ScrewData.Op10LeftScrewCount);
 
-    public double Op1RightGridHeight => CalcDataGridHeight(Op10RightRecipe);
+    public double Op1RightGridHeight => CalcDataGridHeight(_appConfig.ScrewData.Op10RightScrewCount);
 
-    public double Op2GridHeight => CalcDataGridHeight(Op20Recipe);
+    public double Op2GridHeight => CalcDataGridHeight(_appConfig.ScrewData.Op20ScrewCount);
 
     private static double CalcDataGridHeight(int rowCount) =>
         Math.Max(100, Math.Min(560, 40 + ClampRecipe(rowCount) * 30));
 
-    partial void OnOp10LeftRecipeChanged(int value)
-    {
-        _appConfig.ScrewData.Op10LeftScrewCount = ClampRecipe(value);
-        NotifyGridHeights();
-        RefreshLiveFromCoordinator();
-    }
+    private int _lastOp10LeftCount = -1;
+    private int _lastOp10RightCount = -1;
+    private int _lastOp20Count = -1;
 
-    partial void OnOp10RightRecipeChanged(int value)
+    private void NotifyGridHeightsIfNeeded()
     {
-        _appConfig.ScrewData.Op10RightScrewCount = ClampRecipe(value);
-        NotifyGridHeights();
-        RefreshLiveFromCoordinator();
-    }
-
-    partial void OnOp20RecipeChanged(int value)
-    {
-        _appConfig.ScrewData.Op20ScrewCount = ClampRecipe(value);
-        NotifyGridHeights();
-        RefreshLiveFromCoordinator();
-    }
-
-    private void NotifyGridHeights()
-    {
-        OnPropertyChanged(nameof(Op1LeftGridHeight));
-        OnPropertyChanged(nameof(Op1RightGridHeight));
-        OnPropertyChanged(nameof(Op2GridHeight));
+        var sd = _appConfig.ScrewData;
+        if (sd.Op10LeftScrewCount != _lastOp10LeftCount)
+        {
+            _lastOp10LeftCount = sd.Op10LeftScrewCount;
+            OnPropertyChanged(nameof(Op1LeftGridHeight));
+        }
+        if (sd.Op10RightScrewCount != _lastOp10RightCount)
+        {
+            _lastOp10RightCount = sd.Op10RightScrewCount;
+            OnPropertyChanged(nameof(Op1RightGridHeight));
+        }
+        if (sd.Op20ScrewCount != _lastOp20Count)
+        {
+            _lastOp20Count = sd.Op20ScrewCount;
+            OnPropertyChanged(nameof(Op2GridHeight));
+        }
     }
 
     public void OnViewAttached()
     {
         _coordinator.SummaryNeedsRefresh += OnSummaryNeedsRefresh;
+        AppGlobal.ScrewCountConfigApplied += OnScrewCountConfigApplied;
         _liveTimer.Start();
         _ = LoadSummaryAsync();
     }
@@ -151,35 +136,22 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     public void OnViewDetached()
     {
         _coordinator.SummaryNeedsRefresh -= OnSummaryNeedsRefresh;
+        AppGlobal.ScrewCountConfigApplied -= OnScrewCountConfigApplied;
         _liveTimer.Stop();
+    }
+
+    private void OnScrewCountConfigApplied()
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            NotifyGridHeightsIfNeeded();
+            _ = LoadSummaryAsync();
+        });
     }
 
     private void OnSummaryNeedsRefresh()
     {
         Dispatcher.UIThread.Post(() => _ = LoadSummaryAsync());
-    }
-
-    [RelayCommand]
-    private void SaveScrewRecipe()
-    {
-        var sd = _appConfig.ScrewData;
-        var path = AppGlobal.AutoPackageConfigJsonPath;
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            _logger.Warn("[配方] 未设置 AutoPackageConfigJsonPath，无法写入配置文件");
-            return;
-        }
-
-        try
-        {
-            ConfigLoader.SaveToFile(_appConfig, path);
-            _logger.Info(
-                $"[配方] 已写入配置文件: 工位1左={sd.Op10LeftScrewCount}, 右={sd.Op10RightScrewCount}, 工位2={sd.Op20ScrewCount}, 工位3完成自动打印={sd.Op30AutoPrintAfterComplete} → {path}");
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "[配方] 保存配置文件失败");
-        }
     }
 
     [RelayCommand]
@@ -200,12 +172,13 @@ public partial class ProductionMonitorViewModel : ViewModelBase
         }
     }
 
-    private static int ClampRecipe(int v) => Math.Clamp(v, ScrewRecipeMin, ScrewRecipeMax);
+    private static int ClampRecipe(int v) => Math.Clamp(v, 1, 50);
 
     private void RefreshLiveFromCoordinator()
     {
         try
         {
+            NotifyGridHeightsIfNeeded();
             var s = _coordinator.GetSnapshot();
             Op3InitialPullDisplay = FormatPull(s.Op3InitialPull);
             Op3FinalPullDisplay = FormatPull(s.Op3FinalPull);
@@ -299,9 +272,10 @@ public partial class ProductionMonitorViewModel : ViewModelBase
         {
             var list = await _assemblyDb.QueryLatestCompletedAsync(SummaryTake).ConfigureAwait(true);
             SummaryRows.Clear();
+            var sd = _appConfig.ScrewData;
             foreach (var r in list)
             {
-                SummaryRows.Add(AssemblySummaryRowVm.FromRecord(r));
+                SummaryRows.Add(AssemblySummaryRowVm.FromRecord(r, sd.Op10LeftScrewCount, sd.Op10RightScrewCount, sd.Op20ScrewCount));
             }
         }
         catch (Exception ex)
@@ -331,21 +305,59 @@ public sealed class AssemblySummaryRowVm
     public string AssemblyBarcode { get; init; } = "";
     public string AppearanceBarcode { get; init; } = "";
     public string PartNumber { get; init; } = "";
-    public string Op3PullSummary { get; init; } = "";
+    public string Op3InitialPull { get; init; } = "";
+    public string Op3FinalPull { get; init; } = "";
 
-    public static AssemblySummaryRowVm FromRecord(ProductAssemblyRecord r)
+    public Dictionary<string, string> Fields { get; init; } = new();
+
+    public static AssemblySummaryRowVm FromRecord(ProductAssemblyRecord r, int op1LeftCount, int op1RightCount, int op2Count)
     {
         var completed = r.CompletedAtUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "";
-        var pull = r.Op3InitialPull is null && r.Op3FinalPull is null
-            ? "—"
-            : $"OP3初{(r.Op3InitialPull ?? 0):F3}/末{(r.Op3FinalPull ?? 0):F3}";
+        var p1 = r.Op3InitialPull is null ? "0.000" : $"{r.Op3InitialPull.Value:F3}";
+        var p2 = r.Op3FinalPull is null ? "0.000" : $"{r.Op3FinalPull.Value:F3}";
+        var fields = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        FillScrewFields(fields, "OP1L", op1LeftCount, r.Op1LeftScrewsJson);
+        FillScrewFields(fields, "OP1R", op1RightCount, r.Op1RightScrewsJson);
+        FillScrewFields(fields, "OP2", op2Count, r.Op2ScrewsJson);
         return new AssemblySummaryRowVm
         {
             CompletedAtLocal = completed,
             AssemblyBarcode = r.AssemblyBarcode ?? "",
             AppearanceBarcode = r.AppearanceBarcode ?? "",
             PartNumber = r.PartNumber ?? "",
-            Op3PullSummary = pull,
+            Op3InitialPull = p1,
+            Op3FinalPull = p2,
+            Fields = fields,
         };
+    }
+
+    private static void FillScrewFields(Dictionary<string, string> dest, string prefix, int count, string? json)
+    {
+        count = Math.Clamp(count, 1, 50);
+        var list = DeserializeShots(json);
+
+        for (var i = 1; i <= count; i++)
+        {
+            var shot = list.FirstOrDefault(x => x.Index == i) ?? (i <= list.Count ? list[i - 1] : null);
+            dest[$"{prefix}{i}_T"] = shot?.Torque ?? "0";
+            dest[$"{prefix}{i}_A"] = shot?.Angle ?? "0";
+        }
+    }
+
+    private static List<ScrewShotData> DeserializeShots(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return [];
+        }
+
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<List<ScrewShotData>>(json) ?? [];
+        }
+        catch
+        {
+            return [];
+        }
     }
 }

@@ -254,6 +254,49 @@
 								</Grid>
 							</StackPanel>
 						</Border>
+						<TextBlock Text="螺丝颗数配置（保存并应用后生效）"
+						           FontSize="16"
+						           FontWeight="Bold"
+						           Foreground="#444"
+						           Margin="0,0,0,10" />
+						<Border Background="#F8F8F8"
+						        BorderBrush="#CCC"
+						        BorderThickness="1"
+						        CornerRadius="6"
+						        Padding="10">
+							<StackPanel Spacing="10">
+								<TextBlock Foreground="#666" Text="说明：上方实时表格行数、下方汇总表列数会联动切换；无数据自动补0。请输入数字，输入后点击“保存并应用”才会生效。" TextWrapping="Wrap"/>
+								<Grid ColumnSpacing="12" RowSpacing="10">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="*" />
+									</Grid.ColumnDefinitions>
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+									</Grid.RowDefinitions>
+
+									<TextBlock Text="工位1左颗数" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center"/>
+									<TextBox Text="{Binding Op10LeftScrewCountInput,Mode=TwoWay}" Grid.Row="0" Grid.Column="1" Width="120"/>
+									<TextBlock Text="工位1右颗数" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center"/>
+									<TextBox Text="{Binding Op10RightScrewCountInput,Mode=TwoWay}" Grid.Row="0" Grid.Column="3" Width="120"/>
+
+									<TextBlock Text="工位2颗数" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"/>
+									<TextBox Text="{Binding Op20ScrewCountInput,Mode=TwoWay}" Grid.Row="1" Grid.Column="1" Width="120"/>
+								</Grid>
+
+								<Button Content="保存并应用螺丝颗数"
+								        Command="{Binding SaveAndApplyScrewCountsCommand}"
+								        Background="#2E7D32"
+								        Foreground="White"
+								        Width="170"
+								        Height="34"
+								        HorizontalAlignment="Left"
+								        CornerRadius="6" />
+							</StackPanel>
+						</Border>
 						<TextBlock Text="安全配置"
 						           FontSize="16"
 						           FontWeight="Bold"

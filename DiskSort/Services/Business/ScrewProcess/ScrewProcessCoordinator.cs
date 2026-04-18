@@ -439,7 +439,7 @@ public sealed class ScrewProcessCoordinator
             ScrewShotData? shot = i <= data.Count ? data[i - 1] : null;
             rows.Add(
                 shot is null
-                    ? new ScrewRowSnapshot(i, "—", "—")
+                    ? new ScrewRowSnapshot(i, "0", "0")
                     : new ScrewRowSnapshot(shot.Index, shot.Torque, shot.Angle));
         }
 

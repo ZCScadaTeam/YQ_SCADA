@@ -23,6 +23,11 @@ public class AppGlobal
     
     
     public static SystemConfigModel  CurSystemConfig { get; set; }
+
+    /// <summary>螺丝颗数配置已保存并应用（用于通知界面刷新表格行/列）。</summary>
+    public static event Action? ScrewCountConfigApplied;
+
+    public static void RaiseScrewCountConfigApplied() => ScrewCountConfigApplied?.Invoke();
     
     public static string PCName { get; set; }= Environment.MachineName;
     

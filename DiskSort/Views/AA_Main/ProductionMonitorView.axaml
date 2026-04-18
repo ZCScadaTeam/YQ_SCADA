@@ -9,49 +9,9 @@
              x:DataType="aaMain:ProductionMonitorViewModel"
              x:CompileBindings="True">
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <Grid Margin="12" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
-            <!-- 打螺丝颗数配方（与配置 ScrewData 同步，保存后即时影响表格行数与追溯） -->
-            <Border Grid.Row="0" BorderBrush="#B0BEC5" BorderThickness="1" CornerRadius="6" Padding="12,10"
-                    Background="#ECEFF1">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="打螺丝颗数配方" FontWeight="SemiBold" FontSize="15" Foreground="#37474F" />
-                    <StackPanel Orientation="Horizontal" Spacing="16">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock VerticalAlignment="Center" Text="工位1左" />
-                            <NumericUpDown Width="100" Minimum="1" Maximum="50" Increment="1"
-                                           Value="{Binding Op10LeftRecipe, Mode=TwoWay}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock VerticalAlignment="Center" Text="工位1右" />
-                            <NumericUpDown Width="100" Minimum="1" Maximum="50" Increment="1"
-                                           Value="{Binding Op10RightRecipe, Mode=TwoWay}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock VerticalAlignment="Center" Text="工位2" />
-                            <NumericUpDown Width="100" Minimum="1" Maximum="50" Increment="1"
-                                           Value="{Binding Op20Recipe, Mode=TwoWay}" />
-                        </StackPanel>
-                        <Button Content="保存配方" Padding="16,6" Command="{Binding SaveScrewRecipeCommand}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="16">
-                        <CheckBox Content="工位3完成自动打印标签"
-                                  IsChecked="{Binding Op30AutoPrintAfterComplete, Mode=TwoWay}" />
-                        <Button Content="手动打印标签" Padding="16,6" Command="{Binding ManualPrintLabelCommand}" />
-                    </StackPanel>
-                    <!--<Border BorderBrush="#CFD8DC" BorderThickness="1" CornerRadius="4" Padding="8,6" Background="#FAFAFA">
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <TextBlock Text="{Binding Op10LeftGunConnText}" Foreground="{Binding Op10LeftGunConnBrush}" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding Op10RightGunConnText}" Foreground="{Binding Op10RightGunConnBrush}" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding Op20GunConnText}" Foreground="{Binding Op20GunConnBrush}" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Border>-->
-                    <TextBlock TextWrapping="Wrap" Foreground="#78909C" FontSize="12"
-                               Text="修改数字后立即生效（表格行数与追溯颗数）；点「保存配方」将当前值写入主配置文件 ScrewData 节，下次启动仍使用。自动打印开关与打螺丝配方一并保存。" />
-                </StackPanel>
-            </Border>
-
+        <Grid Margin="12" RowDefinitions="Auto,Auto" RowSpacing="12">
             <!-- 三工位实时区（各框顶部：条码 OK 绿 / NG 红） -->
-            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="10">
+            <Grid Grid.Row="0" ColumnDefinitions="*,*,*" ColumnSpacing="10">
                 <!-- 工位1 -->
                 <Border Grid.Column="0" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
                         Background="White">
@@ -149,19 +109,17 @@
             </Grid>
 
             <!-- 汇总 -->
-            <Border Grid.Row="2" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10" Background="White"
+            <Border Grid.Row="1" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10" Background="White"
                     MinHeight="220">
                 <StackPanel Spacing="8">
                     <TextBlock Text="总成完成汇总（最新 20 条，时间倒序）" FontWeight="SemiBold" FontSize="15" />
-                    <DataGrid ItemsSource="{Binding SummaryRows}" AutoGenerateColumns="False"
+                    <DataGrid x:Name="SummaryGrid" ItemsSource="{Binding SummaryRows}" AutoGenerateColumns="False"
                               IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                               MaxHeight="360">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="完成时间" Binding="{Binding CompletedAtLocal}" Width="140" />
-                            <DataGridTextColumn Header="外观码" Binding="{Binding AppearanceBarcode}" Width="160" />
-                            <DataGridTextColumn Header="总成码" Binding="{Binding AssemblyBarcode}" Width="160" />
                             <DataGridTextColumn Header="料号" Binding="{Binding PartNumber}" Width="100" />
-                            <DataGridTextColumn Header="OP3拉力" Binding="{Binding Op3PullSummary}" Width="*" />
+                            <DataGridTextColumn Header="外观码" Binding="{Binding AppearanceBarcode}" Width="160" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>
