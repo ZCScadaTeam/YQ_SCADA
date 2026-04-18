@@ -98,8 +98,18 @@ public partial class ProductionMonitorViewModel : ViewModelBase
 
     public double Op2GridHeight => CalcDataGridHeight(_appConfig.ScrewData.Op20ScrewCount);
 
-    private static double CalcDataGridHeight(int rowCount) =>
-        Math.Max(100, Math.Min(560, 40 + ClampRecipe(rowCount) * 30));
+    // Avalonia DataGrid 的实际布局会包含：表头、网格线、边框等像素，按“估算高度”容易裁掉最后一行。
+    // 这里固定用与 XAML 一致的 RowHeight/HeaderHeight，并额外给一点 buffer，确保最后一行无需滚动即可完整显示。
+    private const double GridRowHeight = 30;
+    private const double GridHeaderHeight = 34;
+    private const double GridExtraBuffer = 12;
+
+    private static double CalcDataGridHeight(int rowCount)
+    {
+        var n = ClampRecipe(rowCount);
+        var h = GridHeaderHeight + n * GridRowHeight + GridExtraBuffer;
+        return Math.Max(110, Math.Min(720, h));
+    }
 
     private int _lastOp10LeftCount = -1;
     private int _lastOp10RightCount = -1;

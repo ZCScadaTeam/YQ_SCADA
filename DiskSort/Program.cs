@@ -134,6 +134,7 @@ AddView<SortMainView, SortMainViewModel>();
 AddView<ProductionMonitorView, ProductionMonitorViewModel>();
 AddView<PrintConfigView, PrintConfigViewModel>();
 AddView<SystemConfigPage, SystemConfigViewModel>();
+AddView<DiskSortMachine.APP.Views.Query.AssemblyTraceQueryPage, DiskSortMachine.APP.Views.Query.AssemblyTraceQueryViewModel>();
 
 AddView<DiskWorkRecordQueryPage, DiskWorkRecordViewModel>();
 

@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:query="clr-namespace:DiskSortMachine.APP.Views.Query"
+             xmlns:ursa="clr-namespace:Ursa.Controls;assembly=Ursa"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="820"
+             x:Class="DiskSortMachine.APP.Views.Query.AssemblyTraceQueryPage"
+             x:DataType="query:AssemblyTraceQueryViewModel"
+             x:CompileBindings="True">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <Grid Margin="12" RowDefinitions="Auto,Auto,*" RowSpacing="10">
+            <Border Grid.Row="0" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="12"
+                    Background="White">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="追溯查询" FontSize="16" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="Auto,220,Auto,220,Auto,220,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="时间范围" FontWeight="SemiBold"/>
+                        <ursa:DateTimePicker Grid.Row="0" Grid.Column="1"
+                                             SelectedDate="{Binding RangeStartDate}"
+                                             DisplayFormat="yyyy-MM-dd"
+                                             Width="210"
+                                             Watermark="开始日期"
+                                             HorizontalAlignment="Left" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Text="~" />
+                        <ursa:DateTimePicker Grid.Row="0" Grid.Column="3"
+                                             SelectedDate="{Binding RangeEndDate}"
+                                             DisplayFormat="yyyy-MM-dd"
+                                             Width="210"
+                                             Watermark="结束日期"
+                                             HorizontalAlignment="Left" />
+
+                        <CheckBox Grid.Row="0" Grid.Column="4" Content="指定日期" IsChecked="{Binding UseSingleDate, Mode=TwoWay}" VerticalAlignment="Center"/>
+                        <ursa:DateTimePicker Grid.Row="0" Grid.Column="5"
+                                             SelectedDate="{Binding SingleDate}"
+                                             DisplayFormat="yyyy-MM-dd"
+                                             Width="210"
+                                             Watermark="选择特定日期"
+                                             HorizontalAlignment="Left"
+                                             IsEnabled="{Binding UseSingleDate}" />
+
+                        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="7" Orientation="Horizontal" Spacing="10">
+                            <TextBlock VerticalAlignment="Center" Text="外观码/总成码(模糊)" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding Keyword}" Width="280" Watermark="输入外观码或总成码任意片段"/>
+                            <TextBlock VerticalAlignment="Center" Text="最多条数" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding TakeInput}" Width="80" Watermark="200"/>
+                            <Button Content="查询" Padding="16,6" Command="{Binding QueryCommand}" />
+                            <Button Content="清空" Padding="16,6" Command="{Binding ClearCommand}" />
+                            <TextBlock VerticalAlignment="Center" Foreground="#607D8B" Text="{Binding ResultTip}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
+                    Background="White">
+                <TextBlock Foreground="#78909C" FontSize="12"
+                           TextWrapping="Wrap"
+                           Text="说明：支持时间范围查询或指定单天查询；外观码/总成码支持模糊匹配；表格列布局与主界面汇总一致，螺丝颗数跟随后台配置，缺失数据自动补0。" />
+            </Border>
+
+            <Border Grid.Row="2" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
+                    Background="White">
+                <DataGrid x:Name="QueryGrid"
+                          ItemsSource="{Binding Rows}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          RowHeight="30"
+                          ColumnHeaderHeight="34" />
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
+

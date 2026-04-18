@@ -51,6 +51,7 @@
         <entry key="DiskSort/Views/Printer/PrintConfigView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Printer/ProductConfigView.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Query/AlarmRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
+        <entry key="DiskSort/Views/Query/AssemblyTraceQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Query/DiskSortReportPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Query/DiskWorkRecordQueryPage.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />
         <entry key="DiskSort/Views/Query/PnAddDialog.axaml" value="DiskSort/DiskSortMachine.APP.csproj" />

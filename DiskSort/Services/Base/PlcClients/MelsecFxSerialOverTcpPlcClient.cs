@@ -8,12 +8,14 @@ namespace DiskSortMachine.APP.Services.Base.PlcClients;
 /// </summary>
 public class MelsecFxSerialOverTcpPlcClient : IPlcClient
 {
-    private readonly MelsecFxSerialOverTcp _client;
+    public readonly MelsecFxSerialOverTcp _client;
 
     public MelsecFxSerialOverTcpPlcClient(string ipAddress, int port)
     {
         _client = new MelsecFxSerialOverTcp(ipAddress, port);
+        _client.ByteTransform.IsStringReverseByteWord = false;
         _client.SetPersistentConnection();
+        _client.ByteTransform.IsStringReverseByteWord = false;
     }
 
     public string IpAddress
@@ -38,7 +40,9 @@ public class MelsecFxSerialOverTcpPlcClient : IPlcClient
 
     public OperateResult ConnectServer()
     {
+        _client.ByteTransform.IsStringReverseByteWord = false;
         var result = _client.ConnectServer();
+        _client.ByteTransform.IsStringReverseByteWord = false;
         IsConnected = result.IsSuccess;
         return result;
     }

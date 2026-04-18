@@ -89,4 +89,45 @@ public class ProductAssemblyRecordService
             .Take(take)
             .ToListAsync(ct);
     }
+
+    /// <summary>
+    /// 按条件查询已完成记录（支持时间范围/关键字模糊），用于后台追溯查询。
+    /// </summary>
+    public async Task<List<ProductAssemblyRecord>> QueryCompletedAsync(
+        DateTime? completedAtUtcFrom,
+        DateTime? completedAtUtcToExclusive,
+        string? appearanceOrAssemblyKeyword,
+        int take,
+        CancellationToken ct = default)
+    {
+        var q = _db.Queryable<ProductAssemblyRecord>()
+            .Where(r => r.CompletedAtUtc != null)
+            .Where(r => r.AssemblyBarcode != null && r.AssemblyBarcode != "");
+
+        if (completedAtUtcFrom is not null)
+        {
+            var from = completedAtUtcFrom.Value;
+            q = q.Where(r => r.CompletedAtUtc >= from);
+        }
+
+        if (completedAtUtcToExclusive is not null)
+        {
+            var to = completedAtUtcToExclusive.Value;
+            q = q.Where(r => r.CompletedAtUtc < to);
+        }
+
+        if (!string.IsNullOrWhiteSpace(appearanceOrAssemblyKeyword))
+        {
+            var k = appearanceOrAssemblyKeyword.Trim();
+            // SqlSugar Contains 会翻译为 LIKE '%k%'
+            q = q.Where(r =>
+                (r.AppearanceBarcode != null && r.AppearanceBarcode.Contains(k)) ||
+                (r.AssemblyBarcode != null && r.AssemblyBarcode.Contains(k)));
+        }
+
+        take = Math.Clamp(take, 1, 5000);
+        return await q.OrderBy(r => r.CompletedAtUtc, OrderByType.Desc)
+            .Take(take)
+            .ToListAsync(ct);
+    }
 }

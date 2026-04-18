@@ -74,6 +74,13 @@
                         </StackPanel>
                     </Button>
 
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowAssemblyTraceQueryPageCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="TableSearch" Width="20" Height="20" />
+                            <TextBlock Text="追溯查询"/>
+                        </StackPanel>
+                    </Button>
+
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowSystemConfigPageCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="Cog" Width="20" Height="20" />

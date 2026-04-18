@@ -118,6 +118,9 @@ public partial class SortMainViewModel : LocalizableViewModel
 
     [ObservableProperty]
     private PrintConfigViewModel _curPrintConfigViewModel;
+
+    [ObservableProperty]
+    private AssemblyTraceQueryViewModel _curAssemblyTraceQueryViewModel;
 	
     public object CurMainContent
     {
@@ -139,6 +142,7 @@ public partial class SortMainViewModel : LocalizableViewModel
                 DataCollection.RealtimeAlarmViewModel=>CurRealtimeAlarmViewModel,
                 ProductionMonitorViewModel => CurProductionMonitorViewModel,
                 PrintConfigViewModel => CurPrintConfigViewModel,
+                AssemblyTraceQueryViewModel => CurAssemblyTraceQueryViewModel,
             };
         }
     }
@@ -165,6 +169,7 @@ public partial class SortMainViewModel : LocalizableViewModel
         DataCollection.RealtimeAlarmViewModel realtimeAlarmViewModel,
         ProductionMonitorViewModel productionMonitorViewModel,
         PrintConfigViewModel printConfigViewModel,
+        AssemblyTraceQueryViewModel assemblyTraceQueryViewModel,
         AutoPlcService autoPlcService,
         WePlcService wePlcService,
         MesEnvironmentManager mesEnvManager,
@@ -182,6 +187,7 @@ public partial class SortMainViewModel : LocalizableViewModel
         CurRealtimeAlarmViewModel = realtimeAlarmViewModel;
         CurProductionMonitorViewModel = productionMonitorViewModel;
         CurPrintConfigViewModel = printConfigViewModel;
+        CurAssemblyTraceQueryViewModel = assemblyTraceQueryViewModel;
         _logger = logger;
         _autoPlcService = autoPlcService;
         _wePlcService = wePlcService;
@@ -294,6 +300,12 @@ public partial class SortMainViewModel : LocalizableViewModel
     public void ShowPrintRecipePage()
     {
         CurMainViewModel = CurPrintConfigViewModel;
+    }
+
+    [RelayCommand]
+    public void ShowAssemblyTraceQueryPage()
+    {
+        CurMainViewModel = CurAssemblyTraceQueryViewModel;
     }
     
     

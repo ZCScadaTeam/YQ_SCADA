@@ -17,7 +17,7 @@ public sealed class MelsecStationPlcServiceBase : IDisposable
 
     // 公共地址
     public const string StateAddress = "D6000";
-    public const string BarcodeAddress = "D1700";
+    public const string BarcodeAddress = "D450";
     public const string PartNameAddress = "D1395";
     public const string PartJudgeAddress = "D6004";
 
@@ -103,7 +103,13 @@ public sealed class MelsecStationPlcServiceBase : IDisposable
 
     public async Task<string> ReadStringSafeAsync(string address, ushort length, CancellationToken ct)
     {
+        var b = _plc._client.ByteTransform.IsStringReverseByteWord;
+        _plc._client.ByteTransform.IsStringReverseByteWord = true;
+         b = _plc._client.ByteTransform.IsStringReverseByteWord;
         var result = await _plc.ReadStringAsync(address, length);
+        _plc._client.ByteTransform.IsStringReverseByteWord = false;
+        b = _plc._client.ByteTransform.IsStringReverseByteWord;
+         result = await _plc.ReadStringAsync(address, length);
         if (!result.IsSuccess)
         {
             throw new InvalidOperationException($"读取字符串失败: {address}, {result.Message}");

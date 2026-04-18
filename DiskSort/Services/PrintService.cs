@@ -100,6 +100,8 @@ public class PrintService : IDisposable
 
     _logger.Info($"[{recipe.Name}] 触发打标签");
     _generator.Formula = recipe;
+    // 每次打印前清空变量，避免沿用上一次缓存导致“首打失败、二次成功”的偶发状态
+    _generator.Variables.Clear();
     // 使用工位3最近一次读取到的拉力值作为打印变量
     _generator.Variables["初拉力"] = AppGlobal.LastOp3InitialPull?.ToString("F2") ?? "0.00";
     _generator.Variables["末拉力"] = AppGlobal.LastOp3FinalPull?.ToString("F2") ?? "0.00";
@@ -125,21 +127,24 @@ public class PrintService : IDisposable
         _generator.Templates.Add(parameter.Key, template);
     }
 
-    // 先解析所有字符模板，并把结果回填到 Variables，支持模板之间相互引用（如 SN 引用 S3/S4）
-    var resolvedTemplateValues = ResolveTemplateValues(recipe);
-    if (resolvedTemplateValues.IsError())
-    {
-        _logger.Error("打标NG! 字符模板解析失败: {}", resolvedTemplateValues.Message);
-        return false;
-    }
-
     _generator.KeyValueStorage!.StartTransaction();
     try
     {
+        // 关键：先拿到序列号并注入 Variables["序列号"]，再解析字符模板
+        // 否则模板里含 !序列号 时，首次打印会因变量缺失而解析失败
         var serialResult = _generator.GetSerial() ;
         if (serialResult.IsError())
         {
             _logger.Error("打码失败！原因={}", serialResult.Message);
+            return false;
+        }
+
+        // 先解析所有字符模板，并把结果回填到 Variables，支持模板之间相互引用（如 SN 引用 S3/S4）
+        var resolvedTemplateValues = ResolveTemplateValues(recipe);
+        if (resolvedTemplateValues.IsError())
+        {
+            _logger.Error("打标NG! 字符模板解析失败: {}", resolvedTemplateValues.Message);
+            _generator.KeyValueStorage.RollbackTransaction();
             return false;
         }
 

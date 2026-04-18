@@ -9,7 +9,7 @@
              x:DataType="aaMain:ProductionMonitorViewModel"
              x:CompileBindings="True">
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <Grid Margin="12" RowDefinitions="Auto,Auto" RowSpacing="12">
+        <Grid Margin="12" RowDefinitions="Auto,*" RowSpacing="12">
             <!-- 三工位实时区（各框顶部：条码 OK 绿 / NG 红） -->
             <Grid Grid.Row="0" ColumnDefinitions="*,*,*" ColumnSpacing="10">
                 <!-- 工位1 -->
@@ -27,6 +27,7 @@
                                 <TextBlock Text="左工位" FontWeight="SemiBold" />
                                 <DataGrid ItemsSource="{Binding Op1LeftRows}" AutoGenerateColumns="False"
                                           IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                          RowHeight="30" ColumnHeaderHeight="34"
                                           Height="{Binding Op1LeftGridHeight}">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="50" />
@@ -39,6 +40,7 @@
                                 <TextBlock Text="右工位" FontWeight="SemiBold" />
                                 <DataGrid ItemsSource="{Binding Op1RightRows}" AutoGenerateColumns="False"
                                           IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                          RowHeight="30" ColumnHeaderHeight="34"
                                           Height="{Binding Op1RightGridHeight}">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="50" />
@@ -64,6 +66,7 @@
                         <TextBlock Text="打螺丝数据" FontWeight="SemiBold" />
                         <DataGrid ItemsSource="{Binding Op2Rows}" AutoGenerateColumns="False"
                                   IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                  RowHeight="30" ColumnHeaderHeight="34"
                                   Height="{Binding Op2GridHeight}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="50" />
@@ -115,7 +118,7 @@
                     <TextBlock Text="总成完成汇总（最新 20 条，时间倒序）" FontWeight="SemiBold" FontSize="15" />
                     <DataGrid x:Name="SummaryGrid" ItemsSource="{Binding SummaryRows}" AutoGenerateColumns="False"
                               IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                              MaxHeight="360">
+                             >
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="完成时间" Binding="{Binding CompletedAtLocal}" Width="140" />
                             <DataGridTextColumn Header="料号" Binding="{Binding PartNumber}" Width="100" />
