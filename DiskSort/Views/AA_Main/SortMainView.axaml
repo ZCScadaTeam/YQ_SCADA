@@ -67,7 +67,7 @@
                         </StackPanel>
                     </Button>
                     
-                    <!-- 实时报警监控 -->
+                    <!--~1~ 实时报警监控 @1@
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowRealtimeAlarmPageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="BellAlert" Width="20" Height="20" />
@@ -75,13 +75,13 @@
                         </StackPanel>
                     </Button>
                     
-                    <!-- 历史报警查询 -->
+                    ~1~ 历史报警查询 @1@
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowAlarmPageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <iconPacks:PackIconMaterial Kind="History" Width="20" Height="20" />
                             <TextBlock Text="历史报警"/>
                         </StackPanel>
-                    </Button>
+                    </Button>-->
                     
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowLogPageCommand }">
                         <StackPanel Orientation="Horizontal" Spacing="8">

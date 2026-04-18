@@ -109,12 +109,11 @@ public class Op20PlcService : OpStationServiceBase, IDisposable
         _screwCount = 0;
     }
 
-    /// <summary>
-    /// 预留：请求上载数据处理
-    /// </summary>
+    /// <summary>请求上载（D6000=3）：视为本工位流程完成，写入追溯表「工位2完成」</summary>
     protected virtual Task OnUploadRequestedAsync(CancellationToken ct)
     {
         Logger.Info($"{StationName} 收到请求上载数据信号（D6000=3）");
+        _processCoordinator.MarkOp2StationCompleted();
         return Task.CompletedTask;
     }
 

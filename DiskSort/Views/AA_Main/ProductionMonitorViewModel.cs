@@ -27,6 +27,9 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     [ObservableProperty] private string _op3InitialPullDisplay = "—";
     [ObservableProperty] private string _op3FinalPullDisplay = "—";
     [ObservableProperty] private string _assemblyBarcodeDisplay = "—";
+    [ObservableProperty] private string _op1StationCompletedDisplay = "未完成";
+    [ObservableProperty] private string _op2StationCompletedDisplay = "未完成";
+    [ObservableProperty] private string _op3StationCompletedDisplay = "未完成";
 
     public ProductionMonitorViewModel(
         ScrewProcessCoordinator coordinator,
@@ -70,6 +73,9 @@ public partial class ProductionMonitorViewModel : ViewModelBase
             Op3InitialPullDisplay = FormatPull(s.Op3InitialPull);
             Op3FinalPullDisplay = FormatPull(s.Op3FinalPull);
             AssemblyBarcodeDisplay = string.IsNullOrEmpty(s.AssemblyBarcode) ? "—" : s.AssemblyBarcode;
+            Op1StationCompletedDisplay = s.Op1StationCompleted ? "已完成" : "未完成";
+            Op2StationCompletedDisplay = s.Op2StationCompleted ? "已完成" : "未完成";
+            Op3StationCompletedDisplay = s.Op3StationCompleted ? "已完成" : "未完成";
 
             ReplaceRows(Op1LeftRows, s.Op1Left);
             ReplaceRows(Op1RightRows, s.Op1Right);

@@ -12,15 +12,31 @@
             <!-- 当前产品：单一外观码 + 料号（各工位 PLC 均读同一码并据此查库） -->
             <Border Grid.Row="0" BorderBrush="#1976D2" BorderThickness="0,0,0,2" Padding="12,10" Background="#E3F2FD"
                     CornerRadius="4">
-                <StackPanel Orientation="Horizontal" Spacing="28">
-                    <TextBlock FontSize="15" FontWeight="SemiBold">
-                        <Run Text="外观码：" />
-                        <Run Text="{Binding AppearanceBarcodeDisplay}" />
-                    </TextBlock>
-                    <TextBlock FontSize="15">
-                        <Run Text="料号：" />
-                        <Run Text="{Binding PartNumberDisplay}" />
-                    </TextBlock>
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="28">
+                        <TextBlock FontSize="15" FontWeight="SemiBold">
+                            <Run Text="外观码：" />
+                            <Run Text="{Binding AppearanceBarcodeDisplay}" />
+                        </TextBlock>
+                        <TextBlock FontSize="15">
+                            <Run Text="料号：" />
+                            <Run Text="{Binding PartNumberDisplay}" />
+                        </TextBlock>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="20">
+                        <TextBlock FontSize="13" Foreground="#37474F">
+                            <Run Text="工位1完成：" />
+                            <Run Text="{Binding Op1StationCompletedDisplay}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock FontSize="13" Foreground="#37474F">
+                            <Run Text="工位2完成：" />
+                            <Run Text="{Binding Op2StationCompletedDisplay}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock FontSize="13" Foreground="#37474F">
+                            <Run Text="工位3完成：" />
+                            <Run Text="{Binding Op3StationCompletedDisplay}" FontWeight="SemiBold" />
+                        </TextBlock>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
