@@ -49,7 +49,7 @@ namespace CurveCollect.APP.BartenderPrint
         /// <param name="path"></param>
         /// <param name="printerName"></param>
         public PrinterApp( 
-           AppLogger  logger
+            [Inject(Name = "@PrinterApp")]  AppLogger  logger
             )
         {
             this.logger = logger;

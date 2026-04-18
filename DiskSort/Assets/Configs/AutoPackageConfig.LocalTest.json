@@ -74,6 +74,16 @@
     "Op20CsvPath": "D:/ScrewData/OP20",
     "Op10LeftScrewCount": 2,
     "Op10RightScrewCount": 2,
-    "Op20ScrewCount": 10
+    "Op20ScrewCount": 10,
+    "Op30AutoPrintAfterComplete": false,
+    "Op10LeftGunIp": "127.0.0.1",
+    "Op10LeftGunPort": 19001,
+    "Op10RightGunIp": "127.0.0.1",
+    "Op10RightGunPort": 19002,
+    "Op20GunIp": "127.0.0.1",
+    "Op20GunPort": 19003,
+    "GunTcpConnectTimeoutMs": 2000,
+    "GunTcpSendTimeoutMs": 2000,
+    "GunTcpReconnectDelayMs": 500
   }
 }

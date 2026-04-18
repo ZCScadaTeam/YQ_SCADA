@@ -28,6 +28,7 @@ public sealed class ScrewProcessCoordinator
     private float? _lastOp3InitialPull;
     private float? _lastOp3FinalPull;
     private string? _lastAssemblyBarcode;
+    private long? _lastCompletedRecordId;
     private bool _op1StationCompleted;
     private bool _op2StationCompleted;
     private bool _op3StationCompleted;
@@ -272,6 +273,7 @@ public sealed class ScrewProcessCoordinator
                 $"[追溯] 总成完成 Id={rec.Id} 外观码={rec.AppearanceBarcode} 总成码={rec.AssemblyBarcode} " +
                 $"OP3拉力 初={initialPull:F3} 末={finalPull:F3}");
 
+            _lastCompletedRecordId = rec.Id;
             _activeRecordId = null;
         }
 
@@ -282,6 +284,42 @@ public sealed class ScrewProcessCoordinator
         catch (Exception ex)
         {
             _logger.Error(ex, "[追溯] SummaryNeedsRefresh 事件异常");
+        }
+    }
+
+    /// <summary>
+    /// 工位3打印成功后，将“打印条码”绑定为总成码写回追溯（用于追溯与界面显示一致）。
+    /// </summary>
+    public void BindAssemblyBarcodeAfterPrint(string? printedBarcode)
+    {
+        var code = string.IsNullOrWhiteSpace(printedBarcode) ? null : printedBarcode.Trim();
+        if (string.IsNullOrEmpty(code))
+        {
+            _logger.Warn("[追溯] 打印条码为空，跳过绑定总成码");
+            return;
+        }
+
+        lock (_gate)
+        {
+            if (_lastCompletedRecordId is null)
+            {
+                _logger.Warn("[追溯] 绑定总成码失败：无最近完成记录Id");
+                _lastAssemblyBarcode = code;
+                return;
+            }
+
+            var rec = GetByIdSync(_lastCompletedRecordId.Value);
+            if (rec is null)
+            {
+                _logger.Warn($"[追溯] 绑定总成码失败：记录不存在 Id={_lastCompletedRecordId}");
+                _lastAssemblyBarcode = code;
+                return;
+            }
+
+            rec.AssemblyBarcode = code;
+            UpdateSync(rec);
+            _lastAssemblyBarcode = code;
+            _logger.Info($"[追溯] 已绑定打印条码为总成码 Id={rec.Id} 总成码={code}");
         }
     }
 

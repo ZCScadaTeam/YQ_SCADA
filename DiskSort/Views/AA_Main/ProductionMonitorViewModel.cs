@@ -3,9 +3,11 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CurveCollect.APP.Serives;
 using CurveCollect.APP.Views.Curves.CustomCtrl;
 using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Models;
+using DiskSortMachine.APP.Services.Communication;
 using DiskSortMachine.APP.Services.Business.ScrewProcess;
 using DiskSortMachine.APP.Views;
 using INET.Tools;
@@ -25,6 +27,8 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     private readonly AppLogger _logger;
     private readonly DispatcherTimer _liveTimer;
     private readonly ModelSelectorViewModel _modelSelector;
+    private readonly PrintService _printService;
+    private readonly ScrewGunTcpService _screwGunTcpService;
 
     public ObservableCollection<ScrewRowVm> Op1LeftRows { get; } = new();
     public ObservableCollection<ScrewRowVm> Op1RightRows { get; } = new();
@@ -44,6 +48,13 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     [ObservableProperty] private string _op3BarcodeStatusText = "条码 —";
     [ObservableProperty] private IBrush _op3BarcodeStatusBrush = Brushes.Gray;
 
+    [ObservableProperty] private string _op10LeftGunConnText = "工位1左枪：未连接";
+    [ObservableProperty] private IBrush _op10LeftGunConnBrush = Brushes.Red;
+    [ObservableProperty] private string _op10RightGunConnText = "工位1右枪：未连接";
+    [ObservableProperty] private IBrush _op10RightGunConnBrush = Brushes.Red;
+    [ObservableProperty] private string _op20GunConnText = "工位2枪：未连接";
+    [ObservableProperty] private IBrush _op20GunConnBrush = Brushes.Red;
+
     /// <summary>工位1左：表格行数 / 配方颗数（与配置 ScrewData.Op10LeftScrewCount 同步）</summary>
     [ObservableProperty] private int _op10LeftRecipe;
 
@@ -53,6 +64,9 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     /// <summary>工位2：表格行数 / 配方颗数</summary>
     [ObservableProperty] private int _op20Recipe;
 
+    /// <summary>工位3 流程完成后是否自动打印（ScrewData.Op30AutoPrintAfterComplete）。</summary>
+    [ObservableProperty] private bool _op30AutoPrintAfterComplete;
+
     /// <summary>工位3 上方：型号（配方）切换，与全局 Formula / 打印配方一致。</summary>
     public ModelSelectorViewModel ModelSelector => _modelSelector;
 
@@ -61,6 +75,8 @@ public partial class ProductionMonitorViewModel : ViewModelBase
         ProductAssemblyRecordService assemblyDb,
         AutoPackageAppConfig appConfig,
         ModelSelectorViewModel modelSelector,
+        PrintService printService,
+        ScrewGunTcpService screwGunTcpService,
         [Inject(Name = nameof(ProductionMonitorViewModel))] AppLogger logger)
         : base()
     {
@@ -68,14 +84,23 @@ public partial class ProductionMonitorViewModel : ViewModelBase
         _assemblyDb = assemblyDb;
         _appConfig = appConfig;
         _modelSelector = modelSelector;
+        _printService = printService;
+        _screwGunTcpService = screwGunTcpService;
         _logger = logger;
 
         Op10LeftRecipe = ClampRecipe(appConfig.ScrewData.Op10LeftScrewCount);
         Op10RightRecipe = ClampRecipe(appConfig.ScrewData.Op10RightScrewCount);
         Op20Recipe = ClampRecipe(appConfig.ScrewData.Op20ScrewCount);
+        Op30AutoPrintAfterComplete = appConfig.ScrewData.Op30AutoPrintAfterComplete;
+        _printService.SetModelSelector(modelSelector);
 
         _liveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         _liveTimer.Tick += (_, _) => RefreshLiveFromCoordinator();
+    }
+
+    partial void OnOp30AutoPrintAfterCompleteChanged(bool value)
+    {
+        _appConfig.ScrewData.Op30AutoPrintAfterComplete = value;
     }
 
     /// <summary>DataGrid 可视高度（随配方行数变化）</summary>
@@ -149,11 +174,29 @@ public partial class ProductionMonitorViewModel : ViewModelBase
         {
             ConfigLoader.SaveToFile(_appConfig, path);
             _logger.Info(
-                $"[配方] 打螺丝颗数已写入配置文件: 工位1左={sd.Op10LeftScrewCount}, 右={sd.Op10RightScrewCount}, 工位2={sd.Op20ScrewCount} → {path}");
+                $"[配方] 已写入配置文件: 工位1左={sd.Op10LeftScrewCount}, 右={sd.Op10RightScrewCount}, 工位2={sd.Op20ScrewCount}, 工位3完成自动打印={sd.Op30AutoPrintAfterComplete} → {path}");
         }
         catch (Exception ex)
         {
             _logger.Error(ex, "[配方] 保存配置文件失败");
+        }
+    }
+
+    [RelayCommand]
+    private void ManualPrintLabel()
+    {
+        _printService.SetModelSelector(_modelSelector);
+        try
+        {
+            _logger.Info("[打印] 手动触发 PrintService.Print()");
+            if (!_printService.Print())
+            {
+                _logger.Warn("[打印] 手动打印返回 false，请检查当前型号与打印机");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "[打印] 手动打印异常");
         }
     }
 
@@ -177,6 +220,7 @@ public partial class ProductionMonitorViewModel : ViewModelBase
             Op3BarcodeStatusText = t3;
             Op3BarcodeStatusBrush = b3;
 
+            RefreshScrewGunConnectionPanel();
             ReplaceRows(Op1LeftRows, s.Op1Left);
             ReplaceRows(Op1RightRows, s.Op1Right);
             ReplaceRows(Op2Rows, s.Op2);
@@ -185,6 +229,17 @@ public partial class ProductionMonitorViewModel : ViewModelBase
         {
             _logger.Error(ex, "刷新生产监控界面失败");
         }
+    }
+
+    private void RefreshScrewGunConnectionPanel()
+    {
+        var snap = _screwGunTcpService.GetSnapshot();
+        Op10LeftGunConnText = $"工位1左枪：{(snap.Op10LeftConnected ? "已连接" : "未连接")}";
+        Op10LeftGunConnBrush = snap.Op10LeftConnected ? Brushes.ForestGreen : Brushes.Red;
+        Op10RightGunConnText = $"工位1右枪：{(snap.Op10RightConnected ? "已连接" : "未连接")}";
+        Op10RightGunConnBrush = snap.Op10RightConnected ? Brushes.ForestGreen : Brushes.Red;
+        Op20GunConnText = $"工位2枪：{(snap.Op20Connected ? "已连接" : "未连接")}";
+        Op20GunConnBrush = snap.Op20Connected ? Brushes.ForestGreen : Brushes.Red;
     }
 
     private static void ReplaceRows(ObservableCollection<ScrewRowVm> target, IReadOnlyList<ScrewRowSnapshot> rows)

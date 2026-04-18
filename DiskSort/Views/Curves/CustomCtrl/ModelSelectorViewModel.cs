@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.Json;
 
 using Avalonia.Controls.Notifications;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -20,6 +21,11 @@ public partial class ModelSelectorViewModel:ViewModelBase
     [ObservableProperty] private ObservableCollection<string> _formulaNames = [];
     [ObservableProperty] private string? _selectedFormulaName;
     private static readonly string FormulasPath = Environment.CurrentDirectory + "/Assets/Formulas";
+    private static readonly string LastSelectedPath = Path.Combine(
+        Environment.CurrentDirectory,
+        "Assets",
+        "Configs",
+        "ModelSelectorState.json");
 
     public short ProdId { get; set; } = -1;
     
@@ -102,6 +108,8 @@ public partial class ModelSelectorViewModel:ViewModelBase
             {
                 ModelChanged?.Invoke(Selectedformula); // ✅ 外部响应
             }
+
+            SaveLastSelectedFormulaName(formulaName);
         }
         catch (Exception e)
         {
@@ -126,7 +134,7 @@ public partial class ModelSelectorViewModel:ViewModelBase
             ? new ObservableCollection<string>(Directory.GetFiles(FormulasPath).Select(Path.GetFileNameWithoutExtension)!)
             : [])!;*/
         FormulaNames = formulaService.FormulaNames;
-        // 删除默认选择逻辑，让外部控制初始选择
+        RestoreLastSelectedFormulaName();
     }
     
     public ModelSelectorViewModel(
@@ -136,8 +144,62 @@ public partial class ModelSelectorViewModel:ViewModelBase
         FormulaNames = (Directory.Exists(FormulasPath)
             ? new ObservableCollection<string>(Directory.GetFiles(FormulasPath).Select(Path.GetFileNameWithoutExtension)!)
             : [])!;
-        // 删除默认选择逻辑，让外部控制初始选择
+        RestoreLastSelectedFormulaName();
         _logger?.Warn("ModelSelectorViewModel 使用无参构造函数，FormulaService 未初始化");
     }
-    
+
+    private void RestoreLastSelectedFormulaName()
+    {
+        try
+        {
+            if (!File.Exists(LastSelectedPath))
+            {
+                return;
+            }
+
+            var json = File.ReadAllText(LastSelectedPath);
+            var state = JsonSerializer.Deserialize<ModelSelectorState>(json);
+            if (state is null || string.IsNullOrWhiteSpace(state.LastSelectedFormulaName))
+            {
+                return;
+            }
+
+            var last = state.LastSelectedFormulaName.Trim();
+            if (FormulaNames.Contains(last))
+            {
+                SelectedFormulaName = last;
+                _logger.Info($"已恢复上次型号配方: {last}");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Warn($"恢复上次型号配方失败: {ex.Message}");
+        }
+    }
+
+    private void SaveLastSelectedFormulaName(string formulaName)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(LastSelectedPath);
+            if (!string.IsNullOrWhiteSpace(dir) && !Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            var json = JsonSerializer.Serialize(
+                new ModelSelectorState { LastSelectedFormulaName = formulaName },
+                new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(LastSelectedPath, json);
+        }
+        catch (Exception ex)
+        {
+            _logger.Warn($"保存上次型号配方失败: {ex.Message}");
+        }
+    }
+
+    private sealed class ModelSelectorState
+    {
+        public string LastSelectedFormulaName { get; set; } = "";
+    }
 }

@@ -74,6 +74,16 @@
     "Op20CsvPath": "\\\\192.168.1.80\\螺丝数据",
     "Op10LeftScrewCount": 2,
     "Op10RightScrewCount": 2,
-    "Op20ScrewCount": 10
+    "Op20ScrewCount": 10,
+    "Op30AutoPrintAfterComplete": false,
+    "Op10LeftGunIp": "192.168.1.19",
+    "Op10LeftGunPort": 9001,
+    "Op10RightGunIp": "192.168.1.100",
+    "Op10RightGunPort": 9002,
+    "Op20GunIp": "192.168.1.80",
+    "Op20GunPort": 9003,
+    "GunTcpConnectTimeoutMs": 2000,
+    "GunTcpSendTimeoutMs": 2000,
+    "GunTcpReconnectDelayMs": 500
   }
 }

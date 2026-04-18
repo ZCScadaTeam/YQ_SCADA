@@ -33,8 +33,20 @@
                         </StackPanel>
                         <Button Content="保存配方" Padding="16,6" Command="{Binding SaveScrewRecipeCommand}" />
                     </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <CheckBox Content="工位3完成自动打印标签"
+                                  IsChecked="{Binding Op30AutoPrintAfterComplete, Mode=TwoWay}" />
+                        <Button Content="手动打印标签" Padding="16,6" Command="{Binding ManualPrintLabelCommand}" />
+                    </StackPanel>
+                    <Border BorderBrush="#CFD8DC" BorderThickness="1" CornerRadius="4" Padding="8,6" Background="#FAFAFA">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <TextBlock Text="{Binding Op10LeftGunConnText}" Foreground="{Binding Op10LeftGunConnBrush}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Op10RightGunConnText}" Foreground="{Binding Op10RightGunConnBrush}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Op20GunConnText}" Foreground="{Binding Op20GunConnBrush}" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
                     <TextBlock TextWrapping="Wrap" Foreground="#78909C" FontSize="12"
-                               Text="修改数字后立即生效（表格行数与追溯颗数）；点「保存配方」将当前值写入主配置文件 ScrewData 节，下次启动仍使用。" />
+                               Text="修改数字后立即生效（表格行数与追溯颗数）；点「保存配方」将当前值写入主配置文件 ScrewData 节，下次启动仍使用。自动打印开关与打螺丝配方一并保存。" />
                 </StackPanel>
             </Border>
 

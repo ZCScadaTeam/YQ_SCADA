@@ -6,6 +6,7 @@ using AppZC.MgnDu.Core.Devices;
 using AppZC.MgnDu.Core.Models.Cfg;
 using Avalonia;
 using Avalonia.Controls;
+using CurveCollect.APP.BartenderPrint;
 using CurveCollect.APP.Models;
 using CurveCollect.APP.Views;
 using CurveCollect.APP.Views.Printer;
@@ -242,7 +243,11 @@ app.IOC.AddSingleton<Op10PlcService>();
 app.IOC.AddSingleton<Op20PlcService>();
 app.IOC.AddSingleton<Op30PlcService>();
 app.IOC.AddSingleton<ScrewDataService>();
+app.IOC.AddSingleton<ScrewGunTcpService>();
+app.IOC.AddSingleton<PrintService>();
 
+app.IOC.AddSingleton<MarkPrintCodeGenerator>();
+app.IOC.AddSingleton<PrinterApp>();
 #region 数据采集平台服务注册
 
 // ========== 配置加载器 ==========

@@ -1,6 +1,9 @@
 using INET.Tools;
+using CurveCollect.APP.Serives;
+using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Services.Business.ScrewProcess;
 using DiskSortMachine.APP.Services;
+using CurveCollect.APP.Views.Curves.CustomCtrl;
 using ZC.IOC;
 
 namespace DiskSortMachine.APP.Services.Business.MelsecStations;
@@ -16,14 +19,22 @@ public class Op30PlcService : OpStationServiceBase, IDisposable
     private const string FinalForceAddress = "D6822";
     private readonly MelsecStationPlcServiceBase _plc;
     private readonly ScrewProcessCoordinator _processCoordinator;
+    private readonly AutoPackageAppConfig _appConfig;
+    private readonly PrintService _printService;
 
     public Op30PlcService(
         [Inject(Name = "@Op30Plc")] AppLogger logger,
-        ScrewProcessCoordinator processCoordinator)
+        ScrewProcessCoordinator processCoordinator,
+        AutoPackageAppConfig appConfig,
+        ModelSelectorViewModel modelSelector,
+        PrintService printService)
         : base(logger)
     {
         _plc = new MelsecStationPlcServiceBase(logger, StationName, "192.168.1.111", 5551);
         _processCoordinator = processCoordinator;
+        _appConfig = appConfig;
+        _printService = printService;
+        _printService.SetModelSelector(modelSelector);
     }
 
     protected override async Task Main(CancellationTokenSource cts)
@@ -113,6 +124,29 @@ public class Op30PlcService : OpStationServiceBase, IDisposable
             Logger.Error(ex, $"{StationName} 上载阶段存储异常，仍将写 D6000=1 防止 PLC 卡死");
         }
 
+        if (storageException == null && _appConfig.ScrewData.Op30AutoPrintAfterComplete)
+        {
+            try
+            {
+                Logger.Info($"{StationName} 流程完成且已开启自动打印，调用 PrintService.Print()");
+                if (!_printService.Print())
+                {
+                    Logger.Warn($"{StationName} 自动打印返回 false，请检查配方与打印机");
+                }
+                else
+                {
+                    var barcode = _printService.LastPrintBarcode;
+                    Logger.Info($"{StationName} 自动打印成功，绑定打印条码到总成码: {barcode}");
+                    _processCoordinator.BindAssemblyBarcodeAfterPrint(barcode);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, $"{StationName} 自动打印异常（仍将写 D6000=1 防止 PLC 卡死）");
+            }
+        }
+
+        // 打印结束后再回写 PLC 准备就绪信号（无论存储/打印是否异常，尽量写 1 防止卡死）
         try
         {
             await _plc.WriteStateAsync(1, ct);

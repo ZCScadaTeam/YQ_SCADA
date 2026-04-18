@@ -14,7 +14,7 @@
 		<FileVersion>1.0.0</FileVersion>
 		<SatelliteResourceLanguages>zh-CN</SatelliteResourceLanguages>
 		<PackageId>DiskSortMachine.APP</PackageId>
-		<ApplicationIcon>Assets\kpd_logo.ico</ApplicationIcon>
+		<ApplicationIcon>Assets\xsl_logo.ico</ApplicationIcon>
 		<LangVersion>preview</LangVersion>
 		<AssemblyName>Scada.APP</AssemblyName>
 		<RootNamespace>Scada.APP</RootNamespace>

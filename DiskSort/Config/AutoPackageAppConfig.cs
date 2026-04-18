@@ -78,6 +78,36 @@ public class ScrewDataConfig
 
     /// <summary>工位2 配方：打螺丝颗数</summary>
     public int Op20ScrewCount { get; set; } = 10;
+
+    /// <summary>工位3 上载/流程完成后是否自动触发一次标签打印（可界面关闭）。</summary>
+    public bool Op30AutoPrintAfterComplete { get; set; }
+
+    /// <summary>工位1左螺丝枪 TCP 地址。</summary>
+    public string Op10LeftGunIp { get; set; } = "127.0.0.1";
+
+    /// <summary>工位1左螺丝枪 TCP 端口。</summary>
+    public int Op10LeftGunPort { get; set; } = 9001;
+
+    /// <summary>工位1右螺丝枪 TCP 地址。</summary>
+    public string Op10RightGunIp { get; set; } = "127.0.0.1";
+
+    /// <summary>工位1右螺丝枪 TCP 端口。</summary>
+    public int Op10RightGunPort { get; set; } = 9002;
+
+    /// <summary>工位2螺丝枪 TCP 地址。</summary>
+    public string Op20GunIp { get; set; } = "127.0.0.1";
+
+    /// <summary>工位2螺丝枪 TCP 端口。</summary>
+    public int Op20GunPort { get; set; } = 9003;
+
+    /// <summary>螺丝枪 TCP 连接超时（毫秒）。</summary>
+    public int GunTcpConnectTimeoutMs { get; set; } = 2000;
+
+    /// <summary>螺丝枪 TCP 发送超时（毫秒）。</summary>
+    public int GunTcpSendTimeoutMs { get; set; } = 2000;
+
+    /// <summary>螺丝枪 TCP 断线后重连间隔（毫秒）。</summary>
+    public int GunTcpReconnectDelayMs { get; set; } = 500;
 }
 
 /// <summary>

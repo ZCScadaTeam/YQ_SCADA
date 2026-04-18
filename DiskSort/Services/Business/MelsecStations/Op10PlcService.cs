@@ -1,4 +1,5 @@
 using INET.Tools;
+using DiskSortMachine.APP.Services.Communication;
 using DiskSortMachine.APP.Services.Business.ScrewData;
 using DiskSortMachine.APP.Services.Business.ScrewProcess;
 using DiskSortMachine.APP.Services;
@@ -19,16 +20,19 @@ public class Op10PlcService : OpStationServiceBase, IDisposable
     private int _rightScrewCount;
     private readonly ScrewDataService _screwDataService;
     private readonly ScrewProcessCoordinator _processCoordinator;
+    private readonly ScrewGunTcpService _screwGunTcpService;
     private readonly MelsecStationPlcServiceBase _plc;
 
     public Op10PlcService(
         [Inject(Name = "@Op10Plc")] AppLogger logger,
         ScrewDataService screwDataService,
-        ScrewProcessCoordinator processCoordinator)
+        ScrewProcessCoordinator processCoordinator,
+        ScrewGunTcpService screwGunTcpService)
         : base(logger)
     {
         _screwDataService = screwDataService;
         _processCoordinator = processCoordinator;
+        _screwGunTcpService = screwGunTcpService;
         _plc = new MelsecStationPlcServiceBase(logger, StationName, "192.168.1.120", 5551);
     }
 
@@ -93,14 +97,22 @@ public class Op10PlcService : OpStationServiceBase, IDisposable
         await _plc.WriteInt32Async(MelsecStationPlcServiceBase.PartJudgeAddress, partJudge, ct);
 
         var barcodeOk = !string.IsNullOrWhiteSpace(barcode);
-        await _plc.WriteStateAsync(barcodeOk ? 5 : 6, ct);
-        Logger.Info($"{StationName} 扫码处理完成, 条码={barcode}, 料号={partName}, 结果={(barcodeOk ? "OK" : "NG")}");
+        var sendOk = false;
         if (barcodeOk)
         {
-            _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
+            sendOk = await _screwGunTcpService.SendBarcodeToOp10Async(barcode!, ct);
+            Logger.Info(
+                $"{StationName} 扫码后下发螺丝枪条码结果={(sendOk ? "成功" : "失败")}, 条码={barcode}");
+            if (sendOk)
+            {
+                _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
+            }
         }
 
-        _processCoordinator.OnStationBarcodeFlowFinished(1, barcodeOk, barcode);
+        var finalOk = barcodeOk && sendOk;
+        await _plc.WriteStateAsync(finalOk ? 5 : 6, ct);
+        Logger.Info($"{StationName} 扫码处理完成, 条码={barcode}, 料号={partName}, 结果={(finalOk ? "OK" : "NG")}");
+        _processCoordinator.OnStationBarcodeFlowFinished(1, finalOk, barcode);
     }
 
     private async Task HandleScrewDriverSignalAsync(string address, string side, CancellationToken ct)

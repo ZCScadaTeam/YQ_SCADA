@@ -59,8 +59,8 @@ public partial class PrintConfigViewModel : ViewModelBase
 	{
 	}
 	public PrintConfigViewModel(FormulaService<Formula>  formulaService,
-		[Inject(SpecialName = "LeftPrintService")]  PrintService  printService,
-		[Inject(SpecialName = "LeftMarkPrintCodeGenerator")]MarkPrintCodeGenerator markPrintCodeGenerator,
+	 PrintService  printService,
+		MarkPrintCodeGenerator markPrintCodeGenerator,
 		[Inject(Name = "PrintConfigViewModel")]AppLogger logger
 		)
 	{

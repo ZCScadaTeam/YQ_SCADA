@@ -100,9 +100,15 @@ public class PrintService : IDisposable
 
     _logger.Info($"[{recipe.Name}] 触发打标签");
     _generator.Formula = recipe;
+    //这里需要全局变量获取到plc最后一次触发我们读取的拉力值，然后进行赋值
+    _generator.Variables["初拉力"] = string.Empty;
+    _generator.Variables["末拉力"] = string.Empty;
+    
     _generator.Variables["分隔符"] = string.IsNullOrEmpty(recipe.分割符号) ? " " : recipe.分割符号;
     _generator.Variables["生产日期"] = DateTime.Now.ToString("yyyyMMdd");
     _generator.Variables["yyyyMMdd"] = DateTime.Now.ToString("yyyyMMdd");
+    _generator.Variables["yyyy/MM/dd"] = DateTime.Now.ToString("yyyy/MM/dd");
+    _generator.Variables["yy/MM/dd"] = DateTime.Now.ToString("yy/MM/dd");
     _generator.Variables["当前时间"] = DateTime.Now;
     _generator.Variables["yy"] = DateTime.Now.ToString("yy");
     _generator.Variables["yyyy"] = DateTime.Now.ToString("yyyy");
