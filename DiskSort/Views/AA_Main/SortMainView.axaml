@@ -59,6 +59,13 @@
                         <TextBlock Text="数据采集" Foreground="#607D8B" FontSize="12"/>
                         <Separator Background="{StaticResource Brush.Border}"/>
                     </StackPanel>
+
+                    <Button FontSize="16" Classes="sidebar" Command="{Binding ShowMainPageCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <iconPacks:PackIconMaterial Kind="ViewDashboard" Width="20" Height="20" />
+                            <TextBlock Text="生产追溯主界面"/>
+                        </StackPanel>
+                    </Button>
                     
                     <!-- 实时报警监控 -->
                     <Button FontSize="16" Classes="sidebar" Command="{Binding ShowRealtimeAlarmPageCommand }">

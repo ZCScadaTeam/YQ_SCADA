@@ -69,6 +69,15 @@ public class ScrewDataConfig
     /// 工位2 CSV目录
     /// </summary>
     public string Op20CsvPath { get; set; } = string.Empty;
+
+    /// <summary>工位1 左工位配方：打螺丝颗数</summary>
+    public int Op10LeftScrewCount { get; set; } = 2;
+
+    /// <summary>工位1 右工位配方：打螺丝颗数</summary>
+    public int Op10RightScrewCount { get; set; } = 2;
+
+    /// <summary>工位2 配方：打螺丝颗数</summary>
+    public int Op20ScrewCount { get; set; } = 4;
 }
 
 /// <summary>

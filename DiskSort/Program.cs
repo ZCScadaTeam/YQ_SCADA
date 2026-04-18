@@ -14,6 +14,7 @@ using DiskSortMachine.APP.Services;
 using DiskSortMachine.APP.Services.Business;
 using DiskSortMachine.APP.Services.Business.MelsecStations;
 using DiskSortMachine.APP.Services.Business.ScrewData;
+using DiskSortMachine.APP.Services.Business.ScrewProcess;
 using DiskSortMachine.APP.Services.Communication;
 using DiskSortMachine.APP.Services.MES;
 using DiskSortMachine.APP.Services.MianService;
@@ -123,6 +124,7 @@ AddView<MainWindow, MainWindowViewModel>();
 #region 主界面显示
 //AddView<AutoTestView,AutoTestViewModel>();
 AddView<SortMainView, SortMainViewModel>();
+AddView<ProductionMonitorView, ProductionMonitorViewModel>();
 AddView<SystemConfigPage, SystemConfigViewModel>();
 
 AddView<DiskWorkRecordQueryPage, DiskWorkRecordViewModel>();
@@ -225,6 +227,9 @@ app.IOC.AddSingleton<AutoPlcMesPrintService>();
 app.IOC.AddSingleton<AutoPlcNgRequestService>();
 
 #endregion
+
+app.IOC.AddSingleton<ProductAssemblyRecordService>();
+app.IOC.AddSingleton<ScrewProcessCoordinator>();
 
 app.IOC.AddSingleton<Op10PlcService>();
 app.IOC.AddSingleton<Op20PlcService>();

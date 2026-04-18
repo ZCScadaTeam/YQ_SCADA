@@ -154,6 +154,7 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 		dbClient.CodeFirst.InitTables<MasterDiskData>();
 		dbClient.CodeFirst.InitTables<PnData>();
 		dbClient.CodeFirst.InitTables<DiskWorkRecord>();
+		dbClient.CodeFirst.InitTables<ProductAssemblyRecord>();
 	}
 }
 

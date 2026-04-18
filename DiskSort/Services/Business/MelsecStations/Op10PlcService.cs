@@ -1,5 +1,6 @@
 using INET.Tools;
 using DiskSortMachine.APP.Services.Business.ScrewData;
+using DiskSortMachine.APP.Services.Business.ScrewProcess;
 using DiskSortMachine.APP.Services;
 using ZC.IOC;
 
@@ -17,14 +18,17 @@ public class Op10PlcService : OpStationServiceBase, IDisposable
     private int _leftScrewCount;
     private int _rightScrewCount;
     private readonly ScrewDataService _screwDataService;
+    private readonly ScrewProcessCoordinator _processCoordinator;
     private readonly MelsecStationPlcServiceBase _plc;
 
     public Op10PlcService(
         [Inject(Name = "@Op10Plc")] AppLogger logger,
-        ScrewDataService screwDataService)
+        ScrewDataService screwDataService,
+        ScrewProcessCoordinator processCoordinator)
         : base(logger)
     {
         _screwDataService = screwDataService;
+        _processCoordinator = processCoordinator;
         _plc = new MelsecStationPlcServiceBase(logger, StationName, "192.168.1.120", 5551);
     }
 
@@ -91,6 +95,7 @@ public class Op10PlcService : OpStationServiceBase, IDisposable
         var barcodeOk = !string.IsNullOrWhiteSpace(barcode);
         await _plc.WriteStateAsync(barcodeOk ? 5 : 6, ct);
         Logger.Info($"{StationName} 扫码处理完成, 条码={barcode}, 料号={partName}, 结果={(barcodeOk ? "OK" : "NG")}");
+        _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
     }
 
     private async Task HandleScrewDriverSignalAsync(string address, string side, CancellationToken ct)
@@ -131,11 +136,12 @@ public class Op10PlcService : OpStationServiceBase, IDisposable
     }
 
     /// <summary>
-    /// 预留：请求上载数据处理
+    /// 请求上载（D6000=3）：视为本工位流程完成，写入追溯表「工位1完成」
     /// </summary>
     protected virtual Task OnUploadRequestedAsync(CancellationToken ct)
     {
         Logger.Info($"{StationName} 收到请求上载数据信号（D6000=3）");
+        _processCoordinator.MarkOp1StationCompleted();
         return Task.CompletedTask;
     }
 
@@ -156,6 +162,7 @@ public class Op10PlcService : OpStationServiceBase, IDisposable
             return Task.CompletedTask;
         }
 
+        _processCoordinator.OnOp1ScrewData(side, dto);
         Logger.Info(
             $"{StationName} {side}侧螺丝结果: TorqueValue={dto.TorqueValue}, LockAngle={dto.LockAngle}, Time={dto.CurrentTime}");
         return Task.CompletedTask;

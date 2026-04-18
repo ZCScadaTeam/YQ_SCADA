@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiskSortMachine.APP.DataCollection.Config;
 using DiskSortMachine.APP.DataCollection.Services;
@@ -110,6 +110,9 @@ public partial class SortMainViewModel : LocalizableViewModel
     
     [ObservableProperty]
     private DataCollection.RealtimeAlarmViewModel _curRealtimeAlarmViewModel;
+
+    [ObservableProperty]
+    private ProductionMonitorViewModel _curProductionMonitorViewModel;
 	
     public object CurMainContent
     {
@@ -129,6 +132,7 @@ public partial class SortMainViewModel : LocalizableViewModel
                 DiskWorkRecordQueryPage =>CurDiskWorkRecordViewModel,
                 ViewModels.GearMappingViewModel=>CurGearMappingViewModel,
                 DataCollection.RealtimeAlarmViewModel=>CurRealtimeAlarmViewModel,
+                ProductionMonitorViewModel => CurProductionMonitorViewModel,
             };
         }
     }
@@ -153,6 +157,7 @@ public partial class SortMainViewModel : LocalizableViewModel
         DiskWorkRecordQueryPage diskworkRecordViewModel,
         ViewModels.GearMappingViewModel gearMappingViewModel,
         DataCollection.RealtimeAlarmViewModel realtimeAlarmViewModel,
+        ProductionMonitorViewModel productionMonitorViewModel,
         AutoPlcService autoPlcService,
         WePlcService wePlcService,
         MesEnvironmentManager mesEnvManager,
@@ -168,6 +173,7 @@ public partial class SortMainViewModel : LocalizableViewModel
         CurDiskWorkRecordViewModel = diskworkRecordViewModel;
         CurGearMappingViewModel = gearMappingViewModel;
         CurRealtimeAlarmViewModel = realtimeAlarmViewModel;
+        CurProductionMonitorViewModel = productionMonitorViewModel;
         _logger = logger;
         _autoPlcService = autoPlcService;
         _wePlcService = wePlcService;
@@ -273,7 +279,7 @@ public partial class SortMainViewModel : LocalizableViewModel
     [RelayCommand]
     public void ShowMainPage()
     {
-        CurMainViewModel = CurRealtimeAlarmViewModel;
+        CurMainViewModel = CurProductionMonitorViewModel;
     }
     
     

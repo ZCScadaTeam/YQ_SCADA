@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:aaMain="clr-namespace:DiskSortMachine.APP.Views.AA_Main"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="900"
+             x:Class="DiskSortMachine.APP.Views.AA_Main.ProductionMonitorView"
+             x:DataType="aaMain:ProductionMonitorViewModel"
+             x:CompileBindings="True">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <Grid Margin="12" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+            <!-- 当前产品：单一外观码 + 料号（各工位 PLC 均读同一码并据此查库） -->
+            <Border Grid.Row="0" BorderBrush="#1976D2" BorderThickness="0,0,0,2" Padding="12,10" Background="#E3F2FD"
+                    CornerRadius="4">
+                <StackPanel Orientation="Horizontal" Spacing="28">
+                    <TextBlock FontSize="15" FontWeight="SemiBold">
+                        <Run Text="外观码：" />
+                        <Run Text="{Binding AppearanceBarcodeDisplay}" />
+                    </TextBlock>
+                    <TextBlock FontSize="15">
+                        <Run Text="料号：" />
+                        <Run Text="{Binding PartNumberDisplay}" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <!-- 三工位实时区 -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                <!-- 工位1 -->
+                <Border Grid.Column="0" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
+                        Background="White">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="工位1（左 / 右打螺丝）" FontWeight="SemiBold" FontSize="15" Foreground="#263238"/>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="左工位" FontWeight="SemiBold" />
+                                <DataGrid ItemsSource="{Binding Op1LeftRows}" AutoGenerateColumns="False"
+                                          IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                          Height="180">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="50" />
+                                        <DataGridTextColumn Header="扭矩" Binding="{Binding Torque}" Width="*" />
+                                        <DataGridTextColumn Header="角度" Binding="{Binding Angle}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="右工位" FontWeight="SemiBold" />
+                                <DataGrid ItemsSource="{Binding Op1RightRows}" AutoGenerateColumns="False"
+                                          IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                          Height="180">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="50" />
+                                        <DataGridTextColumn Header="扭矩" Binding="{Binding Torque}" Width="*" />
+                                        <DataGridTextColumn Header="角度" Binding="{Binding Angle}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 工位2 -->
+                <Border Grid.Column="1" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
+                        Background="White">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="工位2（打螺丝）" FontWeight="SemiBold" FontSize="15" Foreground="#263238"/>
+                        <TextBlock Text="打螺丝数据" FontWeight="SemiBold" />
+                        <DataGrid ItemsSource="{Binding Op2Rows}" AutoGenerateColumns="False"
+                                  IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                  Height="260">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="50" />
+                                <DataGridTextColumn Header="扭矩" Binding="{Binding Torque}" Width="*" />
+                                <DataGridTextColumn Header="角度" Binding="{Binding Angle}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 工位3 -->
+                <Border Grid.Column="2" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
+                        Background="White">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="工位3（初/末拉力 · 总成码）" FontWeight="SemiBold" FontSize="15" Foreground="#263238"/>
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <TextBlock>
+                                <Run Text="初拉力：" />
+                                <Run Text="{Binding Op3InitialPullDisplay}" FontWeight="SemiBold" />
+                            </TextBlock>
+                            <TextBlock>
+                                <Run Text="末拉力：" />
+                                <Run Text="{Binding Op3FinalPullDisplay}" FontWeight="SemiBold" />
+                            </TextBlock>
+                        </StackPanel>
+                        <Separator />
+                        <TextBlock FontSize="16" Foreground="#1565C0">
+                            <Run Text="总成码：" />
+                            <Run Text="{Binding AssemblyBarcodeDisplay}" FontWeight="Bold" />
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Foreground="#78909C" FontSize="12"
+                                   Text="各工位先按外观码查库：有未完成记录则更新，无则新建；总成完成后该外观码不再重复建档。" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 汇总 -->
+            <Border Grid.Row="2" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10" Background="White"
+                    MinHeight="220">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="总成完成汇总（最新 20 条，时间倒序）" FontWeight="SemiBold" FontSize="15" />
+                    <DataGrid ItemsSource="{Binding SummaryRows}" AutoGenerateColumns="False"
+                              IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                              MaxHeight="360">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="完成时间" Binding="{Binding CompletedAtLocal}" Width="140" />
+                            <DataGridTextColumn Header="外观码" Binding="{Binding AppearanceBarcode}" Width="160" />
+                            <DataGridTextColumn Header="总成码" Binding="{Binding AssemblyBarcode}" Width="160" />
+                            <DataGridTextColumn Header="料号" Binding="{Binding PartNumber}" Width="100" />
+                            <DataGridTextColumn Header="OP3拉力" Binding="{Binding Op3PullSummary}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

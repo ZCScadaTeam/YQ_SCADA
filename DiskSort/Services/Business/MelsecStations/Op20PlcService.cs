@@ -1,5 +1,6 @@
 using INET.Tools;
 using DiskSortMachine.APP.Services.Business.ScrewData;
+using DiskSortMachine.APP.Services.Business.ScrewProcess;
 using DiskSortMachine.APP.Services;
 using ZC.IOC;
 
@@ -14,14 +15,17 @@ public class Op20PlcService : OpStationServiceBase, IDisposable
     private const int ScanIntervalMs = 200;
     private int _screwCount;
     private readonly ScrewDataService _screwDataService;
+    private readonly ScrewProcessCoordinator _processCoordinator;
     private readonly MelsecStationPlcServiceBase _plc;
 
     public Op20PlcService(
         [Inject(Name = "@Op20Plc")] AppLogger logger,
-        ScrewDataService screwDataService)
+        ScrewDataService screwDataService,
+        ScrewProcessCoordinator processCoordinator)
         : base(logger)
     {
         _screwDataService = screwDataService;
+        _processCoordinator = processCoordinator;
         _plc = new MelsecStationPlcServiceBase(logger, StationName, "192.168.1.130", 5551);
     }
 
@@ -90,6 +94,7 @@ public class Op20PlcService : OpStationServiceBase, IDisposable
         var barcodeOk = !string.IsNullOrWhiteSpace(barcode);
         await _plc.WriteStateAsync(barcodeOk ? 5 : 6, ct);
         Logger.Info($"{StationName} 扫码处理完成, 条码={barcode}, 料号={partName}, 结果={(barcodeOk ? "OK" : "NG")}");
+        _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
     }
 
     private void ResetScrewCounter()
@@ -127,6 +132,7 @@ public class Op20PlcService : OpStationServiceBase, IDisposable
             return Task.CompletedTask;
         }
 
+        _processCoordinator.OnOp2ScrewData(dto);
         Logger.Info(
             $"{StationName} 螺丝结果: TorqueValue={dto.TorqueValue}, LockAngle={dto.LockAngle}, Time={dto.CurrentTime}");
         return Task.CompletedTask;

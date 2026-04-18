@@ -7,16 +7,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="edd176fd-d5f5-40f6-b2df-0711864e6271" name="更改" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.立库数采App/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Assets/Configs/AutoPackageConfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Assets/Configs/AutoPackageConfig.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Services/Business/MelsecStations/MelsecStationPlcServiceBase.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/Business/MelsecStations/MelsecStationPlcServiceBase.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Services/Business/MelsecStations/Op10PlcService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/Business/MelsecStations/Op10PlcService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Services/Business/MelsecStations/Op20PlcService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/Business/MelsecStations/Op20PlcService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DiskSort/Services/Business/MelsecStations/Op30PlcService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DiskSort/Services/Business/MelsecStations/Op30PlcService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/立库数采App.sln.DotSettings.user" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/誉球螺丝数采App.sln.DotSettings.user" beforeDir="false" />
-    </list>
+    <list default="true" id="edd176fd-d5f5-40f6-b2df-0711864e6271" name="更改" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -89,6 +80,7 @@
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/9a5cc8ddf36e8c8f422071f068cc8edb16e814991aa851aa131f3fa14425ed/Application.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/cff9c7e3687557836477bb6cc88ea38dbd196b71/DiskSortMachine.APP.Models.Plc.WePlcDataStruct.g.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="mock://E:/中昌项目/新顺利誉球/誉球螺丝数采App/DiskSort/AppCore.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://E:/中昌项目/新顺利誉球/誉球螺丝数采App/DiskSort/Assets/Configs/AutoPackageConfig.json" root0="FORCE_HIGHLIGHTING" />
     <setting file="mock://E:/中昌项目/新顺利誉球/誉球螺丝数采App/DiskSort/Assets/Configs/AutoPackageConfig.json" root0="FORCE_HIGHLIGHTING" />
     <setting file="mock://E:/中昌项目/新顺利誉球/誉球螺丝数采App/DiskSort/Config/AutoPackageAppConfig.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/DiskSort/Models/DiskWorkRecord.cs" root0="FORCE_HIGHLIGHTING" />
@@ -254,15 +246,7 @@
       <workItem from="1774576681714" duration="3798000" />
       <workItem from="1776240864129" duration="4393000" />
       <workItem from="1776409389027" duration="1087000" />
-      <workItem from="1776410637971" duration="7867000" />
-    </task>
-    <task id="LOCAL-00021" summary="mes数量显示">
-      <option name="closed" value="true" />
-      <created>1762939124253</created>
-      <option name="number" value="00021" />
-      <option name="presentableId" value="LOCAL-00021" />
-      <option name="project" value="LOCAL" />
-      <updated>1762939124253</updated>
+      <workItem from="1776410637971" duration="8125000" />
     </task>
     <task id="LOCAL-00022" summary="模板配方名称默认值">
       <option name="closed" value="true" />
@@ -648,7 +632,15 @@
       <option name="project" value="LOCAL" />
       <updated>1776418217329</updated>
     </task>
-    <option name="localTasksCounter" value="70" />
+    <task id="LOCAL-00070" summary="plc通讯，螺丝枪读取">
+      <option name="closed" value="true" />
+      <created>1776423604808</created>
+      <option name="number" value="00070" />
+      <option name="presentableId" value="LOCAL-00070" />
+      <option name="project" value="LOCAL" />
+      <updated>1776423604808</updated>
+    </task>
+    <option name="localTasksCounter" value="71" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -669,7 +661,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="a" />
     <MESSAGE value="存档" />
     <MESSAGE value="add" />
     <MESSAGE value="显示需要分盘数量" />
@@ -694,7 +685,8 @@
     <MESSAGE value="完善" />
     <MESSAGE value="111" />
     <MESSAGE value="1" />
-    <option name="LAST_COMMIT_MESSAGE" value="1" />
+    <MESSAGE value="plc通讯，螺丝枪读取" />
+    <option name="LAST_COMMIT_MESSAGE" value="plc通讯，螺丝枪读取" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

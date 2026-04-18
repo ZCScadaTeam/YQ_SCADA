@@ -1,4 +1,5 @@
 using INET.Tools;
+using DiskSortMachine.APP.Services.Business.ScrewProcess;
 using DiskSortMachine.APP.Services;
 using ZC.IOC;
 
@@ -14,11 +15,15 @@ public class Op30PlcService : OpStationServiceBase, IDisposable
     private const string InitialForceAddress = "D6820";
     private const string FinalForceAddress = "D6822";
     private readonly MelsecStationPlcServiceBase _plc;
+    private readonly ScrewProcessCoordinator _processCoordinator;
 
-    public Op30PlcService([Inject(Name = "@Op30Plc")] AppLogger logger)
+    public Op30PlcService(
+        [Inject(Name = "@Op30Plc")] AppLogger logger,
+        ScrewProcessCoordinator processCoordinator)
         : base(logger)
     {
         _plc = new MelsecStationPlcServiceBase(logger, StationName, "192.168.1.111", 5551);
+        _processCoordinator = processCoordinator;
     }
 
     protected override async Task Main(CancellationTokenSource cts)
@@ -65,8 +70,9 @@ public class Op30PlcService : OpStationServiceBase, IDisposable
             case 3:
                 var initialForce = await _plc.ReadFloatAsync(InitialForceAddress, ct);
                 var finalForce = await _plc.ReadFloatAsync(FinalForceAddress, ct);
-                await OnUploadRequestedAsync(initialForce, finalForce, ct);
                 Logger.Info($"{StationName} 请求上载，初拉力={initialForce:F3}, 末拉力={finalForce:F3}");
+                _processCoordinator.OnOp30Upload(initialForce, finalForce);
+                await OnUploadRequestedAsync(initialForce, finalForce, ct);
                 break;
         }
     }
@@ -81,6 +87,7 @@ public class Op30PlcService : OpStationServiceBase, IDisposable
         var barcodeOk = !string.IsNullOrWhiteSpace(barcode);
         await _plc.WriteStateAsync(barcodeOk ? 5 : 6, ct);
         Logger.Info($"{StationName} 扫码处理完成, 条码={barcode}, 料号={partName}, 结果={(barcodeOk ? "OK" : "NG")}");
+        _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
     }
 
     /// <summary>
