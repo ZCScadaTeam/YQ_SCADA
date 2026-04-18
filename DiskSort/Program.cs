@@ -98,6 +98,7 @@ var configFileName = (environment == "LocalTest" || useLocalTest)
 
 var configPath = $"{Environment.CurrentDirectory}/Assets/Configs/{configFileName}";
 var autoPackageConfig = ConfigLoader.LoadFromFile(configPath);
+AppGlobal.AutoPackageConfigJsonPath = configPath;
 
 
 var app = App.Core = new AppCore();

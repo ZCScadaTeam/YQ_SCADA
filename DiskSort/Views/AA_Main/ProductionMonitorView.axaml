@@ -8,9 +8,37 @@
              x:DataType="aaMain:ProductionMonitorViewModel"
              x:CompileBindings="True">
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <Grid Margin="12" RowDefinitions="Auto,Auto" RowSpacing="12">
+        <Grid Margin="12" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+            <!-- 打螺丝颗数配方（与配置 ScrewData 同步，保存后即时影响表格行数与追溯） -->
+            <Border Grid.Row="0" BorderBrush="#B0BEC5" BorderThickness="1" CornerRadius="6" Padding="12,10"
+                    Background="#ECEFF1">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="打螺丝颗数配方" FontWeight="SemiBold" FontSize="15" Foreground="#37474F" />
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock VerticalAlignment="Center" Text="工位1左" />
+                            <NumericUpDown Width="100" Minimum="1" Maximum="50" Increment="1"
+                                           Value="{Binding Op10LeftRecipe, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock VerticalAlignment="Center" Text="工位1右" />
+                            <NumericUpDown Width="100" Minimum="1" Maximum="50" Increment="1"
+                                           Value="{Binding Op10RightRecipe, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock VerticalAlignment="Center" Text="工位2" />
+                            <NumericUpDown Width="100" Minimum="1" Maximum="50" Increment="1"
+                                           Value="{Binding Op20Recipe, Mode=TwoWay}" />
+                        </StackPanel>
+                        <Button Content="保存配方" Padding="16,6" Command="{Binding SaveScrewRecipeCommand}" />
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap" Foreground="#78909C" FontSize="12"
+                               Text="修改数字后立即生效（表格行数与追溯颗数）；点「保存配方」将当前值写入主配置文件 ScrewData 节，下次启动仍使用。" />
+                </StackPanel>
+            </Border>
+
             <!-- 三工位实时区（各框顶部：条码 OK 绿 / NG 红） -->
-            <Grid Grid.Row="0" ColumnDefinitions="*,*,*" ColumnSpacing="10">
+            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="10">
                 <!-- 工位1 -->
                 <Border Grid.Column="0" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
                         Background="White">
@@ -26,7 +54,7 @@
                                 <TextBlock Text="左工位" FontWeight="SemiBold" />
                                 <DataGrid ItemsSource="{Binding Op1LeftRows}" AutoGenerateColumns="False"
                                           IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                          Height="180">
+                                          Height="{Binding Op1LeftGridHeight}">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="50" />
                                         <DataGridTextColumn Header="扭矩" Binding="{Binding Torque}" Width="*" />
@@ -38,7 +66,7 @@
                                 <TextBlock Text="右工位" FontWeight="SemiBold" />
                                 <DataGrid ItemsSource="{Binding Op1RightRows}" AutoGenerateColumns="False"
                                           IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                          Height="180">
+                                          Height="{Binding Op1RightGridHeight}">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="50" />
                                         <DataGridTextColumn Header="扭矩" Binding="{Binding Torque}" Width="*" />
@@ -63,7 +91,7 @@
                         <TextBlock Text="打螺丝数据" FontWeight="SemiBold" />
                         <DataGrid ItemsSource="{Binding Op2Rows}" AutoGenerateColumns="False"
                                   IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                  Height="260">
+                                  Height="{Binding Op2GridHeight}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="50" />
                                 <DataGridTextColumn Header="扭矩" Binding="{Binding Torque}" Width="*" />
@@ -105,7 +133,7 @@
             </Grid>
 
             <!-- 汇总 -->
-            <Border Grid.Row="1" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10" Background="White"
+            <Border Grid.Row="2" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10" Background="White"
                     MinHeight="220">
                 <StackPanel Spacing="8">
                     <TextBlock Text="总成完成汇总（最新 20 条，时间倒序）" FontWeight="SemiBold" FontSize="15" />

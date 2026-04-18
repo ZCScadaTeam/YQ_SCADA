@@ -77,7 +77,7 @@ public class ScrewDataConfig
     public int Op10RightScrewCount { get; set; } = 2;
 
     /// <summary>工位2 配方：打螺丝颗数</summary>
-    public int Op20ScrewCount { get; set; } = 4;
+    public int Op20ScrewCount { get; set; } = 10;
 }
 
 /// <summary>

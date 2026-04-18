@@ -185,14 +185,9 @@ public sealed class ScrewProcessCoordinator
 
     public void OnOp1ScrewData(string side, ScrewDataDto dto)
     {
+        var hasActiveRecord = false;
         lock (_gate)
         {
-            if (_activeRecordId is null)
-            {
-                _logger.Warn("[追溯] 工位1螺丝数据无活动记录，忽略");
-                return;
-            }
-
             var list = side == "左" ? _op1Left : _op1Right;
             var max = side == "左" ? Cfg.Op10LeftScrewCount : Cfg.Op10RightScrewCount;
             if (list.Count >= max)
@@ -201,30 +196,41 @@ public sealed class ScrewProcessCoordinator
             }
 
             list.Add(MakeShot(list.Count + 1, dto));
+            hasActiveRecord = _activeRecordId is not null;
         }
 
-        PersistFireForget();
+        if (hasActiveRecord)
+        {
+            PersistFireForget();
+        }
+        else
+        {
+            _logger.Warn("[追溯] 工位1螺丝数据无活动记录，仅更新实时表格不入库");
+        }
     }
 
     public void OnOp2ScrewData(ScrewDataDto dto)
     {
+        var hasActiveRecord = false;
         lock (_gate)
         {
-            if (_activeRecordId is null)
-            {
-                _logger.Warn("[追溯] 工位2螺丝数据无活动记录，忽略");
-                return;
-            }
-
             if (_op2.Count >= Cfg.Op20ScrewCount)
             {
                 _logger.Warn($"[追溯] 工位2已达到配方颗数 {Cfg.Op20ScrewCount}，仍追加一条");
             }
 
             _op2.Add(MakeShot(_op2.Count + 1, dto));
+            hasActiveRecord = _activeRecordId is not null;
         }
 
-        PersistFireForget();
+        if (hasActiveRecord)
+        {
+            PersistFireForget();
+        }
+        else
+        {
+            _logger.Warn("[追溯] 工位2螺丝数据无活动记录，仅更新实时表格不入库");
+        }
     }
 
     public void OnOp30Upload(float initialPull, float finalPull)

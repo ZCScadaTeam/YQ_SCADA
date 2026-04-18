@@ -71,6 +71,9 @@
   "ScrewData": {
     "Op10LeftCsvPath": "D:/ScrewData/OP10/Left",
     "Op10RightCsvPath": "D:/ScrewData/OP10/Right",
-    "Op20CsvPath": "D:/ScrewData/OP20"
+    "Op20CsvPath": "D:/ScrewData/OP20",
+    "Op10LeftScrewCount": 2,
+    "Op10RightScrewCount": 2,
+    "Op20ScrewCount": 10
   }
 }

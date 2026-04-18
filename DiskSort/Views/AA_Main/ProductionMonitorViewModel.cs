@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using DiskSortMachine.APP.Config;
 using DiskSortMachine.APP.Models;
 using DiskSortMachine.APP.Services.Business.ScrewProcess;
 using DiskSortMachine.APP.Views;
@@ -13,8 +15,12 @@ namespace DiskSortMachine.APP.Views.AA_Main;
 public partial class ProductionMonitorViewModel : ViewModelBase
 {
     private const int SummaryTake = 20;
+    private const int ScrewRecipeMin = 1;
+    private const int ScrewRecipeMax = 50;
+
     private readonly ScrewProcessCoordinator _coordinator;
     private readonly ProductAssemblyRecordService _assemblyDb;
+    private readonly AutoPackageAppConfig _appConfig;
     private readonly AppLogger _logger;
     private readonly DispatcherTimer _liveTimer;
 
@@ -36,18 +42,71 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     [ObservableProperty] private string _op3BarcodeStatusText = "条码 —";
     [ObservableProperty] private IBrush _op3BarcodeStatusBrush = Brushes.Gray;
 
+    /// <summary>工位1左：表格行数 / 配方颗数（与配置 ScrewData.Op10LeftScrewCount 同步）</summary>
+    [ObservableProperty] private int _op10LeftRecipe;
+
+    /// <summary>工位1右</summary>
+    [ObservableProperty] private int _op10RightRecipe;
+
+    /// <summary>工位2：表格行数 / 配方颗数</summary>
+    [ObservableProperty] private int _op20Recipe;
+
     public ProductionMonitorViewModel(
         ScrewProcessCoordinator coordinator,
         ProductAssemblyRecordService assemblyDb,
+        AutoPackageAppConfig appConfig,
         [Inject(Name = nameof(ProductionMonitorViewModel))] AppLogger logger)
         : base()
     {
         _coordinator = coordinator;
         _assemblyDb = assemblyDb;
+        _appConfig = appConfig;
         _logger = logger;
+
+        Op10LeftRecipe = ClampRecipe(appConfig.ScrewData.Op10LeftScrewCount);
+        Op10RightRecipe = ClampRecipe(appConfig.ScrewData.Op10RightScrewCount);
+        Op20Recipe = ClampRecipe(appConfig.ScrewData.Op20ScrewCount);
 
         _liveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         _liveTimer.Tick += (_, _) => RefreshLiveFromCoordinator();
+    }
+
+    /// <summary>DataGrid 可视高度（随配方行数变化）</summary>
+    public double Op1LeftGridHeight => CalcDataGridHeight(Op10LeftRecipe);
+
+    public double Op1RightGridHeight => CalcDataGridHeight(Op10RightRecipe);
+
+    public double Op2GridHeight => CalcDataGridHeight(Op20Recipe);
+
+    private static double CalcDataGridHeight(int rowCount) =>
+        Math.Max(100, Math.Min(560, 40 + ClampRecipe(rowCount) * 30));
+
+    partial void OnOp10LeftRecipeChanged(int value)
+    {
+        _appConfig.ScrewData.Op10LeftScrewCount = ClampRecipe(value);
+        NotifyGridHeights();
+        RefreshLiveFromCoordinator();
+    }
+
+    partial void OnOp10RightRecipeChanged(int value)
+    {
+        _appConfig.ScrewData.Op10RightScrewCount = ClampRecipe(value);
+        NotifyGridHeights();
+        RefreshLiveFromCoordinator();
+    }
+
+    partial void OnOp20RecipeChanged(int value)
+    {
+        _appConfig.ScrewData.Op20ScrewCount = ClampRecipe(value);
+        NotifyGridHeights();
+        RefreshLiveFromCoordinator();
+    }
+
+    private void NotifyGridHeights()
+    {
+        OnPropertyChanged(nameof(Op1LeftGridHeight));
+        OnPropertyChanged(nameof(Op1RightGridHeight));
+        OnPropertyChanged(nameof(Op2GridHeight));
     }
 
     public void OnViewAttached()
@@ -67,6 +126,31 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     {
         Dispatcher.UIThread.Post(() => _ = LoadSummaryAsync());
     }
+
+    [RelayCommand]
+    private void SaveScrewRecipe()
+    {
+        var sd = _appConfig.ScrewData;
+        var path = AppGlobal.AutoPackageConfigJsonPath;
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            _logger.Warn("[配方] 未设置 AutoPackageConfigJsonPath，无法写入配置文件");
+            return;
+        }
+
+        try
+        {
+            ConfigLoader.SaveToFile(_appConfig, path);
+            _logger.Info(
+                $"[配方] 打螺丝颗数已写入配置文件: 工位1左={sd.Op10LeftScrewCount}, 右={sd.Op10RightScrewCount}, 工位2={sd.Op20ScrewCount} → {path}");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "[配方] 保存配置文件失败");
+        }
+    }
+
+    private static int ClampRecipe(int v) => Math.Clamp(v, ScrewRecipeMin, ScrewRecipeMax);
 
     private void RefreshLiveFromCoordinator()
     {

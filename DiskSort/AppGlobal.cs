@@ -7,7 +7,9 @@ namespace DiskSortMachine.APP;
 
 public class AppGlobal
 {
-    
+    /// <summary>当前加载的主配置文件完整路径（如 Assets/Configs/AutoPackageConfig.json），供界面保存配置时写入同一路径。</summary>
+    public static string AutoPackageConfigJsonPath { get; set; } = "";
+
     public static WorkRecipe CurrentWorkRecipe{get;set;}
     public static PrintRecipe CurPrintRecipe { get; set; }
     
