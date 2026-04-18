@@ -94,7 +94,12 @@ public class Op20PlcService : OpStationServiceBase, IDisposable
         var barcodeOk = !string.IsNullOrWhiteSpace(barcode);
         await _plc.WriteStateAsync(barcodeOk ? 5 : 6, ct);
         Logger.Info($"{StationName} 扫码处理完成, 条码={barcode}, 料号={partName}, 结果={(barcodeOk ? "OK" : "NG")}");
-        _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
+        if (barcodeOk)
+        {
+            _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
+        }
+
+        _processCoordinator.OnStationBarcodeFlowFinished(2, barcodeOk);
     }
 
     private void ResetScrewCounter()
@@ -169,8 +174,8 @@ public class Op20PlcService : OpStationServiceBase, IDisposable
         var dto = _screwDataService.ReadOp20LastResult();
         if (dto is null)
         {
-            Logger.Warn($"{StationName} 未获取到螺丝结果");
-            return Task.CompletedTask;
+            Logger.Warn($"{StationName} 未获取到螺丝结果，以扭矩/角度0写入追溯并参与保存");
+            dto = ScrewDataDto.MissingGunReading;
         }
 
         _processCoordinator.OnOp2ScrewData(dto);

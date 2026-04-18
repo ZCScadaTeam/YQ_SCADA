@@ -95,7 +95,12 @@ public class Op10PlcService : OpStationServiceBase, IDisposable
         var barcodeOk = !string.IsNullOrWhiteSpace(barcode);
         await _plc.WriteStateAsync(barcodeOk ? 5 : 6, ct);
         Logger.Info($"{StationName} 扫码处理完成, 条码={barcode}, 料号={partName}, 结果={(barcodeOk ? "OK" : "NG")}");
-        _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
+        if (barcodeOk)
+        {
+            _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
+        }
+
+        _processCoordinator.OnStationBarcodeFlowFinished(1, barcodeOk);
     }
 
     private async Task HandleScrewDriverSignalAsync(string address, string side, CancellationToken ct)
@@ -200,8 +205,8 @@ public class Op10PlcService : OpStationServiceBase, IDisposable
 
         if (dto is null)
         {
-            Logger.Warn($"{StationName} {side}侧未获取到螺丝结果");
-            return Task.CompletedTask;
+            Logger.Warn($"{StationName} {side}侧未获取到螺丝结果，以扭矩/角度0写入追溯并参与保存");
+            dto = ScrewDataDto.MissingGunReading;
         }
 
         _processCoordinator.OnOp1ScrewData(side, dto);

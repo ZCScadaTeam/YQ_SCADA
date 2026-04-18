@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DiskSortMachine.APP.Models;
@@ -22,14 +23,18 @@ public partial class ProductionMonitorViewModel : ViewModelBase
     public ObservableCollection<ScrewRowVm> Op2Rows { get; } = new();
     public ObservableCollection<AssemblySummaryRowVm> SummaryRows { get; } = new();
 
-    [ObservableProperty] private string _partNumberDisplay = "";
-    [ObservableProperty] private string _appearanceBarcodeDisplay = "";
     [ObservableProperty] private string _op3InitialPullDisplay = "—";
     [ObservableProperty] private string _op3FinalPullDisplay = "—";
     [ObservableProperty] private string _assemblyBarcodeDisplay = "—";
-    [ObservableProperty] private string _op1StationCompletedDisplay = "未完成";
-    [ObservableProperty] private string _op2StationCompletedDisplay = "未完成";
-    [ObservableProperty] private string _op3StationCompletedDisplay = "未完成";
+
+    [ObservableProperty] private string _op1BarcodeStatusText = "条码 —";
+    [ObservableProperty] private IBrush _op1BarcodeStatusBrush = Brushes.Gray;
+
+    [ObservableProperty] private string _op2BarcodeStatusText = "条码 —";
+    [ObservableProperty] private IBrush _op2BarcodeStatusBrush = Brushes.Gray;
+
+    [ObservableProperty] private string _op3BarcodeStatusText = "条码 —";
+    [ObservableProperty] private IBrush _op3BarcodeStatusBrush = Brushes.Gray;
 
     public ProductionMonitorViewModel(
         ScrewProcessCoordinator coordinator,
@@ -68,14 +73,18 @@ public partial class ProductionMonitorViewModel : ViewModelBase
         try
         {
             var s = _coordinator.GetSnapshot();
-            PartNumberDisplay = string.IsNullOrEmpty(s.PartNumber) ? "—" : s.PartNumber;
-            AppearanceBarcodeDisplay = string.IsNullOrEmpty(s.AppearanceBarcode) ? "—" : s.AppearanceBarcode;
             Op3InitialPullDisplay = FormatPull(s.Op3InitialPull);
             Op3FinalPullDisplay = FormatPull(s.Op3FinalPull);
             AssemblyBarcodeDisplay = string.IsNullOrEmpty(s.AssemblyBarcode) ? "—" : s.AssemblyBarcode;
-            Op1StationCompletedDisplay = s.Op1StationCompleted ? "已完成" : "未完成";
-            Op2StationCompletedDisplay = s.Op2StationCompleted ? "已完成" : "未完成";
-            Op3StationCompletedDisplay = s.Op3StationCompleted ? "已完成" : "未完成";
+            ApplyBarcodeStatus(s.Op1LastBarcodeOk, out var t1, out var b1);
+            Op1BarcodeStatusText = t1;
+            Op1BarcodeStatusBrush = b1;
+            ApplyBarcodeStatus(s.Op2LastBarcodeOk, out var t2, out var b2);
+            Op2BarcodeStatusText = t2;
+            Op2BarcodeStatusBrush = b2;
+            ApplyBarcodeStatus(s.Op3LastBarcodeOk, out var t3, out var b3);
+            Op3BarcodeStatusText = t3;
+            Op3BarcodeStatusBrush = b3;
 
             ReplaceRows(Op1LeftRows, s.Op1Left);
             ReplaceRows(Op1RightRows, s.Op1Right);
@@ -118,6 +127,25 @@ public partial class ProductionMonitorViewModel : ViewModelBase
 
     private static string FormatPull(float? v) =>
         v is null ? "—" : $"{v.Value:F3}";
+
+    private static void ApplyBarcodeStatus(bool? ok, out string text, out IBrush brush)
+    {
+        switch (ok)
+        {
+            case true:
+                text = "条码 OK";
+                brush = new SolidColorBrush(0xFF2E7D32);
+                break;
+            case false:
+                text = "条码 NG";
+                brush = new SolidColorBrush(0xFFC62828);
+                break;
+            default:
+                text = "条码 —";
+                brush = new SolidColorBrush(0xFF9E9E9E);
+                break;
+        }
+    }
 
     private async Task LoadSummaryAsync()
     {

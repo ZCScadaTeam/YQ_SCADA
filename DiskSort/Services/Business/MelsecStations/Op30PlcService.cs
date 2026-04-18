@@ -83,7 +83,12 @@ public class Op30PlcService : OpStationServiceBase, IDisposable
         var barcodeOk = !string.IsNullOrWhiteSpace(barcode);
         await _plc.WriteStateAsync(barcodeOk ? 5 : 6, ct);
         Logger.Info($"{StationName} 扫码处理完成, 条码={barcode}, 料号={partName}, 结果={(barcodeOk ? "OK" : "NG")}");
-        _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
+        if (barcodeOk)
+        {
+            _processCoordinator.OnAppearanceBarcodeRead(barcode, partName);
+        }
+
+        _processCoordinator.OnStationBarcodeFlowFinished(3, barcodeOk);
     }
 
     /// <summary>

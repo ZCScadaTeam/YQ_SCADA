@@ -32,6 +32,12 @@ public sealed class ScrewProcessCoordinator
     private bool _op2StationCompleted;
     private bool _op3StationCompleted;
 
+    /// <summary>各工位最近一次 PLC 扫码流程结果（null=尚未在本会话扫码）。</summary>
+    private bool? _op1LastBarcodeOk;
+
+    private bool? _op2LastBarcodeOk;
+    private bool? _op3LastBarcodeOk;
+
     /// <summary>总成完成时刷新汇总表</summary>
     public event Action? SummaryNeedsRefresh;
 
@@ -100,6 +106,28 @@ public sealed class ScrewProcessCoordinator
         }
 
         PersistFireForget();
+    }
+
+    /// <summary>各工位 PLC D6000=2 扫码流程结束：更新界面用条码 OK/NG 状态。</summary>
+    /// <param name="station">1、2 或 3</param>
+    /// <param name="barcodeOk">外观码非空为 OK</param>
+    public void OnStationBarcodeFlowFinished(int station, bool barcodeOk)
+    {
+        lock (_gate)
+        {
+            switch (station)
+            {
+                case 1:
+                    _op1LastBarcodeOk = barcodeOk;
+                    break;
+                case 2:
+                    _op2LastBarcodeOk = barcodeOk;
+                    break;
+                case 3:
+                    _op3LastBarcodeOk = barcodeOk;
+                    break;
+            }
+        }
     }
 
     /// <summary>工位1：PLC 状态「请求上载」D6000=3 时调用</summary>
@@ -261,6 +289,9 @@ public sealed class ScrewProcessCoordinator
                 Op1StationCompleted = _op1StationCompleted,
                 Op2StationCompleted = _op2StationCompleted,
                 Op3StationCompleted = _op3StationCompleted,
+                Op1LastBarcodeOk = _op1LastBarcodeOk,
+                Op2LastBarcodeOk = _op2LastBarcodeOk,
+                Op3LastBarcodeOk = _op3LastBarcodeOk,
             };
         }
     }
@@ -293,6 +324,9 @@ public sealed class ScrewProcessCoordinator
         _lastOp3InitialPull = null;
         _lastOp3FinalPull = null;
         _lastAssemblyBarcode = null;
+        _op1LastBarcodeOk = null;
+        _op2LastBarcodeOk = null;
+        _op3LastBarcodeOk = null;
     }
 
     private static List<ScrewShotData> DeserializeList(string? json)
@@ -326,6 +360,9 @@ public sealed class ScrewProcessCoordinator
         _op2StationCompleted = false;
         _op3StationCompleted = false;
         _activeRecordId = null;
+        _op1LastBarcodeOk = null;
+        _op2LastBarcodeOk = null;
+        _op3LastBarcodeOk = null;
     }
 
     private static ScrewShotData MakeShot(int index, ScrewDataDto dto) =>
@@ -425,4 +462,10 @@ public sealed class ProductionUiSnapshot
     public bool Op1StationCompleted { get; init; }
     public bool Op2StationCompleted { get; init; }
     public bool Op3StationCompleted { get; init; }
+
+    /// <summary>null：本工位尚未完成一次扫码流程。</summary>
+    public bool? Op1LastBarcodeOk { get; init; }
+
+    public bool? Op2LastBarcodeOk { get; init; }
+    public bool? Op3LastBarcodeOk { get; init; }
 }

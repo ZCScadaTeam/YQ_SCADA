@@ -5,6 +5,14 @@ namespace DiskSortMachine.APP.Services.Business.ScrewData;
 /// </summary>
 public class ScrewDataDto
 {
+    /// <summary>螺丝枪/CSV 无数据时写入追溯与界面用的占位（扭矩、角度记为 0）。</summary>
+    public static ScrewDataDto MissingGunReading { get; } = new()
+    {
+        TorqueValue = "0",
+        LockAngle = "0",
+        CurrentTime = "",
+    };
+
     /// <summary>
     /// 扭矩值
     /// </summary>

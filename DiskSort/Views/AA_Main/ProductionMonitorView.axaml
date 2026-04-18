@@ -8,44 +8,18 @@
              x:DataType="aaMain:ProductionMonitorViewModel"
              x:CompileBindings="True">
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <Grid Margin="12" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
-            <!-- 当前产品：单一外观码 + 料号（各工位 PLC 均读同一码并据此查库） -->
-            <Border Grid.Row="0" BorderBrush="#1976D2" BorderThickness="0,0,0,2" Padding="12,10" Background="#E3F2FD"
-                    CornerRadius="4">
-                <StackPanel Spacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="28">
-                        <TextBlock FontSize="15" FontWeight="SemiBold">
-                            <Run Text="外观码：" />
-                            <Run Text="{Binding AppearanceBarcodeDisplay}" />
-                        </TextBlock>
-                        <TextBlock FontSize="15">
-                            <Run Text="料号：" />
-                            <Run Text="{Binding PartNumberDisplay}" />
-                        </TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="20">
-                        <TextBlock FontSize="13" Foreground="#37474F">
-                            <Run Text="工位1完成：" />
-                            <Run Text="{Binding Op1StationCompletedDisplay}" FontWeight="SemiBold" />
-                        </TextBlock>
-                        <TextBlock FontSize="13" Foreground="#37474F">
-                            <Run Text="工位2完成：" />
-                            <Run Text="{Binding Op2StationCompletedDisplay}" FontWeight="SemiBold" />
-                        </TextBlock>
-                        <TextBlock FontSize="13" Foreground="#37474F">
-                            <Run Text="工位3完成：" />
-                            <Run Text="{Binding Op3StationCompletedDisplay}" FontWeight="SemiBold" />
-                        </TextBlock>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
-            <!-- 三工位实时区 -->
-            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="10">
+        <Grid Margin="12" RowDefinitions="Auto,Auto" RowSpacing="12">
+            <!-- 三工位实时区（各框顶部：条码 OK 绿 / NG 红） -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,*,*" ColumnSpacing="10">
                 <!-- 工位1 -->
                 <Border Grid.Column="0" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
                         Background="White">
                     <StackPanel Spacing="8">
+                        <Border CornerRadius="4" Padding="10,8" Background="#FAFAFA" HorizontalAlignment="Stretch">
+                            <TextBlock Text="{Binding Op1BarcodeStatusText}"
+                                       Foreground="{Binding Op1BarcodeStatusBrush}"
+                                       FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" />
+                        </Border>
                         <TextBlock Text="工位1（左 / 右打螺丝）" FontWeight="SemiBold" FontSize="15" Foreground="#263238"/>
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                             <StackPanel Grid.Column="0" Spacing="4">
@@ -80,6 +54,11 @@
                 <Border Grid.Column="1" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
                         Background="White">
                     <StackPanel Spacing="8">
+                        <Border CornerRadius="4" Padding="10,8" Background="#FAFAFA" HorizontalAlignment="Stretch">
+                            <TextBlock Text="{Binding Op2BarcodeStatusText}"
+                                       Foreground="{Binding Op2BarcodeStatusBrush}"
+                                       FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" />
+                        </Border>
                         <TextBlock Text="工位2（打螺丝）" FontWeight="SemiBold" FontSize="15" Foreground="#263238"/>
                         <TextBlock Text="打螺丝数据" FontWeight="SemiBold" />
                         <DataGrid ItemsSource="{Binding Op2Rows}" AutoGenerateColumns="False"
@@ -98,6 +77,11 @@
                 <Border Grid.Column="2" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10"
                         Background="White">
                     <StackPanel Spacing="10">
+                        <Border CornerRadius="4" Padding="10,8" Background="#FAFAFA" HorizontalAlignment="Stretch">
+                            <TextBlock Text="{Binding Op3BarcodeStatusText}"
+                                       Foreground="{Binding Op3BarcodeStatusBrush}"
+                                       FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" />
+                        </Border>
                         <TextBlock Text="工位3（初/末拉力 · 总成码）" FontWeight="SemiBold" FontSize="15" Foreground="#263238"/>
                         <StackPanel Orientation="Horizontal" Spacing="16">
                             <TextBlock>
@@ -121,7 +105,7 @@
             </Grid>
 
             <!-- 汇总 -->
-            <Border Grid.Row="2" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10" Background="White"
+            <Border Grid.Row="1" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="6" Padding="10" Background="White"
                     MinHeight="220">
                 <StackPanel Spacing="8">
                     <TextBlock Text="总成完成汇总（最新 20 条，时间倒序）" FontWeight="SemiBold" FontSize="15" />
