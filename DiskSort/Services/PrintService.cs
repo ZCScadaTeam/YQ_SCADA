@@ -218,7 +218,7 @@ public class PrintService : IDisposable
 		try
 		{
 			// ✅ 第1步：获取当前选中的配方名称
-			var currentProductName = _modelSelectorViewModel.SelectedcurveRecipe?.ProductName;
+			var currentProductName = _modelSelectorViewModel.SelectedPrintRecipe?.Name;
 			if (string.IsNullOrEmpty(currentProductName))
 			{
 				_logger.Warn("当前配方为空，使用缓存的PrintFormula");
