@@ -32,6 +32,20 @@ public partial class SystemConfigViewModel : ViewModelBase
     [ObservableProperty] private List<DeviceMode> deviceModes;
     
     [ObservableProperty] private bool isPrintEnabled = true;
+
+    [ObservableProperty] private bool screwGunTcpEnabled = true;
+    [ObservableProperty] private bool op10LeftGunEnabled = true;
+    [ObservableProperty] private bool op10RightGunEnabled = true;
+    [ObservableProperty] private bool op20GunEnabled = true;
+    [ObservableProperty] private int screwGunReconnectIntervalMs = 3000;
+    [ObservableProperty] private string op10LeftGunIp = "127.0.0.1";
+    [ObservableProperty] private int op10LeftGunPort = 9001;
+    [ObservableProperty] private string op10RightGunIp = "127.0.0.1";
+    [ObservableProperty] private int op10RightGunPort = 9002;
+    [ObservableProperty] private string op20GunIp = "127.0.0.1";
+    [ObservableProperty] private int op20GunPort = 9003;
+    [ObservableProperty] private int gunTcpConnectTimeoutMs = 2000;
+    [ObservableProperty] private int gunTcpSendTimeoutMs = 2000;
     
     [ObservableProperty]
     private CodeMode _currentMode;
@@ -100,6 +114,19 @@ public partial class SystemConfigViewModel : ViewModelBase
         RetryCount = config.RetryCount;
        
         IsPrintEnabled =config.IsPrintEnabled;
+        ScrewGunTcpEnabled = config.ScrewGunTcpEnabled;
+        Op10LeftGunEnabled = config.Op10LeftGunEnabled;
+        Op10RightGunEnabled = config.Op10RightGunEnabled;
+        Op20GunEnabled = config.Op20GunEnabled;
+        ScrewGunReconnectIntervalMs = config.ScrewGunReconnectIntervalMs;
+        Op10LeftGunIp = config.Op10LeftGunIp;
+        Op10LeftGunPort = config.Op10LeftGunPort;
+        Op10RightGunIp = config.Op10RightGunIp;
+        Op10RightGunPort = config.Op10RightGunPort;
+        Op20GunIp = config.Op20GunIp;
+        Op20GunPort = config.Op20GunPort;
+        GunTcpConnectTimeoutMs = config.GunTcpConnectTimeoutMs;
+        GunTcpSendTimeoutMs = config.GunTcpSendTimeoutMs;
 
     }
 
@@ -141,6 +168,19 @@ public partial class SystemConfigViewModel : ViewModelBase
             TriggerCommand = TriggerCommand,
             RetryCount = RetryCount,
             IsPrintEnabled = IsPrintEnabled,
+            ScrewGunTcpEnabled = ScrewGunTcpEnabled,
+            Op10LeftGunEnabled = Op10LeftGunEnabled,
+            Op10RightGunEnabled = Op10RightGunEnabled,
+            Op20GunEnabled = Op20GunEnabled,
+            ScrewGunReconnectIntervalMs = ScrewGunReconnectIntervalMs,
+            Op10LeftGunIp = Op10LeftGunIp,
+            Op10LeftGunPort = Op10LeftGunPort,
+            Op10RightGunIp = Op10RightGunIp,
+            Op10RightGunPort = Op10RightGunPort,
+            Op20GunIp = Op20GunIp,
+            Op20GunPort = Op20GunPort,
+            GunTcpConnectTimeoutMs = GunTcpConnectTimeoutMs,
+            GunTcpSendTimeoutMs = GunTcpSendTimeoutMs,
         };
         AppGlobal.CurSystemConfig = config;
         SystemConfigManager.Save(config);

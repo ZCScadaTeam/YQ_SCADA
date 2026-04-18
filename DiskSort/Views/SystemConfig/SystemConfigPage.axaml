@@ -193,6 +193,67 @@
 								          IsChecked="{Binding IsPrintEnabled,Mode=TwoWay}" />
 							</StackPanel>
 						</Border>
+						<TextBlock Text="螺丝枪TCP配置"
+						           FontSize="16"
+						           FontWeight="Bold"
+						           Foreground="#444"
+						           Margin="0,0,0,10" />
+						<Border Background="#F8F8F8"
+						        BorderBrush="#CCC"
+						        BorderThickness="1"
+						        CornerRadius="6"
+						        Padding="10">
+							<StackPanel Spacing="10">
+								<CheckBox Content="启用螺丝枪TCP（合并：条码发送 + 后台自动重连）"
+								          FontWeight="SemiBold"
+								          IsChecked="{Binding ScrewGunTcpEnabled,Mode=TwoWay}" />
+								<StackPanel Orientation="Horizontal" Spacing="16" Margin="0,4,0,0">
+									<CheckBox Content="工位1左枪" IsChecked="{Binding Op10LeftGunEnabled,Mode=TwoWay}" />
+									<CheckBox Content="工位1右枪" IsChecked="{Binding Op10RightGunEnabled,Mode=TwoWay}" />
+									<CheckBox Content="工位2枪" IsChecked="{Binding Op20GunEnabled,Mode=TwoWay}" />
+								</StackPanel>
+								<StackPanel Orientation="Horizontal" Spacing="8">
+									<TextBlock Text="后台重连间隔(ms)" VerticalAlignment="Center" />
+									<NumericUpDown Value="{Binding ScrewGunReconnectIntervalMs}"
+									               Minimum="500" Maximum="30000" Increment="500"
+									               Width="120" />
+								</StackPanel>
+								<Separator Margin="0,4,0,4" />
+								<Grid ColumnSpacing="12" RowSpacing="10">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="*" />
+									</Grid.ColumnDefinitions>
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+									</Grid.RowDefinitions>
+									<TextBlock Text="工位1左枪IP" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center"/>
+									<TextBox Text="{Binding Op10LeftGunIp}" Grid.Row="0" Grid.Column="1" Width="140"/>
+									<TextBlock Text="端口" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center"/>
+									<NumericUpDown Value="{Binding Op10LeftGunPort}" Grid.Row="0" Grid.Column="3" Minimum="1" Maximum="65535" Width="120"/>
+
+									<TextBlock Text="工位1右枪IP" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"/>
+									<TextBox Text="{Binding Op10RightGunIp}" Grid.Row="1" Grid.Column="1" Width="140"/>
+									<TextBlock Text="端口" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center"/>
+									<NumericUpDown Value="{Binding Op10RightGunPort}" Grid.Row="1" Grid.Column="3" Minimum="1" Maximum="65535" Width="120"/>
+
+									<TextBlock Text="工位2枪IP" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center"/>
+									<TextBox Text="{Binding Op20GunIp}" Grid.Row="2" Grid.Column="1" Width="140"/>
+									<TextBlock Text="端口" Grid.Row="2" Grid.Column="2" VerticalAlignment="Center"/>
+									<NumericUpDown Value="{Binding Op20GunPort}" Grid.Row="2" Grid.Column="3" Minimum="1" Maximum="65535" Width="120"/>
+
+									<TextBlock Text="连接超时(ms)" Grid.Row="3" Grid.Column="0" VerticalAlignment="Center"/>
+									<NumericUpDown Value="{Binding GunTcpConnectTimeoutMs}" Grid.Row="3" Grid.Column="1" Minimum="200" Maximum="10000" Increment="100" Width="120"/>
+									<TextBlock Text="发送超时(ms)" Grid.Row="3" Grid.Column="2" VerticalAlignment="Center"/>
+									<NumericUpDown Value="{Binding GunTcpSendTimeoutMs}" Grid.Row="3" Grid.Column="3" Minimum="200" Maximum="10000" Increment="100" Width="120"/>
+								</Grid>
+							</StackPanel>
+						</Border>
 						<TextBlock Text="安全配置"
 						           FontSize="16"
 						           FontWeight="Bold"

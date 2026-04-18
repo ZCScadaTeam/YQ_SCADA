@@ -125,6 +125,14 @@ public class PrintService : IDisposable
         _generator.Templates.Add(parameter.Key, template);
     }
 
+    // 先解析所有字符模板，并把结果回填到 Variables，支持模板之间相互引用（如 SN 引用 S3/S4）
+    var resolvedTemplateValues = ResolveTemplateValues(recipe);
+    if (resolvedTemplateValues.IsError())
+    {
+        _logger.Error("打标NG! 字符模板解析失败: {}", resolvedTemplateValues.Message);
+        return false;
+    }
+
     _generator.KeyValueStorage!.StartTransaction();
     try
     {
@@ -140,15 +148,12 @@ public class PrintService : IDisposable
             string code = parameter.Value;
             if (parameter.IsCharacterTemplate)
             {
-                var generateResult = _generator.Generate(parameter.Key);
-                if (generateResult.IsError())
+                if (!resolvedTemplateValues.Value!.TryGetValue(parameter.Key, out code))
                 {
-                    _logger.Error("打标NG! 码内容生成失败！ {}", generateResult);
+                    _logger.Error("打标NG! 模板 {} 未解析到结果", parameter.Key);
                     _generator.KeyValueStorage.RollbackTransaction();
                     return false;
                 }
-                code = generateResult.Value!;
-                _logger.Info("码内容生成={}", code);
             }
 
             Printer.ChangeParams(parameter.Key, code);
@@ -189,6 +194,59 @@ public class PrintService : IDisposable
     }
     return true;
 }
+
+	private Result<Dictionary<string, string>> ResolveTemplateValues(PrintRecipe recipe)
+	{
+		var templateKeys = recipe.Parameters
+			.Where(p => p.IsCharacterTemplate)
+			.Select(p => p.Key)
+			.ToHashSet();
+		var unresolved = new HashSet<string>(templateKeys);
+		var resolved = new Dictionary<string, string>();
+		var maxRounds = Math.Max(1, templateKeys.Count * 2);
+		var lastErrByKey = new Dictionary<string, string>();
+
+		for (var round = 1; round <= maxRounds && unresolved.Count > 0; round++)
+		{
+			var progressed = false;
+			foreach (var key in unresolved.ToList())
+			{
+				var generateResult = _generator.Generate(key);
+				if (generateResult.IsError())
+				{
+					lastErrByKey[key] = generateResult.Message ?? generateResult.Code.ToString();
+					continue;
+				}
+
+				var innerResult = generateResult.Value;
+				if (innerResult.IsError())
+				{
+					lastErrByKey[key] = innerResult.Message ?? innerResult.Code.ToString();
+					continue;
+				}
+
+				var val = innerResult.Value ?? string.Empty;
+				resolved[key] = val;
+				_generator.Variables[key] = val; // 关键：模板结果回填，供其它模板继续引用
+				unresolved.Remove(key);
+				progressed = true;
+				_logger.Info("模板变量解析 {}={}", key, val);
+			}
+
+			if (!progressed)
+			{
+				break;
+			}
+		}
+
+		if (unresolved.Count > 0)
+		{
+			var details = string.Join("; ", unresolved.Select(k => $"{k}:{(lastErrByKey.TryGetValue(k, out var e) ? e : "解析失败")}"));
+			return Result.Err($"存在无法解析的模板变量（可能循环引用或依赖缺失）: {details}");
+		}
+
+		return Result.Ok(resolved);
+	}
 
 	public void ChangeSerial(int serial)
 	{
